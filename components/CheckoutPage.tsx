@@ -1,5 +1,6 @@
 "use client";
 
+import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence } from "framer-motion";
@@ -151,6 +152,17 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
   useEffect(() => {
     if (hydrated && needsFgas && !fgasCleared) router.replace("/cart");
   }, [hydrated, needsFgas, fgasCleared, router]);
+
+  // GA4 begin_checkout (lib/analytics): once per visit, after the stored
+  // basket has loaded — and not for a basket that is about to be sent back
+  // to the cart for its F-Gas certificate.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !hydrated || items.length === 0 || (needsFgas && !fgasCleared)) return;
+    checkoutTracked.current = true;
+    const tracked = items.map((i) => cartItem(i, i.qty));
+    trackEvent("begin_checkout", { currency: "EUR", value: itemsValue(tracked), items: tracked });
+  }, [hydrated, items, needsFgas, fgasCleared]);
   const totalLines = shownItems.map((i) => pricingLineFor(i, quote ? null : bySku.get(i.sku)));
   const { count, subtotal, depositUnits, deposit, shipping, vat, total } = calculateCartTotals(totalLines);
 

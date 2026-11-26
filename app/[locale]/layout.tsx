@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import GoogleTagManager, { GoogleTagManagerNoScript } from "@/components/analytics/GoogleTagManager";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -83,6 +84,8 @@ export default async function RootLayout({
           classes here would just be redundant (and, being generic
           slate/gray, wrong for dark mode's "rich obsidian" palette). */}
       <body className="min-h-full flex flex-col">
+        <GoogleTagManagerNoScript />
+        <GoogleTagManager />
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <ThemeSync />

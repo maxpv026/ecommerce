@@ -1,5 +1,6 @@
 "use client";
 
+import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { cylinderGasPrice } from "../pricing";
@@ -83,7 +84,12 @@ export const useCartStore = create<CartState>()(
       fgasVerification: null,
       quote: null,
 
-      addItem: (line, qty = 1) =>
+      addItem: (line, qty = 1) => {
+        // GA4 add_to_cart (lib/analytics) — one place for every "add" button.
+        if (qty > 0) {
+          const item = cartItem(line, qty);
+          trackEvent("add_to_cart", { currency: "EUR", value: itemsValue([item]), items: [item] });
+        }
         set((state) => {
           const existing = state.items.find((i) => i.sku === line.sku);
           if (existing) {
@@ -95,9 +101,12 @@ export const useCartStore = create<CartState>()(
             };
           }
           return { quote: null, items: [...state.items, { ...line, qty: Math.min(MAX_QTY, qty) }] };
-        }),
+        });
+      },
 
-      addItems: (entries) =>
+      addItems: (entries) => {
+        const added = entries.filter((e) => e.qty > 0).map((e) => cartItem(e.line, e.qty));
+        if (added.length > 0) trackEvent("add_to_cart", { currency: "EUR", value: itemsValue(added), items: added });
         set((state) => {
           if (entries.length === 0) return state;
           const items = state.items.map((i) => ({ ...i }));
@@ -108,7 +117,8 @@ export const useCartStore = create<CartState>()(
             else items.push({ ...line, qty: Math.min(MAX_QTY, qty) });
           }
           return { quote: null, items };
-        }),
+        });
+      },
 
       increment: (sku) =>
         set((state) => ({

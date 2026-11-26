@@ -5,6 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import prisma from "@/lib/prisma";
 import AppChrome from "@/components/AppChrome";
 import CheckoutSuccessPage, { type PlacedOrderSummary } from "@/components/CheckoutSuccessPage";
+import PurchaseTracker from "@/components/analytics/PurchaseTracker";
 import { bankTransferDetails } from "@/lib/bankTransfer";
 import { orderBreakdown } from "@/lib/orderTotals";
 import { epcPayload, epcQrSvg } from "@/lib/epcQr";
@@ -66,7 +67,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
           priceAtPurchase: true,
           depositAtPurchase: true,
           weightKgAtPurchase: true,
-          product: { select: { name: true, gwpClass: true, containerType: true, category: true } },
+          product: { select: { sku: true, name: true, gwpClass: true, containerType: true, category: true } },
         },
       },
     },
@@ -103,8 +104,22 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
     })),
   };
 
+  // GA4 purchase (components/analytics/PurchaseTracker): the invoice number
+  // is the transaction id; value is what the order totals (VAT, ADR freight
+  // and the refundable deposit included), with tax and shipping alongside.
+  // Item prices are the gas price per cylinder, net of VAT.
+  const purchase = {
+    transaction_id: order.invoice?.invoiceNumber ?? order.orderNumber,
+    currency: "EUR" as const,
+    value: breakdown.total,
+    tax: breakdown.vat,
+    shipping: breakdown.shipping,
+    items: order.items.map((i) => ({ item_id: i.product.sku, item_name: i.product.name, price: Number(i.priceAtPurchase), quantity: i.quantity })),
+  };
+
   return (
     <AppChrome>
+      <PurchaseTracker purchase={purchase} />
       <CheckoutSuccessPage order={summary} bank={bank} qr={payload ? { payload, svg: await epcQrSvg(payload) } : null} />
     </AppChrome>
   );

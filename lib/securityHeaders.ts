@@ -39,9 +39,28 @@
  * (object-src 'none'). Exfiltration is the step that turns an injection into
  * a breach, and that is the step this blocks.
  */
+// Google Tag Manager (GTM-T6377ZDK, components/analytics/GoogleTagManager)
+// and the tags the container runs — Google's documented CSP hosts for GA4
+// and for Google Ads (the container has an Ads tag, AW-18597677644: its
+// consent-mode ping goes to pagead2.googlesyndication.com, and once consent
+// is granted it also uses doubleclick / googleadservices / www.google.com).
+// The two preview hosts let GTM's Preview / Tag Assistant debug the
+// container on the live site. Any OTHER vendor added inside GTM (LinkedIn,
+// Meta, …) needs its own hosts here, or the browser blocks it.
+const GOOGLE_ADS = ["https://www.googleadservices.com", "https://googleads.g.doubleclick.net", "https://www.google.com"];
+const GOOGLE_TAG = {
+  script: ["https://*.googletagmanager.com", "https://tagmanager.google.com", ...GOOGLE_ADS],
+  img: ["https://*.google-analytics.com", "https://*.googletagmanager.com", "https://ssl.gstatic.com", "https://www.gstatic.com", "https://pagead2.googlesyndication.com", ...GOOGLE_ADS],
+  connect: ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com", "https://pagead2.googlesyndication.com", ...GOOGLE_ADS],
+  frame: ["https://www.googletagmanager.com", "https://td.doubleclick.net", "https://bid.g.doubleclick.net"],
+  style: ["https://tagmanager.google.com", "https://fonts.googleapis.com"],
+  font: ["https://fonts.gstatic.com"],
+};
+
 const scriptSrc = [
   "'self'",
   "'unsafe-inline'",
+  ...GOOGLE_TAG.script,
   // three.js compiles a WebAssembly decoder for the 3D cylinder viewer on the
   // home page. This grant covers WebAssembly compilation ONLY — it does not
   // permit eval() or new Function(), which is why it is not 'unsafe-eval'.
@@ -66,14 +85,14 @@ const CSP_DIRECTIVES: Record<string, string> = {
   // Tailwind injects a stylesheet and framer-motion writes inline style
   // attributes on animated elements; both need this. Style injection is a
   // far weaker vector than script injection.
-  "style-src": "'self' 'unsafe-inline'",
+  "style-src": ["'self'", "'unsafe-inline'", ...GOOGLE_TAG.style].join(" "),
   // data: for the 2FA QR code and inlined icons; blob: for anything a
   // client generates in-page. Plus the two hosts profile photos come from,
   // which the Avatar component loads directly (unoptimized): Google account
   // pictures, and uploads stored in public Vercel Blob (production). Without
   // them every photo was blocked and silently fell back to initials.
-  "img-src": "'self' data: blob: https://*.googleusercontent.com https://*.public.blob.vercel-storage.com",
-  "font-src": "'self' data:",
+  "img-src": ["'self'", "data:", "blob:", "https://*.googleusercontent.com", "https://*.public.blob.vercel-storage.com", ...GOOGLE_TAG.img].join(" "),
+  "font-src": ["'self'", "data:", ...GOOGLE_TAG.font].join(" "),
   // Same-origin only. Every third party this app talks to — DHL, Telegram,
   // OpenAI, SMTP — is called from the server, never the browser.
   //
@@ -81,14 +100,19 @@ const CSP_DIRECTIVES: Record<string, string> = {
   // back out of blob: URLs it created itself. Without it the model renders
   // untextured and the console fills with "Couldn't load texture". A blob:
   // URL is same-origin and page-created, so it is no exfiltration path.
-  "connect-src": "'self' blob:",
+  //
+  // The one exception is analytics: GA4 must post its hits to Google's
+  // collection endpoints. That opens a narrow channel (a script on the page
+  // could send data to *a* GA property) — the accepted cost of running GA.
+  "connect-src": ["'self'", "blob:", ...GOOGLE_TAG.connect].join(" "),
   "media-src": "'self'",
   "worker-src": "'self' blob:",
   "manifest-src": "'self'",
   // Belt and braces with X-Frame-Options, and the only one of the two that
   // modern browsers actually consult.
   "frame-ancestors": "'none'",
-  "frame-src": "'none'",
+  // Only GTM's no-JavaScript fallback iframe (and its preview pane).
+  "frame-src": GOOGLE_TAG.frame.join(" "),
   "object-src": "'none'",
   // Stops a stolen page from POSTing credentials somewhere else.
   "form-action": "'self'",
