@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowRight, Bell, Check, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronRight, FileText, Pause, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import HeroModelGate from "@/components/HeroModelGate";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import { imagePathForProduct } from "@/lib/productMedia";
 import { useCartStore } from "@/lib/store/cart";
 import type { StoreProduct } from "@/lib/data";
@@ -51,6 +52,7 @@ const CHIP_POS_MOBILE: Record<string, string> = {
 
 export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[]; onNotify: (product: StoreProduct) => void }) {
   const t = useTranslations("HomeDesktop");
+  const tProducts = useTranslations("Products");
   const format = useFormatter();
   const initial = useSyncExternalStore(
     noSubscribe,
@@ -82,7 +84,8 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
 
   if (!item) return null;
   const p = item.product;
-  const purchasable = isOrderable(p);
+  const purchasable = isPurchasable(p);
+  const quoteOnly = isQuoteOnly(p);
   const eur = (n: number) => format.number(n, { style: "currency", currency: "EUR" });
   const pick = (i: number) => {
     setAuto(false);
@@ -220,6 +223,16 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
             {added === p.sku ? <Check size={16} strokeWidth={2.4} /> : null}
             {added === p.sku ? t("added") : t("addThisCylinder", { gas: p.type, price: eur(p.cylinderPrice) })}
             {added !== p.sku && <ArrowRight size={16} strokeWidth={2.2} />}
+          </button>
+        ) : quoteOnly ? (
+          <button
+            type="button"
+            onClick={() => openQuoteRequest(p)}
+            data-hero-quote={p.sku}
+            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-blue-700 px-5 text-[13.5px] font-semibold tracking-[-.015em] text-white transition-colors hover:bg-blue-800 max-sm:h-12"
+          >
+            <FileText size={15} strokeWidth={2.2} />
+            {tProducts("requestQuote")} · {p.type}
           </button>
         ) : (
           <button

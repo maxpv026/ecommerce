@@ -20,11 +20,11 @@ export const QUOTES_PER_HOUR = 20;
 // No 0/O or 1/I/L: the reference is read aloud and typed from paper.
 const REF_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
-/** "QUO-2026-7KQ4". Collisions are caught by the unique index and retried. */
-export function generateQuoteNumber(now = new Date()): string {
+/** "QUO-2026-7KQ4" ("RFQ-…" for a quote request). Collisions are caught by the unique index and retried. */
+export function generateQuoteNumber(now = new Date(), prefix: "QUO" | "RFQ" = "QUO"): string {
   let suffix = "";
   for (let i = 0; i < 4; i++) suffix += REF_ALPHABET[randomInt(REF_ALPHABET.length)];
-  return `QUO-${now.getUTCFullYear()}-${suffix}`;
+  return `${prefix}-${now.getUTCFullYear()}-${suffix}`;
 }
 
 /**

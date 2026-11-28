@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { can, effectiveRole, type Permission } from "@/lib/rbac";
 import { botToken, esc, sendDocument, sendMessage, type InlineKeyboard } from "@/lib/telegram/api";
 import { allowlistedChats } from "@/lib/telegram/access";
-import { adminLink, fgasCard, orderCard, returnCard } from "@/lib/telegram/cards";
+import { adminLink, fgasCard, orderCard, quoteRequestCard, returnCard } from "@/lib/telegram/cards";
 import type { NotifyEvent } from "@/lib/telegram/linking";
 
 /**
@@ -53,6 +53,13 @@ async function broadcast(event: NotifyEvent, card: { text: string; keyboard: Inl
 
 /** 📦 A new order (from /api/checkout). */
 export const alertNewOrder = async (orderId: string) => broadcast("order", await orderCard(orderId, "📦 Нове замовлення"), `order ${orderId}`);
+
+/**
+ * 🧾 A quote request for a product that isn't on the shelf ("[QUOTE · 14+ DAYS]",
+ * from lib/actions/quotes requestQuote). Sent to whoever gets new orders:
+ * it is a sale waiting for a price.
+ */
+export const alertQuoteRequest = async (requestId: string) => broadcast("order", await quoteRequestCard(requestId), `quote request ${requestId}`);
 
 /** 💶 The buyer says the transfer is on its way (/checkout/success). */
 export const alertPaymentReported = async (orderId: string) => broadcast("payment", await orderCard(orderId, "💶 Клієнт повідомив про оплату SEPA"), `payment ${orderId}`);

@@ -8,7 +8,7 @@ import AppChrome from "@/components/AppChrome";
 import { resolveOrderTracking } from "@/lib/shipping/resolve";
 import { bankTransferDetails } from "@/lib/bankTransfer";
 import { imagePathForProduct } from "@/lib/productMedia";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable } from "@/lib/waitlist";
 import { orderBreakdown } from "@/lib/orderTotals";
 import { productDocument } from "@/lib/productDocuments";
 
@@ -95,7 +95,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
       // Re-read now, not taken from the order: "order again" must not put a
       // line in the cart that checkout would refuse. The cart and
       // prepareOrder re-check this too — this only avoids the dead end.
-      purchasable: isOrderable(item.product),
+      purchasable: isPurchasable(item.product),
     })),
   };
 

@@ -37,7 +37,8 @@ type DataLayerWindow = Window & { dataLayer?: unknown[] };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function trackEvent(event: "add_to_cart" | "begin_checkout" | "purchase", ecommerce: EcommercePayload): void {
+/** generate_lead: a quote request for a product that isn't on the shelf (value = the estimate the buyer saw). */
+export function trackEvent(event: "add_to_cart" | "begin_checkout" | "purchase" | "generate_lead", ecommerce: EcommercePayload): void {
   if (typeof window === "undefined") return;
   const dataLayer = (window as DataLayerWindow).dataLayer;
   if (!Array.isArray(dataLayer)) return;

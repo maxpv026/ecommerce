@@ -10,7 +10,8 @@ import SmartOrderButton from "@/components/smartOrder/SmartOrderButton";
 import { buildOrderTracking } from "@/lib/tracking";
 import { STAGE_SEQUENCE } from "@/lib/shipping/carriers";
 import { cartLineFromOrderItem, useCartStore } from "@/lib/store/cart";
-import { isOrderable, isPurchasable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import { cylinderGasPrice } from "@/lib/pricing";
 import type { MarketAlertData, StoreProduct, UserOrder } from "@/lib/data";
 import type { ShowcaseItem } from "./HeroShowcase";
@@ -66,6 +67,7 @@ export interface OperationsSectionProps {
 
 export default function OperationsSection({ showcase, known, latestOrder, ownDataLoading, alerts, sdsCount }: OperationsSectionProps) {
   const t = useTranslations("HomeDesktop");
+  const tProducts = useTranslations("Products");
   const td = useTranslations("Dashboard");
   const tc = useTranslations("ChargeCalc");
   const format = useFormatter();
@@ -106,7 +108,9 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
   const [reorderQty, setReorderQty] = useState<number | null>(null);
   const qty = reorderQty ?? lastItem?.quantity ?? 1;
   const [reordered, setReordered] = useState(false);
-  const reorderBlocked = reorderProduct !== null && !isOrderable(reorderProduct);
+  // Off the shelf since the last order: "Available on order" asks for a quote instead of a cart line.
+  const reorderBlocked = reorderProduct !== null && !isPurchasable(reorderProduct);
+  const reorderQuote = reorderProduct !== null && isQuoteOnly(reorderProduct);
   const reorder = () => {
     if (!reorderLine || reorderBlocked) return;
     addItem(reorderLine, qty);
@@ -252,11 +256,18 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                   </div>
                   {reorderLine.deposit > 0 && <div className="text-[11px] text-emerald-700 dark:text-emerald-400">{t("plusDeposit", { amount: eur(reorderLine.deposit * qty) })}</div>}
                 </div>
+                {reorderQuote && reorderProduct ? (
+                  <button type="button" onClick={() => openQuoteRequest(reorderProduct, qty)} data-reorder-quote className={ROW_ACTION_PRIMARY}>
+                    <FileText size={14} strokeWidth={2.4} />
+                    {tProducts("requestQuote")}
+                  </button>
+                ) : (
                 <button type="button" onClick={reorder} disabled={reorderBlocked} data-reorder-add className={reordered ? ROW_ACTION_DONE : ROW_ACTION_PRIMARY}>
                   {reordered ? <Check size={14} strokeWidth={2.6} /> : null}
                   {reordered ? t("added") : reorderBlocked ? t("outOfStock") : t("reorderCtaShort")}
                   {!reordered && !reorderBlocked && <ArrowRight size={14} strokeWidth={2.4} />}
                 </button>
+                )}
               </div>
             )}
           </div>

@@ -2,12 +2,16 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { calculateCartTotals } from "@/lib/cart";
 import { cylinderGasPrice, roundMoney } from "@/lib/pricing";
 import { LISTED } from "@/lib/productFamily";
-import { isOrderable } from "@/lib/waitlist";
+import { QUOTE_LEAD_TIME_DAYS, isPurchasable, isValidEmail, normalizeEmail } from "@/lib/waitlist";
+import { MAX_QUOTE_QTY, QUOTE_DELIVERY_COUNTRIES, type RequestQuoteResult } from "@/lib/quoteRequest";
+import { withinActionLimit } from "@/lib/actionRateLimit";
+import { alertQuoteRequest } from "@/lib/telegram/alerts";
 import { QUOTES_PER_HOUR, QUOTE_VALIDITY_HOURS, generateQuoteNumber } from "@/lib/quotes";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import { getEffectiveFgasStatus } from "@/lib/fgas";
@@ -80,11 +84,14 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
   const gas = lines.filter((l) => requiresFgasCertificate(l.product)).map((l) => l.product.sku);
   if (gas.length && getEffectiveFgasStatus(buyer) !== "VERIFIED") return { ok: false, code: "FGAS_UNVERIFIED", skus: gas };
 
-  // A quote must be something checkout could accept: a price to hold.
-  // Stock is not a condition — what isn't on the shelf is "available on
-  // order" (lib/orders backorders the shortfall when the quote is ordered).
-  const unpriced = lines.filter((l) => !isOrderable(l.product)).map((l) => l.product.sku);
+  // A quote must be something checkout could accept: a price to hold, and
+  // the stock to fill it today. Stock is not reserved — it's re-checked when
+  // the quote is ordered. What isn't on the shelf is quoted by a manager
+  // instead (requestQuote below).
+  const unpriced = lines.filter((l) => !(l.product.pricePerKg > 0)).map((l) => l.product.sku);
   if (unpriced.length) return { ok: false, code: "PRICE_ON_REQUEST", skus: unpriced };
+  const short = lines.filter((l) => !isPurchasable(l.product) || l.product.stockQuantity < l.qty).map((l) => l.product.sku);
+  if (short.length) return { ok: false, code: "OUT_OF_STOCK", skus: short };
 
   const totals = calculateCartTotals(
     lines.map((l) => ({
@@ -150,4 +157,124 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
     }
   }
   return { ok: false, code: "FAILED" };
+}
+
+// ─── Quote requests: "Available on order · 14+ days" ───
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+const QuoteRequestInput = z.object({
+  productId: z.string().trim().min(1).max(64),
+  quantity: z.number().int().min(1).max(MAX_QUOTE_QTY),
+  companyName: z.string().trim().min(2).max(160),
+  email: z.string().trim().max(254).refine(isValidEmail),
+  // Digits with the usual separators; at least 6 digits so it can be dialled.
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .regex(/^\+?[\d\s().\-/]+$/)
+    .refine((v) => v.replace(/\D/g, "").length >= 6),
+  country: z.enum(QUOTE_DELIVERY_COUNTRIES),
+  vatNumber: optionalText(20).refine((v) => v === null || /^[A-Za-z]{2}[A-Za-z0-9 .\-]{2,18}$/.test(v)),
+  comment: optionalText(1000),
+  locale: z.string().trim().max(8).optional(),
+  /** Honeypot: a hidden field people never see. Anything in it is a bot. */
+  website: z.string().max(200).optional(),
+});
+
+/** Per address, per 10 minutes — a buyer asking about a few gases is fine, a script isn't. */
+const QUOTE_REQUEST_RULE = { limit: 6, windowMs: 10 * 60_000 };
+/** Per e-mail address, per rolling hour. */
+const QUOTE_REQUESTS_PER_EMAIL_HOUR = 10;
+
+/**
+ * A B2B inquiry for a product that isn't on the shelf. Open to guests: the
+ * contact block is the point of it. Nothing here is a price promise — the
+ * row records the estimate the buyer saw, and a manager confirms the final
+ * B2B price and the delivery date (lead time QUOTE_LEAD_TIME_DAYS+ days).
+ *
+ * Saves the request, then alerts the team in Telegram ("[QUOTE · 14+ DAYS]")
+ * after the response, so a slow Telegram never holds the buyer up.
+ */
+export async function requestQuote(input: unknown): Promise<RequestQuoteResult> {
+  const parsed = QuoteRequestInput.safeParse(input);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? "")))].filter(Boolean);
+    return { ok: false, code: "INVALID_INPUT", fields };
+  }
+  const data = parsed.data;
+  // A bot filled the honeypot: answer like a success, store nothing.
+  if (data.website) return { ok: true, reference: "RFQ-RECEIVED" };
+
+  if (!(await withinActionLimit("quote-request", QUOTE_REQUEST_RULE))) return { ok: false, code: "RATE_LIMITED" };
+
+  const email = normalizeEmail(data.email);
+  const [session, product, recent] = await Promise.all([
+    auth(),
+    prisma.product.findFirst({
+      where: { ...LISTED, id: data.productId },
+      select: { id: true, sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, priceEstimated: true },
+    }),
+    prisma.quoteRequest.count({ where: { email, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } }),
+  ]);
+  if (!product) return { ok: false, code: "PRODUCT_NOT_FOUND" };
+  if (recent >= QUOTE_REQUESTS_PER_EMAIL_HOUR) return { ok: false, code: "RATE_LIMITED" };
+
+  const priced = product.pricePerKg > 0;
+  const estimatedTotal = priced ? roundMoney(cylinderGasPrice(product.pricePerKg, product.weightKg) * data.quantity) : null;
+  const now = new Date();
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const row = await prisma.quoteRequest.create({
+        data: {
+          reference: generateQuoteNumber(now, "RFQ"),
+          userId: session?.user?.id ?? null,
+          productId: product.id,
+          sku: product.sku,
+          productName: product.name,
+          variant: product.weight,
+          quantity: data.quantity,
+          pricePerKg: product.pricePerKg,
+          weightKg: product.weightKg,
+          priceEstimated: priced && product.priceEstimated,
+          estimatedTotal,
+          leadTimeDays: QUOTE_LEAD_TIME_DAYS,
+          companyName: data.companyName,
+          email,
+          phone: data.phone,
+          country: data.country,
+          vatNumber: data.vatNumber?.toUpperCase().replace(/[\s.\-]/g, "") ?? null,
+          comment: data.comment,
+          locale: data.locale ?? null,
+        },
+        select: { id: true, reference: true },
+      });
+      after(() => alertQuoteRequest(row.id).then(() => undefined));
+      return { ok: true, reference: row.reference };
+    } catch (error) {
+      if (isUniqueViolation(error) && attempt < 4) continue;
+      console.error("[quotes] requestQuote failed:", error);
+      return { ok: false, code: "FAILED" };
+    }
+  }
+  return { ok: false, code: "FAILED" };
+}
+
+/** The signed-in buyer's own contact block, to pre-fill the quote modal. Null for a guest. */
+export async function quoteRequestPrefill(): Promise<{ companyName: string; email: string; phone: string; vatNumber: string; country: string } | null> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return null;
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { companyName: true, email: true, phone: true, vatNumber: true, countryCode: true } });
+  if (!u) return null;
+  const country = (QUOTE_DELIVERY_COUNTRIES as readonly string[]).includes(u.countryCode ?? "") ? u.countryCode! : "";
+  return { companyName: u.companyName ?? "", email: u.email ?? "", phone: u.phone ?? "", vatNumber: u.vatNumber ?? "", country };
 }

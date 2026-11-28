@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import GoogleTagManager, { GoogleTagInit, GoogleTagManagerNoScript, gtmEnabled } from "@/components/analytics/GoogleTagManager";
 import CookieConsent from "@/components/analytics/CookieConsent";
+import RequestQuoteModal from "@/components/RequestQuoteModal";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -105,6 +106,8 @@ export default async function RootLayout({
                 <FgasModalMount />
               </Suspense>
               <ToastProvider />
+              {/* One quote form for every "Request quote" button (lib/quoteRequest openQuoteRequest). */}
+              <RequestQuoteModal />
               {/* Only where the Google tags load: without them nothing non-essential is stored. */}
               {gtmEnabled() && <CookieConsent />}
             </CartCountProvider>

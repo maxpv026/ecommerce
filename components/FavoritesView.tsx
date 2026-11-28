@@ -12,7 +12,7 @@ import StockNotifyModal from "./StockNotifyModal";
 import { useCartStore } from "@/lib/store/cart";
 import { useFavoritesStore } from "@/lib/store/favorites";
 import { updateNotificationPreferences } from "@/lib/actions/notifications";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable } from "@/lib/waitlist";
 import type { StoreProduct } from "@/lib/data";
 
 /**
@@ -37,7 +37,7 @@ export default function FavoritesView({ products, priceDropsOn }: { products: St
   const shown = ready ? products.filter((p) => ids.has(p.id)) : products;
 
   const addToCart = (product: StoreProduct) => {
-    if (!isOrderable(product)) return;
+    if (!isPurchasable(product)) return;
     addItem(
       {
         sku: product.sku,

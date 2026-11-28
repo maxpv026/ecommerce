@@ -125,6 +125,43 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
   return { text: lines.join("\n"), keyboard: kb };
 }
 
+// ── Quote requests ("Available on order · 14+ days") ──
+
+/** The tag every quote-request alert opens with, so it can't be mistaken for an order. */
+export const QUOTE_REQUEST_TAG = "[QUOTE · 14+ DAYS]";
+
+export async function quoteRequestCard(id: string): Promise<{ text: string; keyboard: InlineKeyboard } | null> {
+  const r = await prisma.quoteRequest.findUnique({
+    where: { id },
+    select: {
+      reference: true, sku: true, productName: true, variant: true, quantity: true, priceEstimated: true, estimatedTotal: true, leadTimeDays: true,
+      companyName: true, email: true, phone: true, country: true, vatNumber: true, comment: true, locale: true, userId: true, createdAt: true, productId: true,
+    },
+  });
+  if (!r) return null;
+  const total = r.estimatedTotal === null ? "ціна за запитом" : `${eur(Number(r.estimatedTotal))} без ПДВ і застави${r.priceEstimated ? " · ринкова оцінка" : ""}`;
+  const lines = [
+    `<b>${esc(QUOTE_REQUEST_TAG)}</b> 🧾 Запит ціни <b>${esc(r.reference)}</b>`,
+    `Немає на складі — строк ${r.leadTimeDays}+ днів. Підтвердьте ціну й дату доставки.`,
+    "",
+    ` • ${esc(r.productName)} — ${esc(r.variant)} (<code>${esc(r.sku)}</code>) × <b>${r.quantity}</b>`,
+    `💶 Орієнтовно: ${esc(total)}`,
+    "",
+    `🏢 ${esc(r.companyName)}${r.vatNumber ? ` · ПДВ <code>${esc(r.vatNumber)}</code>` : ""}`,
+    `✉️ ${esc(r.email)}`,
+    `📞 ${esc(r.phone)}`,
+    `${flagEmoji(r.country)} Доставка: ${esc(r.country)}`,
+    ...(r.comment ? [`💬 ${esc(r.comment)}`] : []),
+    `👤 ${r.userId ? "зареєстрований клієнт" : "гість"}${r.locale ? ` · мова ${esc(r.locale)}` : ""} · ${day(r.createdAt)}`,
+  ];
+  const kb: InlineKeyboard = [];
+  const digits = r.phone.replace(/\D/g, "");
+  if (digits.length >= 8) kb.push([{ text: "💬 WhatsApp", url: `https://wa.me/${digits}` }]);
+  const link = adminLink(`/products/${r.productId}`);
+  if (link) kb.push([{ text: "🌐 Сторінка товару", url: link }]);
+  return { text: lines.join("\n"), keyboard: kb };
+}
+
 /** Ship with this carrier: the preset's method decides the next stage. */
 export function shipTarget(code: ShipCode) {
   const carrier = SHIP_CODES[code];

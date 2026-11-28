@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowRight, Check, Gauge, ShoppingCart, Thermometer } from "lucide-react";
+import { ArrowRight, Check, FileText, Gauge, ShoppingCart, Thermometer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useCartStore } from "@/lib/store/cart";
-import { isOrderable, isPurchasable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import { PT_GASES, PT_MAX_C, PT_MIN_C, barAbsToPsig, saturationBarAbs } from "@/lib/refrigerantPT";
 import type { StoreProduct } from "@/lib/data";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -34,6 +35,7 @@ const MAX_CYLINDERS = 30;
 
 export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseItem[] }) {
   const t = useTranslations("HomeDesktop");
+  const tProducts = useTranslations("Products");
   const format = useFormatter();
   const pack = usePackLabel();
   const addItem = useCartStore((s) => s.addItem);
@@ -64,9 +66,10 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
   const est = priced.find((s) => s.mark === estMark) ?? priced.find((s) => isPurchasable(s.product)) ?? priced[0] ?? null;
   const [count, setCount] = useState(4);
   const p = est?.product ?? null;
-  const canBuy = p ? isOrderable(p) : false;
-  // Not capped at the stock count: the shortfall is ordered in ("available on order").
-  const maxCount = MAX_CYLINDERS;
+  const canBuy = p ? isPurchasable(p) : false;
+  // Not on the shelf but priced: the estimate stands, the button asks for a quote.
+  const quoteOnly = p ? isQuoteOnly(p) : false;
+  const maxCount = p && canBuy ? Math.max(1, Math.min(MAX_CYLINDERS, p.stockQuantity)) : MAX_CYLINDERS;
   const n = Math.min(count, maxCount);
   const netKg = p ? p.weightKg * n : 0;
   const co2eT = p?.gwp ? (netKg * p.gwp) / 1000 : null;
@@ -175,7 +178,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                 <div className="flex w-[176px] justify-end gap-1.5 max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto">
                   {product ? (
                     <>
-                      {isOrderable(product) && (
+                      {isPurchasable(product) && (
                         <button type="button" onClick={() => addOne(product)} data-pt-add={product.sku} className={addedSku === product.sku ? ROW_ACTION_DONE : ROW_ACTION_PRIMARY}>
                           {addedSku === product.sku ? <Check size={13} strokeWidth={2.6} /> : <ShoppingCart size={13} strokeWidth={2.2} />}
                           {addedSku === product.sku ? t("added") : t("toCart")}
@@ -274,11 +277,18 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                 </div>
                 <p className="m-0 mt-1 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted">{t("estNote")}</p>
 
-                <button type="button" disabled={!canBuy} onClick={() => addOne(p, n)} data-est-add className={`mt-4 ${PRIMARY} ${addedSku === p.sku ? "!bg-emerald-600" : ""}`}>
-                  {addedSku === p.sku ? <Check size={17} strokeWidth={2.4} /> : null}
-                  {addedSku === p.sku ? t("added") : canBuy ? t("estAdd") : t("estUnavailable")}
-                  {canBuy && addedSku !== p.sku && <ArrowRight size={17} strokeWidth={2} />}
-                </button>
+                {quoteOnly ? (
+                  <button type="button" onClick={() => openQuoteRequest(p, n)} data-est-quote className={`mt-4 ${PRIMARY}`}>
+                    <FileText size={17} strokeWidth={2.2} />
+                    {tProducts("requestQuote")}
+                  </button>
+                ) : (
+                  <button type="button" disabled={!canBuy} onClick={() => addOne(p, n)} data-est-add className={`mt-4 ${PRIMARY} ${addedSku === p.sku ? "!bg-emerald-600" : ""}`}>
+                    {addedSku === p.sku ? <Check size={17} strokeWidth={2.4} /> : null}
+                    {addedSku === p.sku ? t("added") : canBuy ? t("estAdd") : t("estUnavailable")}
+                    {canBuy && addedSku !== p.sku && <ArrowRight size={17} strokeWidth={2} />}
+                  </button>
+                )}
               </>
             ) : (
               <p className="m-0 mt-3 text-[13px] text-slate-500 dark:text-ink-muted">{t("estUnavailable")}</p>

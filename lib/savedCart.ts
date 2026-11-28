@@ -92,13 +92,15 @@ export async function readSavedCartLines(userId: string) {
   if (items.length === 0) return [];
   const products = await prisma.product.findMany({
     where: { ...LISTED, sku: { in: items.map((i) => i.sku) } },
-    select: { sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, cylinderDeposit: true },
+    select: { sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, cylinderDeposit: true, inStock: true, stockQuantity: true },
   });
   const bySku = new Map(products.map((p) => [p.sku, p]));
   return items.flatMap((i) => {
     const p = bySku.get(i.sku);
-    return p
-      ? [{ sku: p.sku, name: p.name, variant: p.weight, pricePerKg: p.pricePerKg, weightKg: p.weightKg, deposit: Number(p.cylinderDeposit), qty: i.qty }]
+    // Only what can be checked out comes back into the cart: a line that has
+    // left the shelf since is "Available on order" — a quote request.
+    return p && p.inStock && p.stockQuantity > 0 && p.pricePerKg > 0
+      ? [{ sku: p.sku, name: p.name, variant: p.weight, pricePerKg: p.pricePerKg, weightKg: p.weightKg, deposit: Number(p.cylinderDeposit), qty: Math.min(i.qty, p.stockQuantity) }]
       : [];
   });
 }

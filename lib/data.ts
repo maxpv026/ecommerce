@@ -13,7 +13,7 @@ import { KG_PER_LB, cylinderGasPrice, isPricedPerKg } from "@/lib/pricing";
 import { GAS_MARKS, gasMarkWhere, productHasGasMark } from "@/lib/gasMarks";
 import { NEWS_ITEM_LIMIT, fetchIndustryNews, type MarketAlertData as MarketAlert } from "@/lib/services/newsFetcher";
 import { SEARCH_SUGGESTION_LIMIT, combineWhere, productSearchWhere } from "@/lib/search";
-import { isOrderable, isPurchasable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
 import type { FgasExtraction } from "@/lib/fgas";
 import { isReorderCadence, type NotificationPreferences, type ReorderCadence } from "@/lib/notifications";
 import { certificateHref } from "@/lib/fgasStorage";
@@ -56,8 +56,9 @@ export interface StoreProduct {
   gwp: number | null;
   /**
    * Stock badge. Not on the shelf but priced → "order" ("Available on
-   * order": it can still be ordered, lib/orders backorders it); "out" only
-   * for an unpriced row that can't be ordered at all. Else the facet column.
+   * order · 14+ days": a quote request, never a cart line — lib/waitlist
+   * isQuoteOnly); "out" for an unpriced row off the shelf. Else the facet
+   * column.
    */
   stockLevel: "in" | "low" | "order" | "out";
   /** pricePerKg is an estimated EU B2B market price, not our own (Product.priceEstimated). */
@@ -118,14 +119,14 @@ function toStoreProduct(product: {
     // claim "In Stock" while the buy button refuses. isPurchasable is the
     // one rule; the facet column only adds nuance on top of it.
     stockLevel: !isPurchasable({ inStock: product.inStock, stockQuantity: product.stockQuantity ?? 0 })
-      ? isOrderable(product)
+      ? isQuoteOnly({ inStock: product.inStock, stockQuantity: product.stockQuantity ?? 0, pricePerKg: product.pricePerKg })
         ? "order"
         : "out"
-      : product.stock === "low"
+      : // On the shelf it goes in the cart, so it is never badged "on order":
+        // that badge means a quote request (a facet "order" reads as in stock).
+        product.stock === "low"
         ? "low"
-        : product.stock === "order"
-          ? "order"
-          : "in",
+        : "in",
     priceEstimated: Boolean(product.priceEstimated) && product.pricePerKg > 0,
     category,
     // The database id straight through: /products/[id] looks this row up by

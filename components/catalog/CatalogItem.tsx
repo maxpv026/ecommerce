@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Bell, Check, Package, ShoppingCart } from "lucide-react";
+import { Bell, Check, FileText, Package, ShoppingCart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ProductThumbnail from "@/components/ProductThumbnail";
 import FavoriteButton from "@/components/FavoriteButton";
 import { MicroBadge, ROW_ACTION_DONE, ROW_ACTION_GHOST, ROW_ACTION_PRIMARY, Stepper, safetyTone, stockBadge } from "@/components/home/ui";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import type { StoreProduct } from "@/lib/data";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { keepUnits } from "@/lib/keepUnits";
@@ -31,18 +32,20 @@ function useCatalogItem(p: StoreProduct) {
   const hydrated = useHydrated();
   const [qty, setQty] = useState(1);
   const [flash, setFlash] = useState(false);
-  // Anything priced can be ordered; what isn't on the shelf is "available on
-  // order" (lib/orders backorders the shortfall), so the quantity isn't capped
-  // at the stock count.
-  const purchasable = isOrderable(p);
-  const maxQty = 99;
+  // Only what is on the shelf goes in the cart, up to the shelf count.
+  // Priced but not on the shelf is "Available on order · 14+ days": a quote
+  // request (RequestQuoteModal), never a cart line.
+  const purchasable = isPurchasable(p);
+  const quoteOnly = isQuoteOnly(p);
+  const maxQty = purchasable ? Math.max(1, Math.min(99, p.stockQuantity)) : 99;
   const add = () => {
     if (!purchasable) return;
-    addItem({ sku: p.sku, name: p.name, variant: p.weightLabel, pricePerKg: p.pricePerKg, weightKg: p.weightKg, deposit: p.cylinderDeposit }, qty);
+    addItem({ sku: p.sku, name: p.name, variant: p.weightLabel, pricePerKg: p.pricePerKg, weightKg: p.weightKg, deposit: p.cylinderDeposit }, Math.min(qty, maxQty));
     setFlash(true);
     window.setTimeout(() => setFlash(false), 1600);
   };
-  return { qty, setQty, add, flash, purchasable, maxQty, inCart: hydrated ? inCartQty : 0 };
+  const quote = () => openQuoteRequest(p, qty);
+  return { qty, setQty, add, quote, flash, purchasable, quoteOnly, maxQty, inCart: hydrated ? inCartQty : 0 };
 }
 
 function Thumb({ p, size = 64 }: { p: StoreProduct; size?: number }) {
@@ -84,6 +87,17 @@ function AddButton({ item, className = "" }: { item: ReturnType<typeof useCatalo
     <button type="button" onClick={item.add} data-item-add data-item-flash={item.flash ? "true" : undefined} className={`${item.flash ? ROW_ACTION_DONE : ROW_ACTION_PRIMARY} ${className}`}>
       {item.flash ? <Check size={14} strokeWidth={2.6} /> : <ShoppingCart size={14} strokeWidth={2.2} />}
       {item.flash ? t("inCartFlash") : t("toCart")}
+    </button>
+  );
+}
+
+/** "Request quote" — the only action for a product that is available on order. */
+function QuoteButton({ item, className = "" }: { item: ReturnType<typeof useCatalogItem>; className?: string }) {
+  const t = useTranslations("Products");
+  return (
+    <button type="button" onClick={item.quote} data-item-quote className={`${ROW_ACTION_PRIMARY} ${className}`}>
+      <FileText size={14} strokeWidth={2.2} />
+      {t("requestQuote")}
     </button>
   );
 }
@@ -214,7 +228,9 @@ export function CatalogCard({ p, onNotify }: { p: StoreProduct; onNotify: (p: St
           )}
         </div>
         <div className="flex flex-[1_0_auto] justify-end" data-card-action>
-        {!item.purchasable ? (
+        {item.quoteOnly ? (
+          <QuoteButton item={item} className="h-9 w-full" />
+        ) : !item.purchasable ? (
           <button type="button" onClick={() => onNotify(p)} data-item-notify className={`${ROW_ACTION_GHOST} h-9 w-full`}>
             <Bell size={14} strokeWidth={2} />
             {t("notifyCta")}
@@ -277,7 +293,7 @@ export function CatalogRow({ p, onNotify }: { p: StoreProduct; onNotify: (p: Sto
           <Badges p={p} purity={false} />
         </div>
       </div>
-      {item.purchasable ? (
+      {item.purchasable || item.quoteOnly ? (
         <Stepper value={item.qty} onChange={item.setQty} max={item.maxQty} decreaseLabel={t("qtyDecrease")} increaseLabel={t("qtyIncrease")} data-item-qty={p.sku} />
       ) : (
         <span />
@@ -286,6 +302,8 @@ export function CatalogRow({ p, onNotify }: { p: StoreProduct; onNotify: (p: Sto
       <div className="flex min-w-[128px] flex-col items-stretch gap-1 max-sm:items-end">
         {item.purchasable ? (
           <AddButton item={item} className="w-full" />
+        ) : item.quoteOnly ? (
+          <QuoteButton item={item} className="w-full" />
         ) : (
           <button type="button" onClick={() => onNotify(p)} data-item-notify className={`${ROW_ACTION_GHOST} w-full`}>
             <Bell size={14} strokeWidth={2} />

@@ -5,10 +5,11 @@ import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import type { Ref } from "react";
 import { motion } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
-import { BellRing, Check, Plus, ShoppingCart } from "lucide-react";
+import { BellRing, Check, FileText, Plus, ShoppingCart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatKg } from "@/lib/pricing";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import ProductThumbnail from "./ProductThumbnail";
 import FavoriteButton from "./FavoriteButton";
 import type { StoreProduct } from "@/lib/data";
@@ -101,7 +102,9 @@ export default function ProductCard({
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
 
   const tone = STOCK_TONES[product.stockLevel];
-  const purchasable = isOrderable(product);
+  const purchasable = isPurchasable(product);
+  // Priced but not on the shelf: "Available on order · 14+ days" — a quote request, not a cart line.
+  const quoteOnly = isQuoteOnly(product);
   const priced = product.pricePerKg > 0;
   const compact = variant === "compact";
   const row = variant === "row";
@@ -191,6 +194,21 @@ export default function ProductCard({
     >
       {inCart ? <Check size={iconAction ? 17 : 15} strokeWidth={2.2} /> : iconAction ? <Plus size={17} strokeWidth={2.2} /> : <ShoppingCart size={15} strokeWidth={2} />}
       {!iconAction && (inCart ? tHome("added") : tHome("addToCart"))}
+    </motion.button>
+  ) : quoteOnly ? (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.94 }}
+      onClick={() => openQuoteRequest(product)}
+      aria-label={iconAction ? `${t("requestQuote")} — ${product.name}` : undefined}
+      title={iconAction ? t("requestQuote") : undefined}
+      data-request-quote
+      className={`inline-flex flex-none items-center justify-center rounded-full bg-primary font-medium tracking-[-.01em] text-primary-foreground transition-[background-color,box-shadow] duration-200 hover:shadow-[0_8px_20px_-10px_var(--glow-700)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring ${
+        iconAction ? "h-10 w-10" : "h-10 gap-2 px-4 text-[13px]"
+      }`}
+    >
+      <FileText size={iconAction ? 16 : 15} strokeWidth={2} />
+      {!iconAction && t("requestQuote")}
     </motion.button>
   ) : (
     <button

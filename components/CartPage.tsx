@@ -39,7 +39,8 @@ import type { FgasSummary } from "@/lib/fgas";
 import QuoteCartBanner from "./QuoteCartBanner";
 import ProductThumbnail from "./ProductThumbnail";
 import { calculateCartTotals, lineUnitPrice, pricingLineFor } from "@/lib/cart";
-import { isOrderable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -132,15 +133,26 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   const fgasOk = !hasGasLines || fgasCleared;
   const openFgas = () => showFgas("cart");
 
-  // Out of stock no longer blocks anything — it is "available on order"
-  // (lib/orders backorders the shortfall). Only a line whose price was
-  // withdrawn after it was added ("price on request") can't be ordered;
-  // checkout would refuse it server-side, so catch it here instead.
+  // Only what is on the shelf can be checked out. A line that left the shelf
+  // after it was added (a CRM push, someone else buying the last cylinder)
+  // is "Available on order · 14+ days" now — a quote request, not an order —
+  // and a quantity above the shelf count can't be filled either. Checkout is
+  // locked until they're fixed; placeOrder would refuse them server-side
+  // anyway, so explain here instead of failing the order.
+  const shelfOf = (sku: string) => {
+    const product = bySku.get(sku);
+    return product && isPurchasable(product) ? product.stockQuantity : 0;
+  };
   const blockedLines = shownItems.filter((i) => {
     const product = bySku.get(i.sku);
-    return product ? !isOrderable(product) : false;
+    return product ? !isPurchasable(product) || !(product.pricePerKg > 0) : false;
   });
-  const hasBlockedLines = blockedLines.length > 0;
+  const quoteLines = blockedLines.flatMap((i) => {
+    const product = bySku.get(i.sku);
+    return product && isQuoteOnly(product) ? [{ product, qty: i.qty }] : [];
+  });
+  const overStock = shownItems.some((i) => bySku.has(i.sku) && shelfOf(i.sku) > 0 && i.qty > shelfOf(i.sku));
+  const hasBlockedLines = blockedLines.length > 0 || overStock;
   const fgasGate = hasGasLines && !fgasCleared ? fgasGateFor(signedIn, fgas) : null;
   const checkoutLocked = empty || !fgasOk || hasBlockedLines;
 
@@ -166,7 +178,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     reorderHandled.current = true;
     const qty = Math.min(99, Math.max(1, Math.trunc(Number(params.get("qty"))) || 1));
     const product = products.find((p) => p.sku === sku);
-    if (product && isOrderable(product)) {
+    if (product && isPurchasable(product) && product.pricePerKg > 0) {
       addItem(
         {
           sku: product.sku,
@@ -508,10 +520,10 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                               <div className="mt-0.5 truncate text-[12px] text-slate-500 dark:text-ink-muted">
                                 {t("skuLine", { variant: packLabel(pricing.weightKg, product?.containerType, showBreakdown), sku: item.sku })}
                               </div>
-                              {/* More than the shelf holds: the rest is ordered in (lib/orders backorderQty). */}
-                              {product && isOrderable(product) && item.qty > (product.inStock ? product.stockQuantity : 0) && (
-                                <div className="mt-1 text-[11.5px] font-medium text-blue-700 tabular-nums dark:text-blue-300" data-line-on-order>
-                                  {t("lineOnOrder", { count: item.qty - (product.inStock ? Math.max(0, product.stockQuantity) : 0) })}
+                              {/* More than the shelf holds: checkout can only take what is there. */}
+                              {product && shelfOf(item.sku) > 0 && item.qty > shelfOf(item.sku) && (
+                                <div className="mt-1 text-[11.5px] font-medium text-red-600 tabular-nums dark:text-red-400" data-line-stock-limit>
+                                  {t("lineStockLimit", { count: shelfOf(item.sku) })}
                                 </div>
                               )}
                               {(chips.length > 0 || co2eT !== null) && (
@@ -550,8 +562,9 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                                 type="button"
                                 whileTap={{ scale: 0.9 }}
                                 onClick={() => increment(item.sku)}
+                                disabled={product !== undefined && item.qty >= shelfOf(item.sku)}
                                 aria-label={t("increaseQtyAria", { item: item.name })}
-                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] dark:text-slate-300 dark:hover:bg-white/10"
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-white/10"
                               >
                                 <Plus size={13} strokeWidth={2.2} />
                               </motion.button>
@@ -737,7 +750,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
 
                   {/* A line that went out of stock after it was added blocks checkout */}
                   <AnimatePresence initial={false}>
-                    {hasBlockedLines && (
+                    {blockedLines.length > 0 && (
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -757,11 +770,30 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="m-0 text-[13px] font-semibold leading-[1.35] text-red-700 dark:text-red-300">
-                              {tProducts("outOfStockNotice")}
+                              {quoteLines.length > 0 ? tProducts("onOrder") : tProducts("outOfStockNotice")}
                             </p>
                             <p className="mb-0 mt-1 text-[11.5px] leading-[1.5] text-slate-600 dark:text-ink-muted">
-                              {t("cartOosBody", { items: blockedLines.map((l) => l.name).join(", ") })}
+                              {quoteLines.length > 0
+                                ? t("cartQuoteOnlyBody", { items: blockedLines.map((l) => l.name).join(", ") })
+                                : t("cartOosBody", { items: blockedLines.map((l) => l.name).join(", ") })}
                             </p>
+                            {quoteLines.length > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                {quoteLines.map(({ product, qty }) => (
+                                  <button
+                                    key={product.sku}
+                                    type="button"
+                                    onClick={() => openQuoteRequest(product, qty)}
+                                    data-cart-quote={product.sku}
+                                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[11px] bg-blue-700 px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-blue-800"
+                                  >
+                                    <FileText size={13} strokeWidth={2.2} />
+                                    {tProducts("requestQuote")}
+                                    {quoteLines.length > 1 && <span className="font-mono font-normal opacity-80">· {product.sku}</span>}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                             <button
                               type="button"
                               onClick={() => blockedLines.forEach((l) => removeItem(l.sku))}

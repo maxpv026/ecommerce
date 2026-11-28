@@ -242,6 +242,7 @@ model User {
   broadcastsSent       Broadcast[]           @relation("BroadcastAuthor")
   broadcastDeliveries  BroadcastRecipient[]
   quotes               Quote[]
+  quoteRequests        QuoteRequest[]
   favorites            Favorite[]
   chatSessions         ChatSession[]
   savedCart            SavedCart?
@@ -684,6 +685,7 @@ model Product {
   stockSubscriptions StockSubscription[]
   restockAlerts      RestockAlert[]
   quoteItems         QuoteItem[]
+  quoteRequests      QuoteRequest[]
   favorites          Favorite[]
 
   createdAt DateTime @default(now())
@@ -1168,6 +1170,57 @@ model QuoteItem {
 /// opted in to price-drop alerts (User.notifyPriceDrops). lastAlertPrice /
 /// lastAlertAt remember what we last told this buyer about this product, so
 /// a price nudged down three times in an afternoon is one email, not three.
+/// A B2B inquiry for a product that is not on the shelf ("Available on
+/// order · 14+ days"). Not a priced Quote: nothing here can be accepted at
+/// checkout — a manager confirms the final price and the delivery date.
+/// Guests can send one, so the contact block is stored on the row.
+enum QuoteRequestStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model QuoteRequest {
+  id        String             @id @default(cuid())
+  /// RFQ-<year>-<4 chars>, shown to the buyer and in the Telegram alert.
+  reference String             @unique
+  status    QuoteRequestStatus @default(NEW)
+  /// Set when the buyer was signed in; a guest's request has none.
+  userId    String?
+  user      User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Restrict: a product with requests against it is archived, not deleted.
+  productId String
+  product   Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  /// The product as it read when the request was sent.
+  sku            String
+  productName    String
+  variant        String
+  quantity       Int
+  pricePerKg     Float
+  weightKg       Float
+  priceEstimated Boolean  @default(false)
+  /// quantity × the container's gas price, net of VAT and deposit; null when unpriced.
+  estimatedTotal Decimal? @db.Decimal(12, 2)
+  leadTimeDays   Int      @default(14)
+
+  companyName String
+  email       String
+  phone       String
+  /// ISO 3166-1 alpha-2.
+  country     String
+  vatNumber   String?
+  comment     String?
+  locale      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+  @@index([productId])
+}
+
 model Favorite {
   id        String  @id @default(cuid())
   userId    String

@@ -1,12 +1,14 @@
 "use client";
 
 import { cylinderGasPrice } from "@/lib/pricing";
-import { isOrderable, isPurchasable } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { openQuoteRequest } from "@/lib/quoteRequest";
 import { GAS_SAFETY } from "@/lib/sdsLibrary";
 import { normalizeMark } from "@/lib/gasMarks";
 import { showSizeInUrl } from "@/lib/productFamily";
 import MobileTopBar from "./MobileTopBar";
 import StockNotifyBlock from "./StockNotifyBlock";
+import StockNotifyModal from "./StockNotifyModal";
 import FavoriteButton from "./FavoriteButton";
 import AdminRestockTest from "./AdminRestockTest";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -31,6 +33,7 @@ import {
   Sparkles,
   Truck,
   ArrowLeft,
+  BellRing,
 } from "lucide-react";
 import Header from "./Header";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -82,6 +85,22 @@ const DOCS = [
 
 const QUICK_QTY = [1, 5, 10] as const;
 
+/** "Request quote" — the primary action for a size that is available on order (no cart). */
+function RequestQuoteButton({ onClick, label, className = "" }: { onClick: () => void; label: string; className?: string }) {
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.97 }}
+      onClick={onClick}
+      data-request-quote
+      className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-700 px-4 text-[15px] font-semibold tracking-[-.02em] text-white shadow-[0_18px_38px_-18px_var(--glow-700)] transition-[background-color,box-shadow] duration-300 hover:bg-blue-800 hover:shadow-[0_26px_52px_-18px_var(--glow-700),0_0_34px_-8px_var(--glow-700)] ${className}`}
+    >
+      <FileText size={17} strokeWidth={2} className="flex-none" />
+      <span className="truncate">{label}</span>
+    </motion.button>
+  );
+}
+
 /** The primary action, shared by the inline buy row and the phone's sticky bar. */
 function AddToCartButton({ added, onClick, label, addedLabel, className = "" }: { added: boolean; onClick: () => void; label: string; addedLabel: string; className?: string }) {
   return (
@@ -122,6 +141,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
   const addItem = useCartStore((s) => s.addItem);
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -152,15 +172,18 @@ export default function ProductDetail({ product: initialProduct, related, varian
   // ─── Single source of truth for availability ───
   // Every availability-dependent branch in this render — the badge, the
   // spec sheet's Availability row and the action area — reads these, so
-  // they cannot contradict each other. On the shelf → in / low; priced but
-  // not on the shelf → "Available on order" (still orderable: lib/orders
-  // backorders the shortfall); only an unpriced row can't be ordered.
+  // they cannot contradict each other. On the shelf → in / low, "Add to
+  // cart" up to the shelf count; priced but not on the shelf → "Available
+  // on order · 14+ days", "Request quote" (never the cart: lib/orders
+  // refuses it); unpriced and off the shelf → out, the waitlist.
   const isAvailable = isPurchasable(product);
-  const orderable = isOrderable(product);
-  const stockKey = isAvailable ? (product.stockLevel === "low" ? "low" : "in") : orderable ? "order" : "out";
+  const quoteOnly = isQuoteOnly(product);
+  const priced = product.pricePerKg > 0;
+  const stockKey = isAvailable ? (product.stockLevel === "low" ? "low" : "in") : quoteOnly ? "order" : "out";
   const stock = STOCK_BADGE[stockKey];
-  /** Units that ship from the shelf; a larger quantity is partly ordered in. */
-  const shelf = isAvailable ? product.stockQuantity : 0;
+  /** The stepper's ceiling: the shelf count when it goes in the cart. */
+  const maxQty = isAvailable ? Math.max(1, Math.min(99, product.stockQuantity)) : 99;
+  const shownQty = Math.min(qty, maxQty);
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
 
   // One price per size: the container's gas figure, pricePerKg × weightKg.
@@ -208,7 +231,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
     const footer = document.querySelector("[data-footer]");
     if (footer) io.observe(footer);
     return () => io.disconnect();
-  }, [orderable]);
+  }, [isAvailable, quoteOnly]);
 
   // Phones scroll the size chips sideways: bring the selected one into view
   // (scrollLeft only — scrollIntoView would also move the page).
@@ -262,10 +285,12 @@ export default function ProductDetail({ product: initialProduct, related, varian
     setTilt({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
   };
 
+  const requestQuote = () => openQuoteRequest(product, shownQty);
+
   const addToCart = () => {
-    // The control is replaced by the request block when unpriced; this guard
-    // covers a stale render between a CRM push and the next fetch.
-    if (!orderable) return;
+    // Only from the shelf: an on-order size shows "Request quote" instead.
+    // This guard covers a stale render between a CRM push and the next fetch.
+    if (!isAvailable || !priced) return;
     addItem(
       {
         sku: product.sku,
@@ -275,7 +300,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
         weightKg: product.weightKg,
         deposit: product.cylinderDeposit,
       },
-      qty
+      shownQty
     );
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -442,16 +467,16 @@ export default function ProductDetail({ product: initialProduct, related, varian
                   </p>
 
                   {/* Price, one row: the cylinder (net of VAT) and, for gas, its €/kg. */}
-                  <div className="mt-5 max-md:mt-2.5" data-pdp-price-panel>
+                  <div className="mt-5 max-md:mt-2.5 max-md:[@media(max-height:720px)]:mt-2" data-pdp-price-panel>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
                         data-cylinder-price
-                        className={`whitespace-nowrap font-semibold leading-none tracking-[-.05em] tabular-nums ${orderable ? "text-[36px] max-md:text-[28px]" : "text-[24px]"}`}
+                        className={`whitespace-nowrap font-semibold leading-none tracking-[-.05em] tabular-nums ${priced ? "text-[36px] max-md:text-[28px]" : "text-[24px]"}`}
                       >
-                        {orderable ? eur(unitPrice) : tProducts("priceOnRequest")}
+                        {priced ? eur(unitPrice) : tProducts("priceOnRequest")}
                       </span>
-                      {orderable && <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>}
-                      {orderable && product.pricedPerKg && (
+                      {priced && <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>}
+                      {priced && product.pricedPerKg && (
                         <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-600 dark:text-slate-300" data-per-kg>
                           · {tProducts("cardPerKg", { amount: eur(unitPerKg) })}
                         </span>
@@ -465,22 +490,24 @@ export default function ProductDetail({ product: initialProduct, related, varian
                         </span>
                       )}
                     </div>
+                    {/* Phones get the one-line label (the sentence wraps and pushes "Request quote" under the fold on an iPhone SE). */}
                     {product.priceEstimated && (
-                      <p className="m-0 mt-1.5 text-[11.5px] leading-[1.45] text-amber-700 dark:text-amber-300" data-price-estimated>
-                        {t("priceEstimatedNote")}
+                      <p className="m-0 mt-1.5 text-[11.5px] leading-[1.45] text-amber-700 max-md:mt-1 max-md:leading-[1.3] dark:text-amber-300" data-price-estimated>
+                        <span className="max-md:hidden">{t("priceEstimatedNote")}</span>
+                        <span className="md:hidden">{tProducts("priceEstimated")}</span>
                       </p>
                     )}
                   </div>
 
                   {variants.length > 1 && (
-                    <div className="mt-5 max-md:mt-2.5" data-size-selector>
+                    <div className="mt-5 max-md:mt-2.5 max-md:[@media(max-height:720px)]:mt-2" data-size-selector>
                       {/* Phones: no heading — the chips speak for themselves and the CTA keeps the room. */}
                       <div className="mb-2 text-[10.5px] font-semibold tracking-[.08em] text-slate-500 max-md:sr-only dark:text-ink-muted">{t("sizeHeading")}</div>
                       {/* Phones: one scrollable row of chips, so five sizes don't push the CTA off the screen. */}
                       <div ref={chipsRef} className="grid grid-cols-2 gap-2 max-md:-mx-4 max-md:flex max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none]">
                         {variants.map((v) => {
                           const on = v.id === product.id;
-                          const vKey = isPurchasable(v) ? "in" : isOrderable(v) ? "order" : "out";
+                          const vKey = isPurchasable(v) ? "in" : isQuoteOnly(v) ? "order" : "out";
                           return (
                             <motion.button
                               key={v.id}
@@ -491,7 +518,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                               data-size={v.sku}
                               // Selected = a blue ring on the same surface, so the price and
                               // the availability line keep their own colours.
-                              className={`flex min-w-0 flex-col gap-0.5 rounded-[15px] border px-3.5 py-2.5 text-left transition-colors max-md:min-w-[128px] max-md:flex-none max-md:rounded-[13px] max-md:px-3 max-md:py-2 ${
+                              className={`flex min-w-0 flex-col gap-0.5 rounded-[15px] border px-3.5 py-2.5 text-left transition-colors max-md:min-w-[128px] max-md:flex-none max-md:rounded-[13px] max-md:px-3 max-md:py-2 max-md:[@media(max-height:720px)]:py-1.5 ${
                                 on
                                   ? "border-blue-700 bg-blue-700/[.06] ring-1 ring-blue-700 dark:border-blue-400 dark:bg-blue-500/[.12] dark:ring-blue-400"
                                   : "border-slate-900/[.08] bg-white/70 hover:border-slate-900/[.2] dark:border-hairline dark:bg-surface-3 dark:hover:border-white/[.2]"
@@ -520,26 +547,30 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     </div>
                   )}
 
-                  {orderable ? (
-                    <div ref={actionRef} className="mt-5 max-md:mt-2.5" data-pdp-buy>
+                  {isAvailable || quoteOnly ? (
+                    <div ref={actionRef} className="mt-5 max-md:mt-2.5 max-md:[@media(max-height:720px)]:mt-2" data-pdp-buy={isAvailable ? "cart" : "quote"}>
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-[52px] flex-none items-center gap-0.5 rounded-2xl border border-slate-900/[.07] bg-slate-100 px-1 max-md:h-12 dark:border-hairline dark:bg-surface-3">
+                        <div className="flex h-[52px] flex-none items-center gap-0.5 rounded-2xl border border-slate-900/[.07] bg-slate-100 px-1 max-md:h-12 max-md:[@media(max-height:720px)]:h-11 dark:border-hairline dark:bg-surface-3">
                           <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("qtyDec")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
                             <Minus size={15} strokeWidth={2} />
                           </button>
                           <input
-                            value={qty}
-                            onChange={(e) => setQty(Math.min(99, Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))}
+                            value={shownQty}
+                            onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))}
                             inputMode="numeric"
                             aria-label={t("qtyLabel")}
                             data-pdp-qty
                             className="w-[34px] bg-transparent text-center text-[15px] font-semibold tabular-nums focus:outline-none"
                           />
-                          <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
+                          <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={shownQty >= maxQty} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
                             <Plus size={15} strokeWidth={2} />
                           </button>
                         </div>
-                        <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-[52px] max-md:h-12" />
+                        {isAvailable ? (
+                          <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-[52px] max-md:h-12 max-md:[@media(max-height:720px)]:h-11" />
+                        ) : (
+                          <RequestQuoteButton onClick={requestQuote} label={tProducts("requestQuote")} className="h-[52px] max-md:h-12 max-md:[@media(max-height:720px)]:h-11" />
+                        )}
                       </div>
                       {/* Common B2B order sizes, one tap each. */}
                       <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("qtyQuick")} data-pdp-qty-quick>
@@ -548,9 +579,10 @@ export default function ProductDetail({ product: initialProduct, related, varian
                             key={n}
                             type="button"
                             onClick={() => setQty(n)}
-                            aria-pressed={qty === n}
-                            className={`h-7 min-w-[40px] rounded-full border px-2.5 text-[12px] font-semibold tabular-nums transition-colors ${
-                              qty === n
+                            disabled={n > maxQty}
+                            aria-pressed={shownQty === n}
+                            className={`h-7 min-w-[40px] rounded-full border px-2.5 text-[12px] font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                              shownQty === n
                                 ? "border-blue-700 bg-blue-700/[.08] text-blue-800 dark:border-blue-400 dark:text-blue-300"
                                 : "border-slate-900/[.1] text-slate-600 hover:border-slate-900/[.25] dark:border-white/[.12] dark:text-slate-300"
                             }`}
@@ -559,11 +591,15 @@ export default function ProductDetail({ product: initialProduct, related, varian
                           </button>
                         ))}
                       </div>
-                      {/* Not (all) on the shelf: it can still be ordered — say what happens next. */}
-                      {qty > shelf && (
-                        <p className="m-0 mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
-                          {shelf > 0 ? t("onOrderPartial", { count: shelf }) : t("onOrderHint")}
-                        </p>
+                      {/* Not on the shelf: say what a quote request leads to, and keep the waitlist one tap away. */}
+                      {quoteOnly && (
+                        <div className="mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
+                          {t("onOrderHint")}{" "}
+                          <button type="button" onClick={() => setNotifyOpen(true)} data-pdp-notify className="inline-flex items-center gap-1 font-semibold underline decoration-sky-700/40 underline-offset-2 hover:decoration-sky-700 dark:decoration-sky-300/40">
+                            <BellRing size={12} strokeWidth={2.2} />
+                            {tProducts("notifyModalTitle")}
+                          </button>
+                        </div>
                       )}
                     </div>
                   ) : (
@@ -899,11 +935,16 @@ export default function ProductDetail({ product: initialProduct, related, varian
                           <motion.span
                             whileTap={{ scale: 0.9 }}
                             role="button"
-                            aria-label={tHome("addToCart")}
+                            aria-label={isPurchasable(rel) ? tHome("addToCart") : tProducts("requestQuote")}
                             onClick={(e) => {
+                              // Off the shelf: no cart line — open the quote form, or let the card's link open the page.
+                              if (!isPurchasable(rel) && !isQuoteOnly(rel)) return;
                               e.preventDefault();
                               e.stopPropagation();
-                              if (!isOrderable(rel)) return;
+                              if (isQuoteOnly(rel)) {
+                                openQuoteRequest(rel);
+                                return;
+                              }
                               addItem({
                                 sku: rel.sku,
                                 name: rel.name,
@@ -920,7 +961,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                                 : "border-slate-900/[.07] bg-slate-100 text-slate-600 group-hover:border-blue-700 group-hover:bg-blue-700 group-hover:text-white dark:border-hairline dark:bg-surface-3 dark:text-ink-muted"
                             }`}
                           >
-                            {inCart ? <Check size={14} strokeWidth={2.4} /> : <Plus size={14} strokeWidth={2} />}
+                            {inCart ? <Check size={14} strokeWidth={2.4} /> : isQuoteOnly(rel) ? <FileText size={14} strokeWidth={2} /> : <Plus size={14} strokeWidth={2} />}
                           </motion.span>
                         </span>
                       </span>
@@ -935,7 +976,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
 
       </div>
 
-      {orderable && (
+      {(isAvailable || quoteOnly) && (
         <div
           aria-hidden={!stickyOn}
           data-pdp-sticky={stickyOn ? "on" : "off"}
@@ -946,18 +987,23 @@ export default function ProductDetail({ product: initialProduct, related, varian
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-none">
               <div className="whitespace-nowrap text-[17px] font-semibold leading-tight tracking-[-.03em] tabular-nums" data-sticky-total>
-                {eur(unitPrice * qty)}
+                {priced ? eur(unitPrice * shownQty) : tProducts("priceOnRequest")}
               </div>
               <div className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums dark:text-ink-muted">
-                {qty} × {packOf(product)} · {tProducts("exVatShort")}
+                {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder") : tProducts("exVatShort")}
               </div>
             </div>
-            <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-11 text-[14px]" />
+            {isAvailable ? (
+              <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-11 text-[14px]" />
+            ) : (
+              <RequestQuoteButton onClick={requestQuote} label={tProducts("requestQuote")} className="h-11 text-[14px]" />
+            )}
           </div>
         </div>
       )}
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+      <StockNotifyModal isOpen={notifyOpen} onClose={() => setNotifyOpen(false)} productId={product.id} productName={`${product.name} · ${packOf(product)}`} />
     </div>
   );
 }

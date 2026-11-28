@@ -6,19 +6,18 @@ export function isPurchasable(product: { inStock: boolean; stockQuantity: number
   return product.inStock && product.stockQuantity > 0;
 }
 
-/**
- * Can be ordered at all — anything with a price. In stock ships from the
- * shelf; the rest is "available on order" (lib/orders records the shortfall
- * as a backorder). Only an unpriced row (pricePerKg 0, "price on request")
- * can't go in the cart.
- */
-export function isOrderable(product: { pricePerKg: number }): boolean {
-  return product.pricePerKg > 0;
-}
+/** Days a product that is not on the shelf takes to arrive; shown on the badge and in the quote modal. */
+export const QUOTE_LEAD_TIME_DAYS = 14;
 
-/** Orderable, but not from the shelf: the "Available on order" state. */
-export const isOnOrder = (product: { inStock: boolean; stockQuantity: number; pricePerKg: number }): boolean =>
-  isOrderable(product) && !isPurchasable(product);
+/**
+ * "Available on order · 14+ days": priced, but not on the shelf. It never
+ * goes in the cart (lib/orders refuses it at checkout) — the buyer sends a
+ * quote request instead (RequestQuoteModal → requestQuote) and a manager
+ * confirms the final price and delivery date. Unpriced and off the shelf
+ * stays "Out of stock" with the back-in-stock waitlist.
+ */
+export const isQuoteOnly = (product: { inStock: boolean; stockQuantity: number; pricePerKg: number }): boolean =>
+  product.pricePerKg > 0 && !isPurchasable(product);
 
 export const isOutOfStock = (product: { inStock: boolean; stockQuantity: number }): boolean =>
   !isPurchasable(product);
