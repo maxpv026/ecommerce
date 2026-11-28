@@ -88,7 +88,7 @@ export interface AdminOrderRow {
     preferredFulfilment: string | null;
   };
   invoice: { id: string; invoiceNumber: string; status: string } | null;
-  items: Array<{ id: string; sku: string; name: string; quantity: number; unitPrice: number; deposit: number; weightKg: number }>;
+  items: Array<{ id: string; sku: string; name: string; quantity: number; unitPrice: number; deposit: number; weightKg: number; /** Not on the shelf at order time: to be ordered in (OrderItem.backorderQty). */ backorderQty: number }>;
 }
 
 export interface AdminOrdersPage {
@@ -161,6 +161,7 @@ export async function listAdminOrders(options: { filter?: AdminOrderFilter; quer
         select: {
           id: true,
           quantity: true,
+          backorderQty: true,
           priceAtPurchase: true,
           depositAtPurchase: true,
           weightKgAtPurchase: true,
@@ -215,6 +216,7 @@ export async function listAdminOrders(options: { filter?: AdminOrderFilter; quer
         sku: i.product.sku,
         name: i.product.name,
         quantity: i.quantity,
+        backorderQty: i.backorderQty,
         unitPrice: Number(i.priceAtPurchase),
         deposit: Number(i.depositAtPurchase),
         weightKg: i.weightKgAtPurchase,

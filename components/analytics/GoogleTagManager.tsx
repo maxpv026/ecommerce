@@ -1,17 +1,20 @@
 import Script from "next/script";
+// The key the cookie banner (components/analytics/CookieConsent) writes: "granted" | "denied".
+import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 
 /**
  * Google Tag Manager container GTM-T6377ZDK, loaded once from the locale
  * layout with next/script (afterInteractive — after hydration, so it can't
- * cause a hydration warning or delay the first paint).
+ * cause a hydration warning or delay the first paint). The dataLayer/gtag
+ * bootstrap before it is GoogleTagInit, inline in <head>.
  *
  * Production only: Vercel preview deployments and local `next start` would
  * otherwise send test traffic and test orders into the real property.
  * GTM_ENABLED=1 forces it on for a local check.
  *
  * Consent (EU, GDPR / ePrivacy): Google Consent Mode v2 defaults are set to
- * "denied" BEFORE the container loads, so tags run cookieless until a
- * consent banner (a CMP template inside GTM, or our own) grants storage with
+ * "denied" BEFORE the container loads, so tags run cookieless until the
+ * cookie banner (components/analytics/CookieConsent) grants storage with
  * gtag("consent", "update", …). Conversions are still reported — GA4 models
  * them from the cookieless pings — but nothing is stored on the device
  * without consent.
@@ -24,6 +27,15 @@ export const GTM_ID = "GTM-T6377ZDK";
 
 export const gtmEnabled = () => process.env.VERCEL_ENV === "production" || process.env.GTM_ENABLED === "1";
 
+
+/**
+ * Runs as a plain inline <script> in <head> — before React, before any
+ * component effect and long before gtm.js — so window.gtag exists for every
+ * caller (the purchase/conversion tracker included) and the Consent Mode
+ * defaults are in the dataLayer ahead of the container. A visitor who
+ * already accepted gets the "update" right here too, so tags on the first
+ * page view already run with consent instead of waiting for React.
+ */
 const INIT = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -37,16 +49,26 @@ gtag('consent', 'default', {
   security_storage: 'granted',
   wait_for_update: 500
 });
+try {
+  if (localStorage.getItem('${CONSENT_STORAGE_KEY}') === 'granted') {
+    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  }
+} catch (e) {}
 gtag('js', new Date());
 gtag('config', '${GTM_ID}');
 window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 `.trim();
 
+/** The dataLayer / gtag / Consent Mode bootstrap, first thing in <head>. */
+export function GoogleTagInit() {
+  if (!gtmEnabled()) return null;
+  return <script id="gtm-init" dangerouslySetInnerHTML={{ __html: INIT }} />;
+}
+
 export default function GoogleTagManager() {
   if (!gtmEnabled()) return null;
   return (
     <>
-      <Script id="gtm-init" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: INIT }} />
       <Script id="gtm-loader" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
     </>
   );

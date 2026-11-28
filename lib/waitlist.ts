@@ -6,6 +6,20 @@ export function isPurchasable(product: { inStock: boolean; stockQuantity: number
   return product.inStock && product.stockQuantity > 0;
 }
 
+/**
+ * Can be ordered at all — anything with a price. In stock ships from the
+ * shelf; the rest is "available on order" (lib/orders records the shortfall
+ * as a backorder). Only an unpriced row (pricePerKg 0, "price on request")
+ * can't go in the cart.
+ */
+export function isOrderable(product: { pricePerKg: number }): boolean {
+  return product.pricePerKg > 0;
+}
+
+/** Orderable, but not from the shelf: the "Available on order" state. */
+export const isOnOrder = (product: { inStock: boolean; stockQuantity: number; pricePerKg: number }): boolean =>
+  isOrderable(product) && !isPurchasable(product);
+
 export const isOutOfStock = (product: { inStock: boolean; stockQuantity: number }): boolean =>
   !isPurchasable(product);
 

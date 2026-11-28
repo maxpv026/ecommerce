@@ -18,6 +18,8 @@ export interface InventoryItem {
   name: string;
   /** Gas price per kilogram, EUR. */
   pricePerKg: number;
+  /** pricePerKg is an estimated EU B2B market price, not our own (Product.priceEstimated). */
+  priceEstimated?: boolean;
   /** Net gas weight of one cylinder, kg. */
   weightKg: number;
   /** Initial on-hand count; 0 keeps the product listed but unavailable. */
@@ -40,16 +42,23 @@ export const INVENTORY: InventoryItem[] = [
   { sku: "R32", name: "R-32", pricePerKg: 25.0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A2L", gwp: 675, purity: 99.9 },
   { sku: "R410A", name: "R-410A", pricePerKg: 30.0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 2088, purity: 99.9 },
   { sku: "R134A", name: "R-134a", pricePerKg: 25.0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1430, purity: 99.9 },
-  // ── Listed but unavailable (strictly out of stock, no price published yet) ──
-  { sku: "R404A", name: "R-404A", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3922, purity: 99.9 },
-  { sku: "R407C", name: "R-407C", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1774, purity: 99.9 },
-  { sku: "R407F", name: "R-407F", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1825, purity: 99.9 },
-  { sku: "R422D", name: "R-422D", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 2729, purity: 99.9 },
-  { sku: "R125A", name: "R-125A", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3500, purity: 99.9 },
-  { sku: "R449A", name: "R-449A", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1397, purity: 99.9 },
-  { sku: "R452A", name: "R-452A", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 2140, purity: 99.9 },
-  { sku: "R507", name: "R-507", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3985, purity: 99.9 },
-  { sku: "R513A", name: "R-513A", pricePerKg: 0, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 631, purity: 99.9 },
+  // ── Listed, out of stock, at an ESTIMATED price (2026-11-28) ──────────────
+  // We had no price for these. pricePerKg is the median ex-VAT list price
+  // per kg found in public EU installer/wholesale shops (DE, PL, CZ, SK, NL;
+  // ~10 kg cylinders, deposit excluded) in November 2026, and the storefront
+  // labels it "estimated EU B2B market price" until a real price arrives
+  // from the CRM or the admin editor (which clears priceEstimated).
+  // Confidence: R-407C high; R-449A, R-452A, R-507 medium; R-404A (spread
+  // 29–124 €/kg), R-422D, R-513A medium-low; R-125A, R-407F one source each.
+  { sku: "R404A", name: "R-404A", pricePerKg: 52.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3922, purity: 99.9 },
+  { sku: "R407C", name: "R-407C", pricePerKg: 39.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1774, purity: 99.9 },
+  { sku: "R407F", name: "R-407F", pricePerKg: 31.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1825, purity: 99.9 },
+  { sku: "R422D", name: "R-422D", pricePerKg: 47.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 2729, purity: 99.9 },
+  { sku: "R125A", name: "R-125A", pricePerKg: 38.50, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3500, purity: 99.9 },
+  { sku: "R449A", name: "R-449A", pricePerKg: 52.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 1397, purity: 99.9 },
+  { sku: "R452A", name: "R-452A", pricePerKg: 75.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 2140, purity: 99.9 },
+  { sku: "R507", name: "R-507", pricePerKg: 43.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 3985, purity: 99.9 },
+  { sku: "R513A", name: "R-513A", pricePerKg: 50.00, priceEstimated: true, weightKg: BASELINE_CYLINDER_KG, stockQuantity: 0, gwpClass: "A1", gwp: 631, purity: 99.9 },
 ];
 
 /**
@@ -64,6 +73,7 @@ export async function seedInventory(prisma: PrismaClient): Promise<{ upserted: n
     const data = {
       name: item.name,
       pricePerKg: item.pricePerKg,
+      priceEstimated: item.priceEstimated ?? false,
       weightKg: item.weightKg,
       weight: `${item.weightKg} kg cylinder`,
       cylinderDeposit: CYLINDER_DEPOSIT_EUR,

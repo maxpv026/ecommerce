@@ -264,7 +264,8 @@
     "badgeFgas": "F-Gas tal-UE (2024/573)",
     "badgeAdr": "Loġistika ADR",
     "badgePurity": "Purità ≥ 99.9%",
-    "devCredit": "Żvilupp: {name}"
+    "devCredit": "Żvilupp: {name}",
+    "cookieSettings": "Settings tal-cookies"
   },
   "Pdp": {
     "addToCart": "Żid mal-Karrettun",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# ċilindru} two {# ċilindri} few {# ċilindri} many {# ċilindri} other {# ċilindri}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Assigurat ADR",
-    "trustFgas": "UE 2024/573"
+    "trustFgas": "UE 2024/573",
+    "lineOnOrder": "Fuq ordni: {count}"
   },
   "FgasModal": {
     "poweredBy": "KONTROLL TA' KONFORMITÀ EU 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ordna mill-ġdid",
     "inStock": "Fil-ħażna",
     "lowStock": "Fil-ħażna baxxa",
-    "onOrder": "Fuq ordni",
+    "onOrder": "Disponibbli fuq ordni",
     "outOfStock": "M'hemmx fil-ħażna",
     "qtyDecrease": "Ixxejjen il-kwantità",
     "qtyIncrease": "Żid il-kwantità",
@@ -743,7 +745,8 @@
     "quickRef": "Kopja referenza · {ref}",
     "quickAmount": "Kopja ammont eżatt · {amount}",
     "qrShow": "Uri kod SEPA QR",
-    "qrHide": "Iċċekkja QR code"
+    "qrHide": "Iċċekkja QR code",
+    "backorderNote": "Fuq ordni: {items}. Dawn ma kinux fil-ħażna meta ordnajt — il-maniġer tiegħek se jikkonferma d-data tal-kunsinna."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DISPONIBBILTÀ",
     "stockIn": "Fl-istokk",
     "stockLow": "Stokk baxx",
-    "stockOrder": "Fuq ordni",
+    "stockOrder": "Disponibbli fuq ordni",
     "minPurity": "PUREZZA MIN",
     "maxPrice": "PREZZ MASS",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Naqqas il-kwantità",
     "inStock": "Fil-maħżen",
     "lowStock": "Maħżen baxx",
-    "onOrder": "Ordnat",
+    "onOrder": "Disponibbli fuq ordni",
     "outOfStock": "Maħżen vojt",
     "lead": "Refriġeranti, taħlitiet u tagħmir tas-servizz — fil-maħżen u għall-ordni.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Uri {count, plural, one {# riżultat} two {# riżultati} few {# riżultati} many {# riżultati} other {# riżultati}}",
     "closeFilters": "Magħluq il-filtri",
     "bulkImportShort": "Importa BOM / CSV",
-    "viewTableShort": "Tabella"
+    "viewTableShort": "Tabella",
+    "priceEstimated": "Prezz stmat tas-suq B2B tal-UE"
   },
   "ProductDetail": {
     "crumbRoot": "Lista tal-prodotti",
     "stageTag": "3D · iġbed biex iddawwar",
     "stockIn": "Fl-istokk",
     "stockLow": "Stokk baxx",
-    "stockOrder": "Fuq ordni",
+    "stockOrder": "Disponibbli fuq ordni",
     "perUnit": "kull {volume} · mingħajr VAT",
     "sizeHeading": "DAQS",
     "qtyDec": "Naqqas il-kwantità",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Klassi ta' sigurtà A2L: ftit fjammabbli. Jinġarr skont l-ADR bħala gass fjammabbli tal-klassi 2.1. Aħżen f'post ventilat 'il bogħod minn sorsi ta' tqabbid, uża għodod u tagħmir tal-irkupru kklassifikati għal refriġeranti A2L, u żomm mal-limiti tal-iċċarġjar tal-EN 378.",
     "noteBody_A3": "Klassi ta' sigurtà A3: fjammabbli ħafna. Jinġarr skont l-ADR bħala gass fjammabbli tal-klassi 2.1. Aħżen barra jew f'post ventilat mingħajr sorsi ta' tqabbid; l-installazzjoni u s-servizz isiru biss minn tekniċi mħarrġa għal refriġeranti fjammabbli, fil-limiti tal-iċċarġjar tal-EN 378.",
     "noteBody_equipment": "Tagħmir tas-servizz, mhux refriġerant: m'għandux klassi ta' sigurtà u mhuwiex oġġett perikoluż. Iċ-ċilindri tar-refriġerant fl-istess ordni xorta jinġarru skont l-ADR.",
-    "noteBody_recovery": "Ċilindru tal-irkupru vojt u mhux użat mhuwiex oġġett perikoluż. Ladarba jkun fih refriġerant irkuprat, isir oġġett perikoluż: immarkah bil-gass li fih, imlieh sa mhux aktar minn 80% tal-kapaċità tiegħu, u ġorru skont l-ADR."
+    "noteBody_recovery": "Ċilindru tal-irkupru vojt u mhux użat mhuwiex oġġett perikoluż. Ladarba jkun fih refriġerant irkuprat, isir oġġett perikoluż: immarkah bil-gass li fih, imlieh sa mhux aktar minn 80% tal-kapaċità tiegħu, u ġorru skont l-ADR.",
+    "priceEstimatedNote": "Prezz stmat: il-prezz medju tas-suq B2B tal-UE għal dan il-gass.",
+    "onOrderHint": "Mhux fil-ħażna bħalissa — nordnawh għalik. Il-maniġer tiegħek jikkonferma d-data tal-kunsinna.",
+    "onOrderPartial": "Fil-ħażna: {count} — il-bqija nordnawh għalik. Il-maniġer tiegħek jikkonferma d-data tal-kunsinna.",
+    "qtyLabel": "Kwantità",
+    "qtyQuick": "Kwantità malajr",
+    "trustVat": "Fattura bil-VAT tal-UE",
+    "trustAdr": "Kunsinna konformi mal-ADR",
+    "trustDocs": "SDS u CoA inklużi",
+    "trustDocsOnRequest": "SDS u CoA fuq talba",
+    "specCas": "Numru CAS",
+    "specUn": "Numru UN",
+    "specRegulation": "Regolament tal-UE dwar il-gassijiet F"
   },
   "HomeMobile": {
     "notificationsAria": "Notifiki",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Il-Face ID / Touch ID tiegħek ġie miżjud fuq sit ieħor — iftaħ il-pannell tal-amministrazzjoni hemmhekk, jew uża l-awtentikatur tiegħek.",
     "unlocked": "Miftuħ",
     "back": "Lura għall-ħanut"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "Nużaw cookies analitiċi u ta’ reklamar (Google Analytics, Google Ads) biss bil-kunsens tiegħek. Il-cookies meħtieġa jżommu l-ħanut u l-login tiegħek jaħdmu.",
+    "accept": "Aċċetta kollha",
+    "necessary": "Meħtieġa biss"
   }
 }

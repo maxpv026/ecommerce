@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR-Logistik",
     "badgePurity": "Reinheit ≥ 99,9 %",
-    "devCredit": "Entwicklung: {name}"
+    "devCredit": "Entwicklung: {name}",
+    "cookieSettings": "Cookie-Einstellungen"
   },
   "Pdp": {
     "addToCart": "In den Warenkorb",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# Flasche} other {# Flaschen}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR-versichert",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Auf Bestellung: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 KONFORMITÄTSPRÜFUNG",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Nachbestellen",
     "inStock": "Auf Lager",
     "lowStock": "Wenig Lagerbestand",
-    "onOrder": "Bestellt",
+    "onOrder": "Auf Bestellung verfügbar",
     "outOfStock": "Nicht auf Lager",
     "qtyDecrease": "Menge verringern",
     "qtyIncrease": "Menge erhöhen",
@@ -743,7 +745,8 @@
     "quickRef": "Referenz kopieren · {ref}",
     "quickAmount": "Genauen Betrag kopieren · {amount}",
     "qrShow": "SEPA-QR-Code anzeigen",
-    "qrHide": "QR-Code ausblenden"
+    "qrHide": "QR-Code ausblenden",
+    "backorderNote": "Auf Bestellung: {items}. Diese Artikel waren bei Ihrer Bestellung nicht auf Lager — Ihr Ansprechpartner bestätigt den Liefertermin."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "VERFÜGBARKEIT",
     "stockIn": "Auf Lager",
     "stockLow": "Wenig Bestand",
-    "stockOrder": "Auf Bestellung",
+    "stockOrder": "Auf Bestellung verfügbar",
     "minPurity": "MIN. REINHEIT",
     "maxPrice": "MAX. PREIS",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Menge erhöhen",
     "inStock": "Auf Lager",
     "lowStock": "Niedriger Lagerbestand",
-    "onOrder": "Bestellt",
+    "onOrder": "Auf Bestellung verfügbar",
     "outOfStock": "Nicht auf Lager",
     "lead": "Kältemittel, Gemische und Serviceausrüstung — auf Lager und zur Bestellung.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Ergebnisse anzeigen {count, plural, one {# Ergebnis} other {# Ergebnisse}}",
     "closeFilters": "Filter schließen",
     "bulkImportShort": "BOM / CSV importieren",
-    "viewTableShort": "Tabelle"
+    "viewTableShort": "Tabelle",
+    "priceEstimated": "Geschätzter EU-B2B-Marktpreis"
   },
   "ProductDetail": {
     "crumbRoot": "Produktliste",
     "stageTag": "3D · ziehen zum Drehen",
     "stockIn": "Auf Lager",
     "stockLow": "Wenig Bestand",
-    "stockOrder": "Auf Bestellung",
+    "stockOrder": "Auf Bestellung verfügbar",
     "perUnit": "pro {volume} · zzgl. MwSt.",
     "sizeHeading": "GRÖSSE",
     "qtyDec": "Menge verringern",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Sicherheitsklasse A2L: geringfügig brennbar. Versand nach ADR als entzündbares Gas der Klasse 2.1. Lagern Sie es an einem belüfteten Ort fern von Zündquellen, verwenden Sie für A2L-Kältemittel ausgelegte Werkzeuge und Rückgewinnungsgeräte und halten Sie die Füllmengengrenzen nach EN 378 ein.",
     "noteBody_A3": "Sicherheitsklasse A3: stark brennbar. Versand nach ADR als entzündbares Gas der Klasse 2.1. Lagern Sie es im Freien oder an einem belüfteten Ort ohne Zündquellen; Installation und Wartung nur durch Techniker, die für brennbare Kältemittel geschult sind, innerhalb der Füllmengengrenzen nach EN 378.",
     "noteBody_equipment": "Servicegerät, kein Kältemittel: Es hat keine Sicherheitsklasse und ist kein Gefahrgut. Kältemittelflaschen in derselben Bestellung werden dennoch nach ADR befördert.",
-    "noteBody_recovery": "Eine leere, unbenutzte Rückgewinnungsflasche ist kein Gefahrgut. Sobald sie zurückgewonnenes Kältemittel enthält, ist sie es: Kennzeichnen Sie sie mit dem enthaltenen Gas, füllen Sie sie zu höchstens 80 % ihres Fassungsvermögens und befördern Sie sie nach ADR."
+    "noteBody_recovery": "Eine leere, unbenutzte Rückgewinnungsflasche ist kein Gefahrgut. Sobald sie zurückgewonnenes Kältemittel enthält, ist sie es: Kennzeichnen Sie sie mit dem enthaltenen Gas, füllen Sie sie zu höchstens 80 % ihres Fassungsvermögens und befördern Sie sie nach ADR.",
+    "priceEstimatedNote": "Geschätzter Preis: der durchschnittliche EU-B2B-Marktpreis für dieses Gas.",
+    "onOrderHint": "Derzeit nicht auf Lager — wir bestellen es für Sie. Ihr Ansprechpartner bestätigt den Liefertermin.",
+    "onOrderPartial": "Auf Lager: {count} — der Rest wird für Sie bestellt. Ihr Ansprechpartner bestätigt den Liefertermin.",
+    "qtyLabel": "Menge",
+    "qtyQuick": "Schnellauswahl Menge",
+    "trustVat": "EU-Rechnung mit USt.",
+    "trustAdr": "ADR-konforme Lieferung",
+    "trustDocs": "SDB & CoA inklusive",
+    "trustDocsOnRequest": "SDB & CoA auf Anfrage",
+    "specCas": "CAS-Nummer",
+    "specUn": "UN-Nummer",
+    "specRegulation": "EU-F-Gase-Verordnung"
   },
   "HomeMobile": {
     "notificationsAria": "Benachrichtigungen",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Ihr Face ID / Touch ID wurde auf einer anderen Website hinzugefügt — öffnen Sie den Admin-Bereich dort oder verwenden Sie Ihren Authentifikator.",
     "unlocked": "Entsperrt",
     "back": "Zurück zum Shop"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "Analyse- und Werbe-Cookies (Google Analytics, Google Ads) setzen wir nur mit Ihrer Einwilligung. Notwendige Cookies halten Shop und Anmeldung funktionsfähig.",
+    "accept": "Alle akzeptieren",
+    "necessary": "Nur notwendige"
   }
 }

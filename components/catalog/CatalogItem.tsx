@@ -9,7 +9,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import { MicroBadge, ROW_ACTION_DONE, ROW_ACTION_GHOST, ROW_ACTION_PRIMARY, Stepper, safetyTone, stockBadge } from "@/components/home/ui";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import type { StoreProduct } from "@/lib/data";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { keepUnits } from "@/lib/keepUnits";
@@ -31,8 +31,11 @@ function useCatalogItem(p: StoreProduct) {
   const hydrated = useHydrated();
   const [qty, setQty] = useState(1);
   const [flash, setFlash] = useState(false);
-  const purchasable = isPurchasable(p);
-  const maxQty = Math.max(1, Math.min(99, p.stockQuantity || 1));
+  // Anything priced can be ordered; what isn't on the shelf is "available on
+  // order" (lib/orders backorders the shortfall), so the quantity isn't capped
+  // at the stock count.
+  const purchasable = isOrderable(p);
+  const maxQty = 99;
   const add = () => {
     if (!purchasable) return;
     addItem({ sku: p.sku, name: p.name, variant: p.weightLabel, pricePerKg: p.pricePerKg, weightKg: p.weightKg, deposit: p.cylinderDeposit }, qty);
@@ -114,6 +117,17 @@ function PriceLines({ p, align = "left" }: { p: StoreProduct; align?: "left" | "
           {t("depositLine", { amount: eur(p.cylinderDeposit) })}
         </div>
       )}
+      {p.priceEstimated && <EstimatedNote />}
+    </div>
+  );
+}
+
+/** Under a price that is an average EU B2B market figure rather than our own (Product.priceEstimated). */
+export function EstimatedNote() {
+  const t = useTranslations("Products");
+  return (
+    <div className="text-[11px] leading-[1.35] text-amber-700 dark:text-amber-300" data-price-estimated>
+      {t("priceEstimated")}
     </div>
   );
 }
@@ -195,6 +209,7 @@ export function CatalogCard({ p, onNotify }: { p: StoreProduct; onNotify: (p: St
               <div className="whitespace-nowrap text-[12px] text-slate-500 tabular-nums dark:text-ink-muted" data-item-perkg>
                 {t("cardPerKg", { amount: eur(p.pricePerKg) })}
               </div>
+              {p.priceEstimated && <EstimatedNote />}
             </>
           )}
         </div>

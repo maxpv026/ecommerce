@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR-logistiikka",
     "badgePurity": "Puhtaus ≥ 99,9 %",
-    "devCredit": "Kehitys: {name}"
+    "devCredit": "Kehitys: {name}",
+    "cookieSettings": "Evästeasetukset"
   },
   "Pdp": {
     "addToCart": "Lisää ostoskoriin",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# pullo} other {# pulloa}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR-vakuutettu",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Tilauksesta: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 VAATIMUSTENMUKAISUUSTARKASTUS",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Uusintatilaus",
     "inStock": "Varastossa",
     "lowStock": "Alhainen varasto",
-    "onOrder": "Tilauksessa",
+    "onOrder": "Saatavilla tilauksesta",
     "outOfStock": "Loppu varastosta",
     "qtyDecrease": "Vähennä määrää",
     "qtyIncrease": "Lisää määrää",
@@ -743,7 +745,8 @@
     "quickRef": "Kopioi viite · {ref}",
     "quickAmount": "Kopioi tarkka summa · {amount}",
     "qrShow": "Näytä SEPA QR-koodi",
-    "qrHide": "Piilota QR-koodi"
+    "qrHide": "Piilota QR-koodi",
+    "backorderNote": "Tilauksesta: {items}. Näitä ei ollut varastossa tilaushetkellä — yhteyshenkilösi vahvistaa toimituspäivän."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "SAATAVUUS",
     "stockIn": "Varastossa",
     "stockLow": "Vähissä",
-    "stockOrder": "Tilauksesta",
+    "stockOrder": "Saatavilla tilauksesta",
     "minPurity": "MIN. PUHTAUS",
     "maxPrice": "MAKS. HINTA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Lisää määrää",
     "inStock": "Varastossa",
     "lowStock": "Alhainen varasto",
-    "onOrder": "Tilauksessa",
+    "onOrder": "Saatavilla tilauksesta",
     "outOfStock": "Loppu varastosta",
     "lead": "Kylmäaineet, seokset ja huoltolaitteet — varastossa ja tilattavissa.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Näytä {count, plural, one {# tulos} other {# tulosta}}",
     "closeFilters": "Sulje suodattimet",
     "viewTableShort": "Taulukko",
-    "bulkImportShort": "Tuo BOM / CSV"
+    "bulkImportShort": "Tuo BOM / CSV",
+    "priceEstimated": "Arvioitu EU:n B2B-markkinahinta"
   },
   "ProductDetail": {
     "crumbRoot": "Tuoteluettelo",
     "stageTag": "3D · pyöritä vetämällä",
     "stockIn": "Varastossa",
     "stockLow": "Vähissä",
-    "stockOrder": "Tilauksesta",
+    "stockOrder": "Saatavilla tilauksesta",
     "perUnit": "per {volume} · alv 0 %",
     "sizeHeading": "KOKO",
     "qtyDec": "Vähennä määrää",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Turvallisuusluokka A2L: lievästi syttyvä. Kuljetetaan ADR:n mukaisesti luokan 2.1 palavana kaasuna. Säilytä tuuletetussa tilassa etäällä syttymislähteistä, käytä A2L-kylmäaineille tarkoitettuja työkaluja ja talteenottolaitteita ja noudata EN 378 -standardin täytösmäärärajoja.",
     "noteBody_A3": "Turvallisuusluokka A3: erittäin syttyvä. Kuljetetaan ADR:n mukaisesti luokan 2.1 palavana kaasuna. Säilytä ulkona tai tuuletetussa tilassa, jossa ei ole syttymislähteitä; asennus ja huolto vain palavien kylmäaineiden käsittelyyn koulutettujen teknikoiden toimesta, EN 378 -standardin täytösmäärärajojen puitteissa.",
     "noteBody_equipment": "Huoltolaite, ei kylmäaine: sillä ei ole turvallisuusluokkaa, eikä se ole vaarallinen aine. Saman tilauksen kylmäainepullot kuljetetaan silti ADR:n mukaisesti.",
-    "noteBody_recovery": "Tyhjä, käyttämätön talteenottopullo ei ole vaarallinen aine. Kun siinä on talteen otettua kylmäainetta, se on: merkitse siihen sen sisältämä kaasu, täytä se enintään 80 %:iin tilavuudestaan ja kuljeta se ADR:n mukaisesti."
+    "noteBody_recovery": "Tyhjä, käyttämätön talteenottopullo ei ole vaarallinen aine. Kun siinä on talteen otettua kylmäainetta, se on: merkitse siihen sen sisältämä kaasu, täytä se enintään 80 %:iin tilavuudestaan ja kuljeta se ADR:n mukaisesti.",
+    "priceEstimatedNote": "Arvioitu hinta: kaasun keskimääräinen EU:n B2B-markkinahinta.",
+    "onOrderHint": "Ei juuri nyt varastossa — tilaamme sen sinulle. Yhteyshenkilösi vahvistaa toimituspäivän.",
+    "onOrderPartial": "Varastossa: {count} — loput tilaamme sinulle. Yhteyshenkilösi vahvistaa toimituspäivän.",
+    "qtyLabel": "Määrä",
+    "qtyQuick": "Pikavalinta",
+    "trustVat": "EU-lasku arvonlisäverolla",
+    "trustAdr": "ADR-säännösten mukainen toimitus",
+    "trustDocs": "Käyttöturvallisuustiedote ja CoA mukana",
+    "trustDocsOnRequest": "Käyttöturvallisuustiedote ja CoA pyynnöstä",
+    "specCas": "CAS-numero",
+    "specUn": "UN-numero",
+    "specRegulation": "EU:n F-kaasuasetus"
   },
   "HomeMobile": {
     "notificationsAria": "Ilmoitukset",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Face ID / Touch ID on lisätty toisella sivustolla — avaa ylläpitopaneeli siellä tai käytä todennussovellustasi.",
     "unlocked": "Avattu",
     "back": "Takaisin kauppaan"
+  },
+  "CookieConsent": {
+    "title": "Evästeet",
+    "body": "Käytämme analytiikka- ja mainosevästeitä (Google Analytics, Google Ads) vain suostumuksellasi. Välttämättömät evästeet pitävät kaupan ja kirjautumisen toiminnassa.",
+    "accept": "Hyväksy kaikki",
+    "necessary": "Vain välttämättömät"
   }
 }

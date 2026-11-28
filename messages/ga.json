@@ -264,7 +264,8 @@
     "badgeFgas": "F-Gas AE (2024/573)",
     "badgeAdr": "Lóistíocht ADR",
     "badgePurity": "Íonacht ≥ 99.9%",
-    "devCredit": "Forbairt: {name}"
+    "devCredit": "Forbairt: {name}",
+    "cookieSettings": "Socruithe fianán"
   },
   "Pdp": {
     "addToCart": "Cuir sa Chairt",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# sorcóir} two {# sorcóir} few {# sorcóir} many {# sorcóir} other {# sorcóir}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Árachaithe ADR",
-    "trustFgas": "AE 2024/573"
+    "trustFgas": "AE 2024/573",
+    "lineOnOrder": "Ar ordú: {count}"
   },
   "FgasModal": {
     "poweredBy": "SEICEÁIL COMHLÍONTA AE 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ath-ordú",
     "inStock": "Ar fáil",
     "lowStock": "Stoc íseal",
-    "onOrder": "Ar ordú",
+    "onOrder": "Ar fáil ar ordú",
     "outOfStock": "As stoc",
     "qtyDecrease": "Laghdaigh cainníocht",
     "qtyIncrease": "Ardaigh cainníocht",
@@ -743,7 +745,8 @@
     "quickRef": "Cóip tagartha · {ref}",
     "quickAmount": "Cóip an t-íocaíocht chruinn · {amount}",
     "qrShow": "Taispeáin cód QR SEPA",
-    "qrHide": "Folaigh cód QR"
+    "qrHide": "Folaigh cód QR",
+    "backorderNote": "Ar ordú: {items}. Ní raibh siad seo i stoc nuair a d’ordaigh tú — deimhneoidh do bhainisteoir an dáta seachadta."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "INFHAIGHTEACHT",
     "stockIn": "I stoc",
     "stockLow": "Stoc íseal",
-    "stockOrder": "Ar ordú",
+    "stockOrder": "Ar fáil ar ordú",
     "minPurity": "ÍOSGHLOINE",
     "maxPrice": "UASPHRAGHAS",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Ardaigh cainníocht",
     "inStock": "I stoc",
     "lowStock": "Stoc íseal",
-    "onOrder": "Ar ord",
+    "onOrder": "Ar fáil ar ordú",
     "outOfStock": "As stoc",
     "lead": "Fuaraithigh, meascáin agus trealamh seirbhíse — ar stoc agus le hordú.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Taispeáin {count, plural, one {# toradh} two {# thoradh} few {# thoradh} many {# torthaí} other {# torthaí}}",
     "closeFilters": "Dún scagairí",
     "bulkImportShort": "Importáil BOM / CSV",
-    "viewTableShort": "Tábla"
+    "viewTableShort": "Tábla",
+    "priceEstimated": "Praghas measta margaidh B2B AE"
   },
   "ProductDetail": {
     "crumbRoot": "Liosta táirgí",
     "stageTag": "3D · tarraing chun rothlú",
     "stockIn": "I stoc",
     "stockLow": "Stoc íseal",
-    "stockOrder": "Ar ordú",
+    "stockOrder": "Ar fáil ar ordú",
     "perUnit": "in aghaidh {volume} · gan CBL",
     "sizeHeading": "TOMHAS",
     "qtyDec": "Laghdaigh an méid",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Aicme sábháilteachta A2L: inadhainte go héadrom. Seoltar faoi ADR é mar ghás inadhainte d'aicme 2.1. Stóráil é in áit aeráilte i bhfad ó fhoinsí adhainte, úsáid uirlisí agus trealamh aisghabhála atá rátáilte do chuisneáin A2L, agus cloígh le teorainneacha luchtaithe EN 378.",
     "noteBody_A3": "Aicme sábháilteachta A3: an-inadhainte. Seoltar faoi ADR é mar ghás inadhainte d'aicme 2.1. Stóráil é amuigh faoin aer nó in áit aeráilte gan foinsí adhainte; suiteáil agus seirbhísiú ag teicneoirí atá oilte ar chuisneáin inadhainte amháin, laistigh de theorainneacha luchtaithe EN 378.",
     "noteBody_equipment": "Trealamh seirbhíse, ní cuisneán é: níl aicme sábháilteachta aige agus ní earra contúirteach é. Taistealaíonn sorcóirí cuisneáin san ordú céanna faoi ADR fós.",
-    "noteBody_recovery": "Ní earra contúirteach é sorcóir aisghabhála folamh nár úsáideadh. Chomh luath agus a bhíonn cuisneán aisghafa ann, is earra contúirteach é: lipéadaigh é leis an ngás atá ann, ná líon thar 80% dá thoilleadh é, agus iompair faoi ADR é."
+    "noteBody_recovery": "Ní earra contúirteach é sorcóir aisghabhála folamh nár úsáideadh. Chomh luath agus a bhíonn cuisneán aisghafa ann, is earra contúirteach é: lipéadaigh é leis an ngás atá ann, ná líon thar 80% dá thoilleadh é, agus iompair faoi ADR é.",
+    "priceEstimatedNote": "Praghas measta: meánphraghas margaidh B2B an AE don ghás seo.",
+    "onOrderHint": "Níl sé i stoc faoi láthair — ordóimid duit é. Deimhníonn do bhainisteoir an dáta seachadta.",
+    "onOrderPartial": "I stoc: {count} — ordóimid an chuid eile duit. Deimhníonn do bhainisteoir an dáta seachadta.",
+    "qtyLabel": "Cainníocht",
+    "qtyQuick": "Cainníocht thapa",
+    "trustVat": "Sonrasc CBL AE",
+    "trustAdr": "Seachadadh de réir ADR",
+    "trustDocs": "SDS agus CoA san áireamh",
+    "trustDocsOnRequest": "SDS agus CoA ar iarratas",
+    "specCas": "Uimhir CAS",
+    "specUn": "Uimhir UN",
+    "specRegulation": "Rialachán an AE maidir le F-gháis"
   },
   "HomeMobile": {
     "notificationsAria": "Fógraí",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Cuireadh do Face ID / Touch ID leis ar shuíomh eile — oscail an painéal riaracháin ansin, nó úsáid d'fhíordheimhnitheoir.",
     "unlocked": "Díghlasáilte",
     "back": "Ar ais go dtí an siopa"
+  },
+  "CookieConsent": {
+    "title": "Fianáin",
+    "body": "Ní úsáidimid fianáin anailíse ná fógraíochta (Google Analytics, Google Ads) ach le do thoiliú. Coinníonn fianáin riachtanacha an siopa agus do logáil isteach ag obair.",
+    "accept": "Glac le gach ceann",
+    "necessary": "Riachtanacha amháin"
   }
 }

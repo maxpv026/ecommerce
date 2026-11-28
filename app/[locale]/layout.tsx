@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import GoogleTagManager, { GoogleTagManagerNoScript } from "@/components/analytics/GoogleTagManager";
+import GoogleTagManager, { GoogleTagInit, GoogleTagManagerNoScript, gtmEnabled } from "@/components/analytics/GoogleTagManager";
+import CookieConsent from "@/components/analytics/CookieConsent";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -77,6 +78,7 @@ export default async function RootLayout({
     <html lang={locale} className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <GoogleTagInit />
       </head>
       {/* Color intentionally omitted here: globals.css's `body { background:
           var(--background); color: var(--foreground); }` already applies
@@ -103,6 +105,8 @@ export default async function RootLayout({
                 <FgasModalMount />
               </Suspense>
               <ToastProvider />
+              {/* Only where the Google tags load: without them nothing non-essential is stored. */}
+              {gtmEnabled() && <CookieConsent />}
             </CartCountProvider>
           </AuthProvider>
         </NextIntlClientProvider>

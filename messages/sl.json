@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "Logistika ADR",
     "badgePurity": "Čistost ≥ 99,9 %",
-    "devCredit": "Razvoj: {name}"
+    "devCredit": "Razvoj: {name}",
+    "cookieSettings": "Nastavitve piškotkov"
   },
   "Pdp": {
     "addToCart": "Dodaj v košarico",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# jeklenka} two {# jeklenki} few {# jeklenke} other {# jeklenk}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Zavarovano po ADR",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Po naročilu: {count}"
   },
   "FgasModal": {
     "poweredBy": "PREVERJANJE SKLADNOSTI EU 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ponovno naroči",
     "inStock": "Na voljo",
     "lowStock": "Nizke zaloge",
-    "onOrder": "Na naročilu",
+    "onOrder": "Na voljo po naročilu",
     "outOfStock": "Ni na voljo",
     "qtyDecrease": "Zmanjšaj količino",
     "qtyIncrease": "Povečaj količino",
@@ -743,7 +745,8 @@
     "quickRef": "Kopiraj referenco · {ref}",
     "quickAmount": "Kopiraj natančen znesek · {amount}",
     "qrShow": "Prikaži SEPA QR kodo",
-    "qrHide": "Skrij QR kodo"
+    "qrHide": "Skrij QR kodo",
+    "backorderNote": "Po naročilu: {items}. Teh artiklov ob naročilu ni bilo na zalogi — vaš skrbnik bo potrdil datum dobave."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "RAZPOLOŽLJIVOST",
     "stockIn": "Na zalogi",
     "stockLow": "Malo zaloge",
-    "stockOrder": "Po naročilu",
+    "stockOrder": "Na voljo po naročilu",
     "minPurity": "MIN. ČISTOST",
     "maxPrice": "MAKS. CENA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Povečaj količino",
     "inStock": "Na voljo",
     "lowStock": "Nizka zaloga",
-    "onOrder": "Na naročilu",
+    "onOrder": "Na voljo po naročilu",
     "outOfStock": "Ni na voljo",
     "lead": "Hladiva, mešanice in servisna oprema — na voljo in za naročilo.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Prikaži {count, plural, one {# rezultat} two {# rezultata} few {# rezultati} other {# rezultatov}}",
     "closeFilters": "Zapri filtre",
     "bulkImportShort": "Uvozi BOM / CSV",
-    "viewTableShort": "Tabela"
+    "viewTableShort": "Tabela",
+    "priceEstimated": "Ocenjena tržna cena B2B v EU"
   },
   "ProductDetail": {
     "crumbRoot": "Seznam izdelkov",
     "stageTag": "3D · povlecite za vrtenje",
     "stockIn": "Na zalogi",
     "stockLow": "Malo zaloge",
-    "stockOrder": "Po naročilu",
+    "stockOrder": "Na voljo po naročilu",
     "perUnit": "na {volume} · brez DDV",
     "sizeHeading": "VELIKOST",
     "qtyDec": "Zmanjšaj količino",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Varnostni razred A2L: rahlo vnetljivo. Prevaža se po ADR kot vnetljiv plin razreda 2.1. Hranite na prezračevanem mestu stran od virov vžiga, uporabljajte orodje in opremo za zajem, primerno za hladiva A2L, ter upoštevajte omejitve polnjenja po EN 378.",
     "noteBody_A3": "Varnostni razred A3: zelo vnetljivo. Prevaža se po ADR kot vnetljiv plin razreda 2.1. Hranite na prostem ali na prezračevanem mestu brez virov vžiga; vgradnjo in servis lahko izvajajo samo tehniki, usposobljeni za vnetljiva hladiva, v okviru omejitev polnjenja po EN 378.",
     "noteBody_equipment": "Servisna oprema, ne hladivo: nima varnostnega razreda in ni nevarno blago. Jeklenke s hladivom v istem naročilu se kljub temu prevažajo po ADR.",
-    "noteBody_recovery": "Prazna, neuporabljena jeklenka za zajem ni nevarno blago. Ko vsebuje zajeto hladivo, to postane: označite jo s plinom, ki ga vsebuje, napolnite jo največ do 80 % prostornine in jo prevažajte po ADR."
+    "noteBody_recovery": "Prazna, neuporabljena jeklenka za zajem ni nevarno blago. Ko vsebuje zajeto hladivo, to postane: označite jo s plinom, ki ga vsebuje, napolnite jo največ do 80 % prostornine in jo prevažajte po ADR.",
+    "priceEstimatedNote": "Ocenjena cena: povprečna tržna cena B2B tega plina v EU.",
+    "onOrderHint": "Trenutno ni na zalogi — naročimo ga za vas. Vaš skrbnik potrdi datum dobave.",
+    "onOrderPartial": "Na zalogi: {count} — preostanek naročimo za vas. Vaš skrbnik potrdi datum dobave.",
+    "qtyLabel": "Količina",
+    "qtyQuick": "Hitra izbira količine",
+    "trustVat": "Račun z DDV (EU)",
+    "trustAdr": "Dostava skladno z ADR",
+    "trustDocs": "VL in CoA priložena",
+    "trustDocsOnRequest": "VL in CoA na zahtevo",
+    "specCas": "Številka CAS",
+    "specUn": "Številka UN",
+    "specRegulation": "Uredba EU o F-plinih"
   },
   "HomeMobile": {
     "notificationsAria": "Obvestila",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Vaš Face ID / Touch ID je bil dodan na drugem spletnem mestu — tam odprite skrbniško ploščo ali uporabite aplikacijo za avtentikacijo.",
     "unlocked": "Odklenjeno",
     "back": "Nazaj na prodajno stran"
+  },
+  "CookieConsent": {
+    "title": "Piškotki",
+    "body": "Analitične in oglaševalske piškotke (Google Analytics, Google Ads) uporabljamo le z vašo privolitvijo. Nujni piškotki omogočajo delovanje trgovine in prijave.",
+    "accept": "Sprejmi vse",
+    "necessary": "Samo nujni"
   }
 }

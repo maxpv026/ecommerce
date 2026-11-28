@@ -264,7 +264,8 @@
     "badgeFgas": "AB F-Gas (2024/573)",
     "badgeAdr": "ADR lojistiği",
     "badgePurity": "Saflık ≥ %99,9",
-    "devCredit": "Geliştirme: {name}"
+    "devCredit": "Geliştirme: {name}",
+    "cookieSettings": "Çerez ayarları"
   },
   "Pdp": {
     "addToCart": "Sepete Ekle",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# tüp} other {# tüp}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR sigortalı",
-    "trustFgas": "AB 2024/573"
+    "trustFgas": "AB 2024/573",
+    "lineOnOrder": "Sipariş üzerine: {count}"
   },
   "FgasModal": {
     "poweredBy": "AB 2024/573 UYUMLULUK KONTROLÜ",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Yeniden sipariş et",
     "inStock": "Stokta",
     "lowStock": "Düşük stok",
-    "onOrder": "Sipariş verildi",
+    "onOrder": "Sipariş üzerine temin edilir",
     "outOfStock": "Stokta yok",
     "qtyDecrease": "Miktarı azalt",
     "qtyIncrease": "Miktarı artır",
@@ -743,7 +745,8 @@
     "quickRef": "referansı kopyala · {ref}",
     "quickAmount": "tam tutarı kopyala · {amount}",
     "qrShow": "SEPA QR kodunu göster",
-    "qrHide": "QR kodunu gizle"
+    "qrHide": "QR kodunu gizle",
+    "backorderNote": "Sipariş üzerine: {items}. Bunlar sipariş verdiğinizde stokta değildi — teslim tarihini müşteri temsilciniz onaylayacak."
   },
   "Admin": {
     "eyebrow": "YÖNETİCİ",
@@ -872,7 +875,7 @@
     "groupStock": "STOK DURUMU",
     "stockIn": "Stokta",
     "stockLow": "Az stok",
-    "stockOrder": "Sipariş üzerine",
+    "stockOrder": "Sipariş üzerine temin edilir",
     "minPurity": "MİN. SAFLIK",
     "maxPrice": "MAKS. FİYAT",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Miktarı artır",
     "inStock": "Stokta",
     "lowStock": "Düşük stok",
-    "onOrder": "Siparişte",
+    "onOrder": "Sipariş üzerine temin edilir",
     "outOfStock": "Stokta yok",
     "lead": "Soğutucu akışkanlar, karışımlar ve servis ekipmanları — stokta ve sipariş için.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Sonuçları Göster {count, plural, one {# sonuç} other {# sonuç}}",
     "closeFilters": "Filtreleri Kapat",
     "bulkImportShort": "BOM / CSV İçe Aktar",
-    "viewTableShort": "Tablo"
+    "viewTableShort": "Tablo",
+    "priceEstimated": "Tahmini AB B2B piyasa fiyatı"
   },
   "ProductDetail": {
     "crumbRoot": "Ürün Listesi",
     "stageTag": "3D · döndürmek için sürükleyin",
     "stockIn": "Stokta",
     "stockLow": "Az stok",
-    "stockOrder": "Sipariş üzerine",
+    "stockOrder": "Sipariş üzerine temin edilir",
     "perUnit": "{volume} başına · KDV hariç",
     "sizeHeading": "BOYUT",
     "qtyDec": "Adedi azalt",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Güvenlik sınıfı A2L: hafif yanıcı. ADR kapsamında sınıf 2.1 alevlenir gaz olarak taşınır. Ateşleme kaynaklarından uzak, havalandırmalı bir alanda depolayın; A2L soğutucu akışkanlara uygun alet ve geri kazanım ekipmanı kullanın ve EN 378 şarj limitlerine uyun.",
     "noteBody_A3": "Güvenlik sınıfı A3: yüksek derecede yanıcı. ADR kapsamında sınıf 2.1 alevlenir gaz olarak taşınır. Açık havada veya ateşleme kaynağı bulunmayan havalandırmalı bir alanda depolayın; montaj ve servis yalnızca yanıcı soğutucu akışkanlar konusunda eğitimli teknisyenlerce, EN 378 şarj limitleri dahilinde yapılmalıdır.",
     "noteBody_equipment": "Soğutucu akışkan değil, servis ekipmanıdır: güvenlik sınıfı yoktur ve tehlikeli madde değildir. Aynı siparişteki soğutucu akışkan tüpleri yine de ADR kapsamında taşınır.",
-    "noteBody_recovery": "Boş ve kullanılmamış bir geri kazanım tüpü tehlikeli madde değildir. İçinde geri kazanılmış soğutucu akışkan bulunduğu andan itibaren tehlikeli maddedir: tüpü içerdiği gazın adıyla etiketleyin, kapasitesinin en fazla %80'ine kadar doldurun ve ADR kapsamında taşıyın."
+    "noteBody_recovery": "Boş ve kullanılmamış bir geri kazanım tüpü tehlikeli madde değildir. İçinde geri kazanılmış soğutucu akışkan bulunduğu andan itibaren tehlikeli maddedir: tüpü içerdiği gazın adıyla etiketleyin, kapasitesinin en fazla %80'ine kadar doldurun ve ADR kapsamında taşıyın.",
+    "priceEstimatedNote": "Tahmini fiyat: bu gazın ortalama AB B2B piyasa fiyatı.",
+    "onOrderHint": "Şu anda stokta yok — sizin için sipariş ediyoruz. Teslim tarihini müşteri temsilciniz onaylar.",
+    "onOrderPartial": "Stokta: {count} — kalanı sizin için sipariş ediyoruz. Teslim tarihini müşteri temsilciniz onaylar.",
+    "qtyLabel": "Miktar",
+    "qtyQuick": "Hızlı miktar",
+    "trustVat": "AB KDV faturası",
+    "trustAdr": "ADR'ye uygun teslimat",
+    "trustDocs": "GBF ve CoA dahil",
+    "trustDocsOnRequest": "GBF ve CoA talep üzerine",
+    "specCas": "CAS numarası",
+    "specUn": "UN numarası",
+    "specRegulation": "AB F-Gaz Yönetmeliği"
   },
   "HomeMobile": {
     "notificationsAria": "Bildirimler",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Face ID / Touch ID'niz başka bir sitede eklendi — yönetici panelini orada açın veya kimlik doğrulayıcınızı kullanın.",
     "unlocked": "Kilit açıldı",
     "back": "Mağazaya dön"
+  },
+  "CookieConsent": {
+    "title": "Çerezler",
+    "body": "Analiz ve reklam çerezlerini (Google Analytics, Google Ads) yalnızca onayınızla kullanırız. Gerekli çerezler mağazanın ve oturumunuzun çalışmasını sağlar.",
+    "accept": "Tümünü kabul et",
+    "necessary": "Yalnızca gerekli"
   }
 }

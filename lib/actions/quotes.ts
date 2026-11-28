@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import { calculateCartTotals } from "@/lib/cart";
 import { cylinderGasPrice, roundMoney } from "@/lib/pricing";
 import { LISTED } from "@/lib/productFamily";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import { QUOTES_PER_HOUR, QUOTE_VALIDITY_HOURS, generateQuoteNumber } from "@/lib/quotes";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import { getEffectiveFgasStatus } from "@/lib/fgas";
@@ -80,13 +80,11 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
   const gas = lines.filter((l) => requiresFgasCertificate(l.product)).map((l) => l.product.sku);
   if (gas.length && getEffectiveFgasStatus(buyer) !== "VERIFIED") return { ok: false, code: "FGAS_UNVERIFIED", skus: gas };
 
-  // A quote must be something checkout could accept: a price to hold, and
-  // the stock to fill it today. Stock is not reserved — it's re-checked when
-  // the quote is ordered.
-  const unpriced = lines.filter((l) => !(l.product.pricePerKg > 0)).map((l) => l.product.sku);
+  // A quote must be something checkout could accept: a price to hold.
+  // Stock is not a condition — what isn't on the shelf is "available on
+  // order" (lib/orders backorders the shortfall when the quote is ordered).
+  const unpriced = lines.filter((l) => !isOrderable(l.product)).map((l) => l.product.sku);
   if (unpriced.length) return { ok: false, code: "PRICE_ON_REQUEST", skus: unpriced };
-  const short = lines.filter((l) => !isPurchasable(l.product) || l.product.stockQuantity < l.qty).map((l) => l.product.sku);
-  if (short.length) return { ok: false, code: "OUT_OF_STOCK", skus: short };
 
   const totals = calculateCartTotals(
     lines.map((l) => ({

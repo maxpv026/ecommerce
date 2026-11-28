@@ -264,7 +264,8 @@
     "badgeFgas": "ES F-Gas (2024/573)",
     "badgeAdr": "ADR logistika",
     "badgePurity": "Grynumas ≥ 99,9 %",
-    "devCredit": "Kūrimas: {name}"
+    "devCredit": "Kūrimas: {name}",
+    "cookieSettings": "Slapukų nustatymai"
   },
   "Pdp": {
     "addToCart": "Į krepšelį",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# balionas} few {# balionai} many {# balionų} other {# balionų}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR apdraustas",
-    "trustFgas": "ES 2024/573"
+    "trustFgas": "ES 2024/573",
+    "lineOnOrder": "Užsakoma: {count}"
   },
   "FgasModal": {
     "poweredBy": "ES 2024/573 ATITIKTIES PATIKRA",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Pakartoti užsakymą",
     "inStock": "Sandėlyje",
     "lowStock": "Mažas likutis",
-    "onOrder": "Užsakoma",
+    "onOrder": "Galima užsakyti",
     "outOfStock": "Išparduota",
     "qtyDecrease": "Sumažinti kiekį",
     "qtyIncrease": "Padidinti kiekį",
@@ -743,7 +745,8 @@
     "quickRef": "Kopijuoti nuorodą · {ref}",
     "quickAmount": "Kopijuoti tikslią sumą · {amount}",
     "qrShow": "Rodyti SEPA QR kodą",
-    "qrHide": "Slėpti QR kodą"
+    "qrHide": "Slėpti QR kodą",
+    "backorderNote": "Užsakoma: {items}. Šių prekių užsakymo metu sandėlyje nebuvo — jūsų vadybininkas patvirtins pristatymo datą."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "PRIEINAMUMAS",
     "stockIn": "Sandėlyje",
     "stockLow": "Mažai likę",
-    "stockOrder": "Pagal užsakymą",
+    "stockOrder": "Galima užsakyti",
     "minPurity": "MIN. GRYNUMAS",
     "maxPrice": "MAKS. KAINA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Padidinti kiekį",
     "inStock": "Sandėlyje",
     "lowStock": "Mažas likutis",
-    "onOrder": "Užsakoma",
+    "onOrder": "Galima užsakyti",
     "outOfStock": "Išparduota",
     "lead": "Šaltnešiai, mišiniai ir aptarnavimo įranga — sandėlyje ir užsakymui.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Rodyti {count, plural, one {# rezultatas} few {# rezultatai} many {# rezultatų} other {# rezultatų}}",
     "closeFilters": "Uždaryti filtrus",
     "bulkImportShort": "Importuoti BOM / CSV",
-    "viewTableShort": "Lentelė"
+    "viewTableShort": "Lentelė",
+    "priceEstimated": "Apytikslė ES B2B rinkos kaina"
   },
   "ProductDetail": {
     "crumbRoot": "Produktų sąrašas",
     "stageTag": "3D · vilkite, kad pasuktumėte",
     "stockIn": "Sandėlyje",
     "stockLow": "Mažai likę",
-    "stockOrder": "Pagal užsakymą",
+    "stockOrder": "Galima užsakyti",
     "perUnit": "už {volume} · be PVM",
     "sizeHeading": "DYDIS",
     "qtyDec": "Sumažinti kiekį",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Saugos klasė A2L: silpnai degus. Gabenamas pagal ADR kaip 2.1 klasės degiosios dujos. Laikykite vėdinamoje vietoje atokiau nuo uždegimo šaltinių, naudokite A2L šaltnešiams skirtus įrankius ir atgavimo įrangą bei laikykitės EN 378 užpildymo ribų.",
     "noteBody_A3": "Saugos klasė A3: labai degus. Gabenamas pagal ADR kaip 2.1 klasės degiosios dujos. Laikykite lauke arba vėdinamoje vietoje be uždegimo šaltinių; montuoti ir aptarnauti gali tik technikai, apmokyti dirbti su degiaisiais šaltnešiais, neviršijant EN 378 užpildymo ribų.",
     "noteBody_equipment": "Serviso įranga, ne šaltnešis: ji neturi saugos klasės ir nėra pavojingasis krovinys. Šaltnešių balionai tame pačiame užsakyme vis tiek gabenami pagal ADR.",
-    "noteBody_recovery": "Tuščias, nenaudotas atgavimo balionas nėra pavojingasis krovinys. Kai jame yra surinkto šaltnešio, jis tampa pavojinguoju kroviniu: paženklinkite jį jame esančių dujų pavadinimu, pripildykite ne daugiau kaip 80 % talpos ir gabenkite pagal ADR."
+    "noteBody_recovery": "Tuščias, nenaudotas atgavimo balionas nėra pavojingasis krovinys. Kai jame yra surinkto šaltnešio, jis tampa pavojinguoju kroviniu: paženklinkite jį jame esančių dujų pavadinimu, pripildykite ne daugiau kaip 80 % talpos ir gabenkite pagal ADR.",
+    "priceEstimatedNote": "Apytikslė kaina: vidutinė šių dujų ES B2B rinkos kaina.",
+    "onOrderHint": "Šiuo metu sandėlyje nėra — užsakysime jums. Jūsų vadybininkas patvirtins pristatymo datą.",
+    "onOrderPartial": "Sandėlyje: {count} — likusius užsakysime jums. Jūsų vadybininkas patvirtins pristatymo datą.",
+    "qtyLabel": "Kiekis",
+    "qtyQuick": "Greitas kiekio pasirinkimas",
+    "trustVat": "ES PVM sąskaita faktūra",
+    "trustAdr": "ADR reikalavimus atitinkantis pristatymas",
+    "trustDocs": "SDL ir CoA pridedami",
+    "trustDocsOnRequest": "SDL ir CoA pagal užklausą",
+    "specCas": "CAS numeris",
+    "specUn": "JT numeris",
+    "specRegulation": "ES F dujų reglamentas"
   },
   "HomeMobile": {
     "notificationsAria": "Pranešimai",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Jūsų Face ID / Touch ID pridėtas kitoje svetainėje — atidarykite administratoriaus skydelį ten arba naudokite autentifikatorių.",
     "unlocked": "Atrakinta",
     "back": "Atgal į parduotuvę"
+  },
+  "CookieConsent": {
+    "title": "Slapukai",
+    "body": "Analitinius ir reklaminius slapukus (Google Analytics, Google Ads) naudojame tik gavę jūsų sutikimą. Būtinieji slapukai užtikrina parduotuvės ir prisijungimo veikimą.",
+    "accept": "Priimti visus",
+    "necessary": "Tik būtinieji"
   }
 }

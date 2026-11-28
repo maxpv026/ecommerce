@@ -251,6 +251,12 @@ export default function AdminOrdersTable({
                                   <tr key={i.id} className="border-t border-slate-900/[.05] dark:border-white/[.05]">
                                     <td className="py-1.5">
                                       <span className="font-medium">{i.name}</span> <span className="font-mono text-[11px] text-slate-400">{i.sku}</span>
+                                      {/* Not on the shelf at checkout: these have to be ordered in before dispatch. */}
+                                      {i.backorderQty > 0 && (
+                                        <span className="ml-1.5 inline-flex rounded-full bg-blue-600/10 px-1.5 py-px text-[10.5px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300" data-admin-backorder>
+                                          {i.backorderQty} on order
+                                        </span>
+                                      )}
                                     </td>
                                     <td className="py-1.5 text-right tabular-nums">{i.quantity}</td>
                                     <td className="py-1.5 text-right tabular-nums">{eur(i.unitPrice)}</td>

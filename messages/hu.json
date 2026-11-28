@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR logisztika",
     "badgePurity": "Tisztaság ≥ 99,9%",
-    "devCredit": "Fejlesztés: {name}"
+    "devCredit": "Fejlesztés: {name}",
+    "cookieSettings": "Sütibeállítások"
   },
   "Pdp": {
     "addToCart": "Kosárba",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# palack} other {# palack}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR biztosított",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Rendelésre: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 MEGFELELŐSÉGI ELLENŐRZÉS",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Újrarendelés",
     "inStock": "Raktáron",
     "lowStock": "Alacsony készlet",
-    "onOrder": "Megrendelés alatt",
+    "onOrder": "Rendelésre elérhető",
     "outOfStock": "Nincs raktáron",
     "qtyDecrease": "Mennyiség csökkentése",
     "qtyIncrease": "Mennyiség növelése",
@@ -743,7 +745,8 @@
     "quickRef": "Referencia másolása · {ref}",
     "quickAmount": "Pontosan másolni az összeget · {amount}",
     "qrShow": "SEPA QR kód megjelenítése",
-    "qrHide": "QR kód elrejtése"
+    "qrHide": "QR kód elrejtése",
+    "backorderNote": "Rendelésre: {items}. Ezek a tételek a rendeléskor nem voltak raktáron — a szállítási dátumot a kapcsolattartója erősíti meg."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "ELÉRHETŐSÉG",
     "stockIn": "Készleten",
     "stockLow": "Kevés készlet",
-    "stockOrder": "Rendelésre",
+    "stockOrder": "Rendelésre elérhető",
     "minPurity": "MIN. TISZTASÁG",
     "maxPrice": "MAX. ÁR",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Mennyiség növelése",
     "inStock": "Raktáron",
     "lowStock": "Alacsony készlet",
-    "onOrder": "Megrendelés alatt",
+    "onOrder": "Rendelésre elérhető",
     "outOfStock": "Nincs raktáron",
     "lead": "Hűtőközegek, keverékek és szolgáltatási berendezések — készleten és rendelésre.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Mutasd a {count, plural, one {# eredményt} other {# eredményt}}",
     "closeFilters": "Szűrők bezárása",
     "bulkImportShort": "BOM / CSV importálása",
-    "viewTableShort": "Táblázat"
+    "viewTableShort": "Táblázat",
+    "priceEstimated": "Becsült uniós B2B piaci ár"
   },
   "ProductDetail": {
     "crumbRoot": "Terméklista",
     "stageTag": "3D · húzd a forgatáshoz",
     "stockIn": "Készleten",
     "stockLow": "Kevés készlet",
-    "stockOrder": "Rendelésre",
+    "stockOrder": "Rendelésre elérhető",
     "perUnit": "/{volume} · ÁFA nélkül",
     "sizeHeading": "MÉRET",
     "qtyDec": "Mennyiség csökkentése",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "A2L biztonsági osztály: enyhén gyúlékony. Szállítása ADR szerint, 2.1 osztályú gyúlékony gázként történik. Szellőző helyen, gyújtóforrásoktól távol tárolja, A2L hűtőközegekhez minősített szerszámokat és visszanyerő berendezéseket használjon, és tartsa be az EN 378 szerinti töltetkorlátokat.",
     "noteBody_A3": "A3 biztonsági osztály: erősen gyúlékony. Szállítása ADR szerint, 2.1 osztályú gyúlékony gázként történik. Szabadtéren vagy gyújtóforrásoktól mentes, szellőző helyen tárolja; telepítést és szervizt csak gyúlékony hűtőközegekre kiképzett technikus végezhet, az EN 378 szerinti töltetkorlátokon belül.",
     "noteBody_equipment": "Szervizfelszerelés, nem hűtőközeg: nincs biztonsági osztálya, és nem veszélyes áru. Az ugyanabban a rendelésben szereplő hűtőközeg-palackok ettől függetlenül ADR szerint utaznak.",
-    "noteBody_recovery": "Az üres, használatlan visszanyerő palack nem veszélyes áru. Amint visszanyert hűtőközeget tartalmaz, az: címkézze fel a benne lévő gáz megnevezésével, legfeljebb űrtartalmának 80%-áig töltse, és ADR szerint szállítsa."
+    "noteBody_recovery": "Az üres, használatlan visszanyerő palack nem veszélyes áru. Amint visszanyert hűtőközeget tartalmaz, az: címkézze fel a benne lévő gáz megnevezésével, legfeljebb űrtartalmának 80%-áig töltse, és ADR szerint szállítsa.",
+    "priceEstimatedNote": "Becsült ár: a gáz átlagos uniós B2B piaci ára.",
+    "onOrderHint": "Jelenleg nincs raktáron — megrendeljük Önnek. A szállítási dátumot a kapcsolattartója erősíti meg.",
+    "onOrderPartial": "Raktáron: {count} — a többit megrendeljük Önnek. A szállítási dátumot a kapcsolattartója erősíti meg.",
+    "qtyLabel": "Mennyiség",
+    "qtyQuick": "Gyors mennyiség",
+    "trustVat": "Uniós ÁFÁ-s számla",
+    "trustAdr": "ADR-előírásoknak megfelelő szállítás",
+    "trustDocs": "Biztonsági adatlap és CoA mellékelve",
+    "trustDocsOnRequest": "Biztonsági adatlap és CoA kérésre",
+    "specCas": "CAS-szám",
+    "specUn": "UN-szám",
+    "specRegulation": "Uniós F-gáz rendelet"
   },
   "HomeMobile": {
     "notificationsAria": "Értesítések",
@@ -3412,5 +3428,11 @@
     "elsewhere": "A Face ID / Touch ID-t egy másik oldalon adta hozzá — ott nyissa meg az admin panelt, vagy használja az autentikátort.",
     "unlocked": "Feloldva",
     "back": "Vissza az áruházhoz"
+  },
+  "CookieConsent": {
+    "title": "Sütik",
+    "body": "Analitikai és hirdetési sütiket (Google Analytics, Google Ads) csak az Ön hozzájárulásával használunk. A szükséges sütik a bolt és a bejelentkezés működéséhez kellenek.",
+    "accept": "Összes elfogadása",
+    "necessary": "Csak a szükségesek"
   }
 }

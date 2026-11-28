@@ -10,7 +10,7 @@ import SmartOrderButton from "@/components/smartOrder/SmartOrderButton";
 import { buildOrderTracking } from "@/lib/tracking";
 import { STAGE_SEQUENCE } from "@/lib/shipping/carriers";
 import { cartLineFromOrderItem, useCartStore } from "@/lib/store/cart";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable, isPurchasable } from "@/lib/waitlist";
 import { cylinderGasPrice } from "@/lib/pricing";
 import type { MarketAlertData, StoreProduct, UserOrder } from "@/lib/data";
 import type { ShowcaseItem } from "./HeroShowcase";
@@ -106,7 +106,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
   const [reorderQty, setReorderQty] = useState<number | null>(null);
   const qty = reorderQty ?? lastItem?.quantity ?? 1;
   const [reordered, setReordered] = useState(false);
-  const reorderBlocked = reorderProduct !== null && !isPurchasable(reorderProduct);
+  const reorderBlocked = reorderProduct !== null && !isOrderable(reorderProduct);
   const reorder = () => {
     if (!reorderLine || reorderBlocked) return;
     addItem(reorderLine, qty);

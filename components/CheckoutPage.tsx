@@ -40,6 +40,7 @@ const ERROR_KEY: Record<string, string> = {
   ADDRESS_NOT_FOUND: "errorAddress",
   PRODUCT_NOT_FOUND: "errorGeneric",
   OUT_OF_STOCK: "errorOutOfStock",
+  PRICE_ON_REQUEST: "errorGeneric",
   QUOTE_INVALID: "errorQuote",
   ORDER_FAILED: "errorGeneric",
 };

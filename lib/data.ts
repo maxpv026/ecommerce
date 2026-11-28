@@ -13,7 +13,7 @@ import { KG_PER_LB, cylinderGasPrice, isPricedPerKg } from "@/lib/pricing";
 import { GAS_MARKS, gasMarkWhere, productHasGasMark } from "@/lib/gasMarks";
 import { NEWS_ITEM_LIMIT, fetchIndustryNews, type MarketAlertData as MarketAlert } from "@/lib/services/newsFetcher";
 import { SEARCH_SUGGESTION_LIMIT, combineWhere, productSearchWhere } from "@/lib/search";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable, isPurchasable } from "@/lib/waitlist";
 import type { FgasExtraction } from "@/lib/fgas";
 import { isReorderCadence, type NotificationPreferences, type ReorderCadence } from "@/lib/notifications";
 import { certificateHref } from "@/lib/fgasStorage";
@@ -54,8 +54,14 @@ export interface StoreProduct {
   purity: number | null;
   /** GWP figure (null where not applicable). */
   gwp: number | null;
-  /** Stock badge: "out" whenever the product isn't purchasable, else the facet column. */
+  /**
+   * Stock badge. Not on the shelf but priced → "order" ("Available on
+   * order": it can still be ordered, lib/orders backorders it); "out" only
+   * for an unpriced row that can't be ordered at all. Else the facet column.
+   */
   stockLevel: "in" | "low" | "order" | "out";
+  /** pricePerKg is an estimated EU B2B market price, not our own (Product.priceEstimated). */
+  priceEstimated: boolean;
   /** Catalog category slug: cylinders | blends | equipment | recovery. */
   category: string;
   /** Link to this product's detail page: `/products/<db id>`. */
@@ -83,6 +89,7 @@ function toStoreProduct(product: {
   category?: string;
   containerType?: string;
   familyKey?: string | null;
+  priceEstimated?: boolean;
 }): StoreProduct {
   const type = refrigerantTypeOf(product.name);
   const category = product.category ?? "cylinders";
@@ -111,12 +118,15 @@ function toStoreProduct(product: {
     // claim "In Stock" while the buy button refuses. isPurchasable is the
     // one rule; the facet column only adds nuance on top of it.
     stockLevel: !isPurchasable({ inStock: product.inStock, stockQuantity: product.stockQuantity ?? 0 })
-      ? "out"
+      ? isOrderable(product)
+        ? "order"
+        : "out"
       : product.stock === "low"
         ? "low"
         : product.stock === "order"
           ? "order"
           : "in",
+    priceEstimated: Boolean(product.priceEstimated) && product.pricePerKg > 0,
     category,
     // The database id straight through: /products/[id] looks this row up by
     // it. This once pointed at /product/[id], a second PDP built over the

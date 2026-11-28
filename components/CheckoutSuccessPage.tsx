@@ -31,7 +31,7 @@ export interface PlacedOrderSummary {
   reported: { at: string; reference: string | null } | null;
   invoice: { id: string; number: string } | null;
   breakdown: OrderBreakdown;
-  items: Array<{ id: string; name: string; quantity: number; unitPrice: number; weightKg: number; containerType: string | null; pricedPerKg: boolean; safety: string | null }>;
+  items: Array<{ id: string; name: string; quantity: number; unitPrice: number; weightKg: number; containerType: string | null; pricedPerKg: boolean; safety: string | null; /** Units not in stock at checkout — "available on order". */ backorderQty: number }>;
 }
 
 interface Props {
@@ -136,6 +136,12 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
               </span>
               <span data-order-number>{t("payMeta", { number: order.orderNumber, date: day(order.estimatedDelivery) })}</span>
             </p>
+            {/* Some of it wasn't on the shelf: the estimate above assumes stock, so say who confirms the real date. */}
+            {order.items.some((i) => i.backorderQty > 0) && (
+              <p className="m-0 mt-2 max-w-[640px] rounded-[12px] border border-blue-500/25 bg-blue-500/[.07] px-3 py-2 text-[13px] leading-[1.5] text-blue-800 dark:text-blue-200" data-success-backorder>
+                {t("backorderNote", { items: order.items.filter((i) => i.backorderQty > 0).map((i) => `${i.name} × ${i.backorderQty}`).join(", ") })}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:flex-none lg:pt-1">
             {invoiceHref && (

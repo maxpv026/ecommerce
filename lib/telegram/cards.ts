@@ -67,7 +67,7 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
       customerNote: true,
       createdAt: true,
       user: { select: { name: true, email: true, companyName: true, vatNumber: true, countryCode: true, preferredFulfilment: true } },
-      items: { select: { quantity: true, priceAtPurchase: true, depositAtPurchase: true, weightKgAtPurchase: true, product: { select: { name: true, category: true } } } },
+      items: { select: { quantity: true, backorderQty: true, priceAtPurchase: true, depositAtPurchase: true, weightKgAtPurchase: true, product: { select: { name: true, category: true } } } },
       invoice: { select: { invoiceNumber: true } },
     },
   });
@@ -93,7 +93,7 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
     `   Товари ${eur(b.subtotal)} · застава ${eur(b.deposit)} · ADR-доставка ${eur(b.shipping)} · ПДВ ${eur(b.vat)}`,
     "",
     "🧪 Позиції:",
-    ...o.items.map((i) => ` • ${esc(i.product.name)} — ${GAS.has(i.product.category ?? "") ? kg(Number(i.weightKgAtPurchase)) : "шт."} × ${i.quantity} = ${eur(Number(i.priceAtPurchase) * i.quantity)}`),
+    ...o.items.map((i) => ` • ${esc(i.product.name)} — ${GAS.has(i.product.category ?? "") ? kg(Number(i.weightKgAtPurchase)) : "шт."} × ${i.quantity} = ${eur(Number(i.priceAtPurchase) * i.quantity)}${i.backorderQty > 0 ? ` · 📦 під замовлення: <b>${i.backorderQty}</b>` : ""}`),
     "",
     ...(o.shippingAddress ? [`📍 ${esc(o.shippingAddress.replace(/\n+/g, ", "))}`] : []),
     ...(o.customerNote ? [`📝 ${esc(o.customerNote)}`] : []),

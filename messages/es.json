@@ -264,7 +264,8 @@
     "badgeFgas": "UE F-Gas (2024/573)",
     "badgeAdr": "Logística ADR",
     "badgePurity": "Pureza ≥ 99,9 %",
-    "devCredit": "Desarrollo: {name}"
+    "devCredit": "Desarrollo: {name}",
+    "cookieSettings": "Configuración de cookies"
   },
   "Pdp": {
     "addToCart": "Añadir al carrito",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# cilindro} many {# cilindros} other {# cilindros}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Asegurado ADR",
-    "trustFgas": "UE 2024/573"
+    "trustFgas": "UE 2024/573",
+    "lineOnOrder": "Bajo pedido: {count}"
   },
   "FgasModal": {
     "poweredBy": "VERIFICACIÓN DE CUMPLIMIENTO UE 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Reordenar",
     "inStock": "En stock",
     "lowStock": "Bajo stock",
-    "onOrder": "En pedido",
+    "onOrder": "Disponible bajo pedido",
     "outOfStock": "Agotado",
     "qtyDecrease": "Disminuir cantidad",
     "qtyIncrease": "Aumentar cantidad",
@@ -743,7 +745,8 @@
     "quickRef": "Copia referencia · {ref}",
     "quickAmount": "Copia cantidad exacta · {amount}",
     "qrShow": "Mostrar código QR SEPA",
-    "qrHide": "Ocultar código QR"
+    "qrHide": "Ocultar código QR",
+    "backorderNote": "Bajo pedido: {items}. Estos artículos no estaban en stock al hacer el pedido; su gestor confirmará la fecha de entrega."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DISPONIBILIDAD",
     "stockIn": "En stock",
     "stockLow": "Stock bajo",
-    "stockOrder": "Bajo pedido",
+    "stockOrder": "Disponible bajo pedido",
     "minPurity": "PUREZA MÍN",
     "maxPrice": "PRECIO MÁX",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Aumentar cantidad",
     "inStock": "En stock",
     "lowStock": "Bajo stock",
-    "onOrder": "En pedido",
+    "onOrder": "Disponible bajo pedido",
     "outOfStock": "Agotado",
     "lead": "Refrigerantes, mezclas y equipos de servicio — en stock y por encargar.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Mostrar {count, plural, one {# resultado} many {# resultados} other {# resultados}}",
     "closeFilters": "Cerrar filtros",
     "bulkImportShort": "Importar BOM / CSV",
-    "viewTableShort": "Tabla"
+    "viewTableShort": "Tabla",
+    "priceEstimated": "Precio de mercado B2B UE estimado"
   },
   "ProductDetail": {
     "crumbRoot": "Lista de productos",
     "stageTag": "3D · arrastra para girar",
     "stockIn": "En stock",
     "stockLow": "Stock bajo",
-    "stockOrder": "Bajo pedido",
+    "stockOrder": "Disponible bajo pedido",
     "perUnit": "por {volume} · sin IVA",
     "sizeHeading": "TAMAÑO",
     "qtyDec": "Reducir cantidad",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Clase de seguridad A2L: ligeramente inflamable. Se envía según el ADR como gas inflamable de clase 2.1. Almacénalo en un lugar ventilado lejos de fuentes de ignición, usa herramientas y equipos de recuperación aptos para refrigerantes A2L y respeta los límites de carga de la EN 378.",
     "noteBody_A3": "Clase de seguridad A3: altamente inflamable. Se envía según el ADR como gas inflamable de clase 2.1. Almacénalo en el exterior o en un lugar ventilado sin fuentes de ignición; instalación y mantenimiento solo por técnicos formados en refrigerantes inflamables, dentro de los límites de carga de la EN 378.",
     "noteBody_equipment": "Equipo de servicio, no un refrigerante: no tiene clase de seguridad y no es una mercancía peligrosa. Las botellas de refrigerante del mismo pedido siguen viajando según el ADR.",
-    "noteBody_recovery": "Una botella de recuperación vacía y sin usar no es una mercancía peligrosa. En cuanto contiene refrigerante recuperado, sí lo es: etiquétala con el gas que contiene, llénala como máximo al 80 % de su capacidad y transpórtala según el ADR."
+    "noteBody_recovery": "Una botella de recuperación vacía y sin usar no es una mercancía peligrosa. En cuanto contiene refrigerante recuperado, sí lo es: etiquétala con el gas que contiene, llénala como máximo al 80 % de su capacidad y transpórtala según el ADR.",
+    "priceEstimatedNote": "Precio estimado: el precio medio del mercado B2B de la UE para este gas.",
+    "onOrderHint": "Sin stock ahora mismo: lo pedimos para usted. Su gestor confirma la fecha de entrega.",
+    "onOrderPartial": "En stock: {count}; el resto lo pedimos para usted. Su gestor confirma la fecha de entrega.",
+    "qtyLabel": "Cantidad",
+    "qtyQuick": "Cantidad rápida",
+    "trustVat": "Factura con IVA (UE)",
+    "trustAdr": "Entrega conforme a ADR",
+    "trustDocs": "FDS y CoA incluidos",
+    "trustDocsOnRequest": "FDS y CoA bajo solicitud",
+    "specCas": "Número CAS",
+    "specUn": "Número ONU",
+    "specRegulation": "Reglamento UE de gases fluorados"
   },
   "HomeMobile": {
     "notificationsAria": "Notificaciones",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Tu Face ID / Touch ID se añadió en otro sitio — abre allí el panel de administración o usa tu autenticador.",
     "unlocked": "Desbloqueado",
     "back": "Volver a la tienda"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "Usamos cookies analíticas y publicitarias (Google Analytics, Google Ads) solo con su consentimiento. Las cookies necesarias mantienen la tienda y su sesión en funcionamiento.",
+    "accept": "Aceptar todas",
+    "necessary": "Solo necesarias"
   }
 }

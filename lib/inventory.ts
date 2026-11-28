@@ -92,7 +92,9 @@ export async function applyInventoryUpdate(db: ProductDb, input: InventoryUpdate
 
   const data = {
     ...(input.quantity !== undefined ? stockStateForQuantity(input.quantity) : {}),
-    ...(input.pricePerKg !== undefined ? { pricePerKg: input.pricePerKg } : {}),
+    // A price from the CRM or the admin editor is our own: it replaces an
+    // estimated market price (Product.priceEstimated) and the label goes.
+    ...(input.pricePerKg !== undefined ? { pricePerKg: input.pricePerKg, priceEstimated: false } : {}),
     ...(input.weightKg !== undefined ? { weightKg: input.weightKg } : {}),
   };
   const updated = await db.product.update({

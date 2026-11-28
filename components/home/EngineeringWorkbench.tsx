@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { ArrowRight, Check, Gauge, ShoppingCart, Thermometer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useCartStore } from "@/lib/store/cart";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable, isPurchasable } from "@/lib/waitlist";
 import { PT_GASES, PT_MAX_C, PT_MIN_C, barAbsToPsig, saturationBarAbs } from "@/lib/refrigerantPT";
 import type { StoreProduct } from "@/lib/data";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -64,8 +64,9 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
   const est = priced.find((s) => s.mark === estMark) ?? priced.find((s) => isPurchasable(s.product)) ?? priced[0] ?? null;
   const [count, setCount] = useState(4);
   const p = est?.product ?? null;
-  const canBuy = p ? isPurchasable(p) : false;
-  const maxCount = p && canBuy ? Math.max(1, Math.min(MAX_CYLINDERS, p.stockQuantity)) : MAX_CYLINDERS;
+  const canBuy = p ? isOrderable(p) : false;
+  // Not capped at the stock count: the shortfall is ordered in ("available on order").
+  const maxCount = MAX_CYLINDERS;
   const n = Math.min(count, maxCount);
   const netKg = p ? p.weightKg * n : 0;
   const co2eT = p?.gwp ? (netKg * p.gwp) / 1000 : null;
@@ -174,7 +175,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                 <div className="flex w-[176px] justify-end gap-1.5 max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto">
                   {product ? (
                     <>
-                      {isPurchasable(product) && (
+                      {isOrderable(product) && (
                         <button type="button" onClick={() => addOne(product)} data-pt-add={product.sku} className={addedSku === product.sku ? ROW_ACTION_DONE : ROW_ACTION_PRIMARY}>
                           {addedSku === product.sku ? <Check size={13} strokeWidth={2.6} /> : <ShoppingCart size={13} strokeWidth={2.2} />}
                           {addedSku === product.sku ? t("added") : t("toCart")}

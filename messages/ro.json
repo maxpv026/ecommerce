@@ -264,7 +264,8 @@
     "badgeFgas": "UE F-Gas (2024/573)",
     "badgeAdr": "Logistică ADR",
     "badgePurity": "Puritate ≥ 99,9 %",
-    "devCredit": "Dezvoltare: {name}"
+    "devCredit": "Dezvoltare: {name}",
+    "cookieSettings": "Setări cookie-uri"
   },
   "Pdp": {
     "addToCart": "Adaugă în coș",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# butelie} few {# butelii} other {# de butelii}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Asigurat ADR",
-    "trustFgas": "UE 2024/573"
+    "trustFgas": "UE 2024/573",
+    "lineOnOrder": "La comandă: {count}"
   },
   "FgasModal": {
     "poweredBy": "VERIFICARE CONFORMITATE EU 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Recomandare",
     "inStock": "În stoc",
     "lowStock": "Stoc redus",
-    "onOrder": "Pe comandă",
+    "onOrder": "Disponibil la comandă",
     "outOfStock": "Epuizat",
     "qtyDecrease": "Scade cantitatea",
     "qtyIncrease": "Crește cantitatea",
@@ -743,7 +745,8 @@
     "quickRef": "Copiați referința · {ref}",
     "quickAmount": "Copiați suma exactă · {amount}",
     "qrShow": "Arată codul QR SEPA",
-    "qrHide": "Ascunde codul QR"
+    "qrHide": "Ascunde codul QR",
+    "backorderNote": "La comandă: {items}. Aceste articole nu erau în stoc la plasarea comenzii — managerul dvs. va confirma data livrării."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DISPONIBILITATE",
     "stockIn": "În stoc",
     "stockLow": "Stoc redus",
-    "stockOrder": "La comandă",
+    "stockOrder": "Disponibil la comandă",
     "minPurity": "PURITATE MIN",
     "maxPrice": "PREȚ MAX",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Crește cantitatea",
     "inStock": "În stoc",
     "lowStock": "Stoc redus",
-    "onOrder": "Pe comandă",
+    "onOrder": "Disponibil la comandă",
     "outOfStock": "Stoc epuizat",
     "lead": "Agenți frigorifici, amestecuri și echipamente de service — în stoc și la comandă.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Arată {count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}",
     "closeFilters": "Închideți filtrele",
     "bulkImportShort": "Importați BOM / CSV",
-    "viewTableShort": "Tabel"
+    "viewTableShort": "Tabel",
+    "priceEstimated": "Preț de piață B2B UE estimat"
   },
   "ProductDetail": {
     "crumbRoot": "Lista de produse",
     "stageTag": "3D · trage pentru rotire",
     "stockIn": "În stoc",
     "stockLow": "Stoc redus",
-    "stockOrder": "La comandă",
+    "stockOrder": "Disponibil la comandă",
     "perUnit": "per {volume} · fără TVA",
     "sizeHeading": "MĂRIME",
     "qtyDec": "Scade cantitatea",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Clasă de siguranță A2L: ușor inflamabil. Se transportă conform ADR ca gaz inflamabil din clasa 2.1. Depozitați într-un spațiu ventilat, departe de surse de aprindere, folosiți scule și echipamente de recuperare destinate agenților frigorifici A2L și respectați limitele de încărcare din EN 378.",
     "noteBody_A3": "Clasă de siguranță A3: foarte inflamabil. Se transportă conform ADR ca gaz inflamabil din clasa 2.1. Depozitați în exterior sau într-un spațiu ventilat, fără surse de aprindere; instalarea și service-ul doar de către tehnicieni instruiți pentru agenți frigorifici inflamabili, în limitele de încărcare din EN 378.",
     "noteBody_equipment": "Echipament de service, nu agent frigorific: nu are clasă de siguranță și nu este marfă periculoasă. Buteliile cu agent frigorific din aceeași comandă se transportă în continuare conform ADR.",
-    "noteBody_recovery": "O butelie de recuperare goală, neutilizată, nu este marfă periculoasă. Din momentul în care conține agent frigorific recuperat, devine: etichetați-o cu gazul pe care îl conține, umpleți-o la cel mult 80 % din capacitate și transportați-o conform ADR."
+    "noteBody_recovery": "O butelie de recuperare goală, neutilizată, nu este marfă periculoasă. Din momentul în care conține agent frigorific recuperat, devine: etichetați-o cu gazul pe care îl conține, umpleți-o la cel mult 80 % din capacitate și transportați-o conform ADR.",
+    "priceEstimatedNote": "Preț estimat: prețul mediu de piață B2B din UE pentru acest gaz.",
+    "onOrderHint": "Momentan nu este în stoc — îl comandăm pentru dvs. Managerul dvs. confirmă data livrării.",
+    "onOrderPartial": "În stoc: {count} — restul îl comandăm pentru dvs. Managerul dvs. confirmă data livrării.",
+    "qtyLabel": "Cantitate",
+    "qtyQuick": "Cantitate rapidă",
+    "trustVat": "Factură cu TVA (UE)",
+    "trustAdr": "Livrare conformă ADR",
+    "trustDocs": "FDS și CoA incluse",
+    "trustDocsOnRequest": "FDS și CoA la cerere",
+    "specCas": "Număr CAS",
+    "specUn": "Număr ONU",
+    "specRegulation": "Regulamentul UE privind gazele fluorurate"
   },
   "HomeMobile": {
     "notificationsAria": "Notificări",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Face ID / Touch ID-ul dvs. a fost adăugat pe alt site — deschideți panoul administrativ acolo sau folosiți aplicația de autentificare.",
     "unlocked": "Deblocat",
     "back": "Înapoi la magazin"
+  },
+  "CookieConsent": {
+    "title": "Cookie-uri",
+    "body": "Folosim cookie-uri de analiză și publicitate (Google Analytics, Google Ads) doar cu acordul dvs. Cookie-urile necesare mențin funcționarea magazinului și a autentificării.",
+    "accept": "Acceptă toate",
+    "necessary": "Doar necesare"
   }
 }

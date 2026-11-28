@@ -39,7 +39,7 @@ import type { FgasSummary } from "@/lib/fgas";
 import QuoteCartBanner from "./QuoteCartBanner";
 import ProductThumbnail from "./ProductThumbnail";
 import { calculateCartTotals, lineUnitPrice, pricingLineFor } from "@/lib/cart";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -132,13 +132,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   const fgasOk = !hasGasLines || fgasCleared;
   const openFgas = () => showFgas("cart");
 
-  // A line can go out of stock after it was added (a CRM push, or someone
-  // else buying the last cylinder). Checkout is blocked until it's removed;
-  // placeOrder would refuse it server-side anyway, so catch it here with an
-  // explanation instead of a failed order.
+  // Out of stock no longer blocks anything — it is "available on order"
+  // (lib/orders backorders the shortfall). Only a line whose price was
+  // withdrawn after it was added ("price on request") can't be ordered;
+  // checkout would refuse it server-side, so catch it here instead.
   const blockedLines = shownItems.filter((i) => {
     const product = bySku.get(i.sku);
-    return product ? !isPurchasable(product) : false;
+    return product ? !isOrderable(product) : false;
   });
   const hasBlockedLines = blockedLines.length > 0;
   const fgasGate = hasGasLines && !fgasCleared ? fgasGateFor(signedIn, fgas) : null;
@@ -166,7 +166,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     reorderHandled.current = true;
     const qty = Math.min(99, Math.max(1, Math.trunc(Number(params.get("qty"))) || 1));
     const product = products.find((p) => p.sku === sku);
-    if (product && isPurchasable(product) && product.pricePerKg > 0) {
+    if (product && isOrderable(product)) {
       addItem(
         {
           sku: product.sku,
@@ -508,6 +508,12 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                               <div className="mt-0.5 truncate text-[12px] text-slate-500 dark:text-ink-muted">
                                 {t("skuLine", { variant: packLabel(pricing.weightKg, product?.containerType, showBreakdown), sku: item.sku })}
                               </div>
+                              {/* More than the shelf holds: the rest is ordered in (lib/orders backorderQty). */}
+                              {product && isOrderable(product) && item.qty > (product.inStock ? product.stockQuantity : 0) && (
+                                <div className="mt-1 text-[11.5px] font-medium text-blue-700 tabular-nums dark:text-blue-300" data-line-on-order>
+                                  {t("lineOnOrder", { count: item.qty - (product.inStock ? Math.max(0, product.stockQuantity) : 0) })}
+                                </div>
+                              )}
                               {(chips.length > 0 || co2eT !== null) && (
                                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                                   {chips.map((chip) => (

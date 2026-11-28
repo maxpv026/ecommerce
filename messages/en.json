@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR logistics",
     "badgePurity": "Purity ≥ 99.9%",
-    "devCredit": "Dev: {name}"
+    "devCredit": "Dev: {name}",
+    "cookieSettings": "Cookie settings"
   },
   "Pdp": {
     "addToCart": "Add to Cart",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# cylinder} other {# cylinders}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR insured",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "On order: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Reorder",
     "inStock": "In stock",
     "lowStock": "Low stock",
-    "onOrder": "On order",
+    "onOrder": "Available on order",
     "outOfStock": "Out of stock",
     "qtyDecrease": "Decrease quantity",
     "qtyIncrease": "Increase quantity",
@@ -743,7 +745,8 @@
     "quickRef": "Copy reference · {ref}",
     "quickAmount": "Copy exact amount · {amount}",
     "qrShow": "Show SEPA QR code",
-    "qrHide": "Hide QR code"
+    "qrHide": "Hide QR code",
+    "backorderNote": "On order: {items}. These weren't in stock when you ordered — your manager will confirm the delivery date."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "AVAILABILITY",
     "stockIn": "In Stock",
     "stockLow": "Low Stock",
-    "stockOrder": "Made to Order",
+    "stockOrder": "Available on order",
     "minPurity": "MIN PURITY",
     "maxPrice": "MAX PRICE",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Increase quantity",
     "inStock": "In stock",
     "lowStock": "Low stock",
-    "onOrder": "On order",
+    "onOrder": "Available on order",
     "outOfStock": "Out of stock",
     "lead": "Refrigerants, blends and service equipment — in stock and to order.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Show {count, plural, one {# result} other {# results}}",
     "closeFilters": "Close filters",
     "bulkImportShort": "Import BOM / CSV",
-    "viewTableShort": "Table"
+    "viewTableShort": "Table",
+    "priceEstimated": "Est. EU B2B market price"
   },
   "ProductDetail": {
     "crumbRoot": "Product List",
     "stageTag": "3D · drag to orbit",
     "stockIn": "In Stock",
     "stockLow": "Low Stock",
-    "stockOrder": "Made to Order",
+    "stockOrder": "Available on order",
     "perUnit": "per {volume} · ex. VAT",
     "sizeHeading": "SIZE",
     "qtyDec": "Decrease quantity",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Safety class A2L: mildly flammable. Ships under ADR as a class 2.1 flammable gas. Store in a ventilated area away from ignition sources, use tools and recovery equipment rated for A2L refrigerants, and keep to the EN 378 charge limits.",
     "noteBody_A3": "Safety class A3: highly flammable. Ships under ADR as a class 2.1 flammable gas. Store outdoors or in a ventilated area free of ignition sources; installation and service only by technicians trained for flammable refrigerants, within the EN 378 charge limits.",
     "noteBody_equipment": "Service equipment, not a refrigerant: it has no safety class and is not a dangerous good. Refrigerant cylinders in the same order still travel under ADR.",
-    "noteBody_recovery": "An empty, unused recovery cylinder is not a dangerous good. Once it holds recovered refrigerant it is: label it with the gas it contains, fill it to no more than 80% of its capacity, and transport it under ADR."
+    "noteBody_recovery": "An empty, unused recovery cylinder is not a dangerous good. Once it holds recovered refrigerant it is: label it with the gas it contains, fill it to no more than 80% of its capacity, and transport it under ADR.",
+    "priceEstimatedNote": "Estimated price: the average EU B2B market price for this gas.",
+    "onOrderHint": "Not in stock right now — we order it in for you. Your manager confirms the delivery date.",
+    "onOrderPartial": "In stock: {count} — the rest is ordered in for you. Your manager confirms the delivery date.",
+    "qtyLabel": "Quantity",
+    "qtyQuick": "Quick quantity",
+    "trustVat": "EU VAT invoice",
+    "trustAdr": "ADR-compliant delivery",
+    "trustDocs": "SDS & CoA included",
+    "trustDocsOnRequest": "SDS & CoA on request",
+    "specCas": "CAS number",
+    "specUn": "UN number",
+    "specRegulation": "EU F-Gas Regulation"
   },
   "HomeMobile": {
     "notificationsAria": "Notifications",
@@ -3411,5 +3427,11 @@
     "elsewhere": "Your Face ID / Touch ID was added on another site — open the admin panel there, or use your authenticator.",
     "unlocked": "Unlocked",
     "back": "Back to the store"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "We use analytics and advertising cookies (Google Analytics, Google Ads) only with your consent. Necessary cookies keep the shop and your sign-in working.",
+    "accept": "Accept all",
+    "necessary": "Necessary only"
   }
 }

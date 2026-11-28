@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR-logistik",
     "badgePurity": "Renhet ≥ 99,9 %",
-    "devCredit": "Utveckling: {name}"
+    "devCredit": "Utveckling: {name}",
+    "cookieSettings": "Kakinställningar"
   },
   "Pdp": {
     "addToCart": "Lägg i varukorg",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# cylinder} other {# cylindrar}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR-försäkrad",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Beställs: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 EFTERLEVNADSKONTROLL",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ombeställ",
     "inStock": "I lager",
     "lowStock": "Lågt lager",
-    "onOrder": "Beställd",
+    "onOrder": "Finns att beställa",
     "outOfStock": "Slut i lager",
     "qtyDecrease": "Minska mängd",
     "qtyIncrease": "Öka mängd",
@@ -743,7 +745,8 @@
     "quickRef": "Kopiera referens · {ref}",
     "quickAmount": "Kopiera exakt belopp · {amount}",
     "qrShow": "Visa SEPA QR-kod",
-    "qrHide": "Dölj QR-kod"
+    "qrHide": "Dölj QR-kod",
+    "backorderNote": "Beställs: {items}. Dessa artiklar fanns inte i lager när du beställde — din kontaktperson bekräftar leveransdatum."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "TILLGÄNGLIGHET",
     "stockIn": "I lager",
     "stockLow": "Lågt lager",
-    "stockOrder": "På beställning",
+    "stockOrder": "Finns att beställa",
     "minPurity": "MIN. RENHET",
     "maxPrice": "MAX. PRIS",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Öka antal",
     "inStock": "I lager",
     "lowStock": "Lågt lager",
-    "onOrder": "Beställd",
+    "onOrder": "Finns att beställa",
     "outOfStock": "Slut i lager",
     "lead": "Köldmedier, blandningar och serviceutrustning — i lager och att beställa.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Visa {count, plural, one {# resultat} other {# resultat}}",
     "closeFilters": "Stäng filter",
     "bulkImportShort": "Importera BOM / CSV",
-    "viewTableShort": "Tabell"
+    "viewTableShort": "Tabell",
+    "priceEstimated": "Uppskattat EU B2B-marknadspris"
   },
   "ProductDetail": {
     "crumbRoot": "Produktlista",
     "stageTag": "3D · dra för att rotera",
     "stockIn": "I lager",
     "stockLow": "Lågt lager",
-    "stockOrder": "På beställning",
+    "stockOrder": "Finns att beställa",
     "perUnit": "per {volume} · exkl. moms",
     "sizeHeading": "STORLEK",
     "qtyDec": "Minska antal",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Säkerhetsklass A2L: mildt brännbar. Transporteras enligt ADR som brandfarlig gas i klass 2.1. Förvara på en ventilerad plats på avstånd från antändningskällor, använd verktyg och återvinningsutrustning avsedda för A2L-köldmedier och håll dig inom fyllnadsgränserna enligt EN 378.",
     "noteBody_A3": "Säkerhetsklass A3: mycket brännbar. Transporteras enligt ADR som brandfarlig gas i klass 2.1. Förvara utomhus eller på en ventilerad plats fri från antändningskällor; installation och service endast av tekniker utbildade för brännbara köldmedier, inom fyllnadsgränserna enligt EN 378.",
     "noteBody_equipment": "Serviceutrustning, inte ett köldmedium: den har ingen säkerhetsklass och är inte farligt gods. Köldmedieflaskor i samma order transporteras ändå enligt ADR.",
-    "noteBody_recovery": "En tom, oanvänd återvinningsflaska är inte farligt gods. När den innehåller återvunnet köldmedium är den det: märk den med den gas den innehåller, fyll den till högst 80 % av dess volym och transportera den enligt ADR."
+    "noteBody_recovery": "En tom, oanvänd återvinningsflaska är inte farligt gods. När den innehåller återvunnet köldmedium är den det: märk den med den gas den innehåller, fyll den till högst 80 % av dess volym och transportera den enligt ADR.",
+    "priceEstimatedNote": "Uppskattat pris: det genomsnittliga EU B2B-marknadspriset för denna gas.",
+    "onOrderHint": "Inte i lager just nu — vi beställer hem den åt dig. Din kontaktperson bekräftar leveransdatum.",
+    "onOrderPartial": "I lager: {count} — resten beställer vi hem åt dig. Din kontaktperson bekräftar leveransdatum.",
+    "qtyLabel": "Antal",
+    "qtyQuick": "Snabbval antal",
+    "trustVat": "EU-faktura med moms",
+    "trustAdr": "ADR-anpassad leverans",
+    "trustDocs": "SDB och CoA ingår",
+    "trustDocsOnRequest": "SDB och CoA på begäran",
+    "specCas": "CAS-nummer",
+    "specUn": "UN-nummer",
+    "specRegulation": "EU:s F-gasförordning"
   },
   "HomeMobile": {
     "notificationsAria": "Aviseringar",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Ditt Face ID / Touch ID lades till på en annan webbplats — öppna administrationspanelen där eller använd din autentiseringsapp.",
     "unlocked": "Upplåst",
     "back": "Tillbaka till butiken"
+  },
+  "CookieConsent": {
+    "title": "Kakor",
+    "body": "Vi använder analys- och annonskakor (Google Analytics, Google Ads) endast med ditt samtycke. Nödvändiga kakor håller butiken och din inloggning igång.",
+    "accept": "Godkänn alla",
+    "necessary": "Endast nödvändiga"
   }
 }

@@ -264,7 +264,8 @@
     "badgeFgas": "EÚ F-Gas (2024/573)",
     "badgeAdr": "Logistika ADR",
     "badgePurity": "Čistota ≥ 99,9 %",
-    "devCredit": "Vývoj: {name}"
+    "devCredit": "Vývoj: {name}",
+    "cookieSettings": "Nastavenia cookies"
   },
   "Pdp": {
     "addToCart": "Pridať do košíka",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# fľaša} few {# fľaše} many {# fliaš} other {# fliaš}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Poistenie ADR",
-    "trustFgas": "EÚ 2024/573"
+    "trustFgas": "EÚ 2024/573",
+    "lineOnOrder": "Na objednávku: {count}"
   },
   "FgasModal": {
     "poweredBy": "KONTROLA ZHODY PODĽA EÚ 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Opakovať objednávku",
     "inStock": "Na sklade",
     "lowStock": "Nízke zásoby",
-    "onOrder": "Na objednávku",
+    "onOrder": "Dostupné na objednávku",
     "outOfStock": "Nie je na sklade",
     "qtyDecrease": "Znížiť množstvo",
     "qtyIncrease": "Zvýšiť množstvo",
@@ -743,7 +745,8 @@
     "quickRef": "Kopírovať referenciu · {ref}",
     "quickAmount": "Kopírovať presnú sumu · {amount}",
     "qrShow": "Zobraziť SEPA QR kód",
-    "qrHide": "Skryť QR kód"
+    "qrHide": "Skryť QR kód",
+    "backorderNote": "Na objednávku: {items}. Tieto položky neboli pri objednaní na sklade — termín dodania potvrdí váš obchodný zástupca."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DOSTUPNOSŤ",
     "stockIn": "Na sklade",
     "stockLow": "Málo na sklade",
-    "stockOrder": "Na objednávku",
+    "stockOrder": "Dostupné na objednávku",
     "minPurity": "MIN. ČISTOTA",
     "maxPrice": "MAX. CENA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Zvýšiť množstvo",
     "inStock": "Na sklade",
     "lowStock": "Nízky stav zásob",
-    "onOrder": "Na objednávke",
+    "onOrder": "Dostupné na objednávku",
     "outOfStock": "Nie je na sklade",
     "lead": "Chladivá, zmesi a servisné zariadenia — na sklade a na objednávku.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Zobraziť {count, plural, one {# výsledok} few {# výsledky} many {# výsledkov} other {# výsledkov}}",
     "closeFilters": "Zavrieť filtre",
     "bulkImportShort": "Importovať BOM / CSV",
-    "viewTableShort": "Tabuľka"
+    "viewTableShort": "Tabuľka",
+    "priceEstimated": "Odhad. trhová cena B2B v EÚ"
   },
   "ProductDetail": {
     "crumbRoot": "Zoznam produktov",
     "stageTag": "3D · ťahajte pre otočenie",
     "stockIn": "Na sklade",
     "stockLow": "Málo na sklade",
-    "stockOrder": "Na objednávku",
+    "stockOrder": "Dostupné na objednávku",
     "perUnit": "za {volume} · bez DPH",
     "sizeHeading": "VEĽKOSŤ",
     "qtyDec": "Znížiť množstvo",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Bezpečnostná trieda A2L: mierne horľavé. Prepravuje sa podľa ADR ako horľavý plyn triedy 2.1. Skladujte na vetranom mieste mimo zdrojov zapálenia, používajte náradie a recyklačné zariadenia určené pre chladivá A2L a dodržiavajte limity náplne podľa EN 378.",
     "noteBody_A3": "Bezpečnostná trieda A3: vysoko horľavé. Prepravuje sa podľa ADR ako horľavý plyn triedy 2.1. Skladujte vonku alebo na vetranom mieste bez zdrojov zapálenia; inštaláciu a servis smú vykonávať len technici vyškolení pre horľavé chladivá, v rámci limitov náplne podľa EN 378.",
     "noteBody_equipment": "Servisné vybavenie, nie chladivo: nemá bezpečnostnú triedu a nie je nebezpečným tovarom. Fľaše s chladivom v tej istej objednávke sa aj tak prepravujú podľa ADR.",
-    "noteBody_recovery": "Prázdna, nepoužitá recyklačná fľaša nie je nebezpečný tovar. Keď obsahuje odsaté chladivo, nebezpečným tovarom je: označte ju plynom, ktorý obsahuje, plňte ju najviac na 80 % jej objemu a prepravujte ju podľa ADR."
+    "noteBody_recovery": "Prázdna, nepoužitá recyklačná fľaša nie je nebezpečný tovar. Keď obsahuje odsaté chladivo, nebezpečným tovarom je: označte ju plynom, ktorý obsahuje, plňte ju najviac na 80 % jej objemu a prepravujte ju podľa ADR.",
+    "priceEstimatedNote": "Odhadovaná cena: priemerná trhová cena B2B tohto plynu v EÚ.",
+    "onOrderHint": "Momentálne nie je na sklade — objednáme ho pre vás. Termín dodania potvrdí váš obchodný zástupca.",
+    "onOrderPartial": "Na sklade: {count} — zvyšok pre vás objednáme. Termín dodania potvrdí váš obchodný zástupca.",
+    "qtyLabel": "Množstvo",
+    "qtyQuick": "Rýchly výber množstva",
+    "trustVat": "Faktúra s DPH (EÚ)",
+    "trustAdr": "Doprava v súlade s ADR",
+    "trustDocs": "Karta bezpečnostných údajov a CoA v cene",
+    "trustDocsOnRequest": "Karta bezpečnostných údajov a CoA na vyžiadanie",
+    "specCas": "Číslo CAS",
+    "specUn": "Číslo UN",
+    "specRegulation": "Nariadenie EÚ o F-plynoch"
   },
   "HomeMobile": {
     "notificationsAria": "Oznámenia",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Vaše Face ID / Touch ID bolo pridané na inej stránke — otvorte admin panel tam alebo použite autentifikačnú aplikáciu.",
     "unlocked": "Odomknuté",
     "back": "Späť na obchod"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "Analytické a reklamné cookies (Google Analytics, Google Ads) používame len s vaším súhlasom. Nevyhnutné cookies zabezpečujú fungovanie obchodu a prihlásenia.",
+    "accept": "Prijať všetko",
+    "necessary": "Len nevyhnutné"
   }
 }

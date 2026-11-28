@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isMobileNavVisible } from "./MobileAppShell";
 import { CONTACT_EMAILS, DEVELOPER } from "@/lib/brand";
+import { openConsentSettings } from "@/lib/consent";
 
 /**
  * Global footer.
@@ -149,6 +150,10 @@ export default function Footer() {
             <Link href="/legal/terms" data-footer-link="/legal/terms" className={SMALL_LINK_CLASSES}>
               {t("termsOfService")}
             </Link>
+            {/* Withdrawing consent must be as easy as giving it: reopens the cookie banner. */}
+            <button type="button" onClick={openConsentSettings} data-footer-cookies className={SMALL_LINK_CLASSES}>
+              {t("cookieSettings")}
+            </button>
             <a
               href={DEVELOPER.href}
               target="_blank"

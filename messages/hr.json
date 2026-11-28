@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR logistika",
     "badgePurity": "Čistoća ≥ 99,9 %",
-    "devCredit": "Razvoj: {name}"
+    "devCredit": "Razvoj: {name}",
+    "cookieSettings": "Postavke kolačića"
   },
   "Pdp": {
     "addToCart": "Dodaj u košaricu",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# boca} few {# boce} other {# boca}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Osigurano prema ADR-u",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Po narudžbi: {count}"
   },
   "FgasModal": {
     "poweredBy": "PROVJERA USKLAĐENOSTI EU 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ponovno naruči",
     "inStock": "Na skladištu",
     "lowStock": "Malo na skladištu",
-    "onOrder": "Na narudžbi",
+    "onOrder": "Dostupno po narudžbi",
     "outOfStock": "Nema na skladištu",
     "qtyDecrease": "Smanji količinu",
     "qtyIncrease": "Povećaj količinu",
@@ -743,7 +745,8 @@
     "quickRef": "Kopiraj referencu · {ref}",
     "quickAmount": "Kopiraj točan iznos · {amount}",
     "qrShow": "Prikaži SEPA QR kod",
-    "qrHide": "Sakrij QR kod"
+    "qrHide": "Sakrij QR kod",
+    "backorderNote": "Po narudžbi: {items}. Ovih artikala nije bilo na zalihi pri narudžbi — vaš voditelj potvrdit će datum isporuke."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DOSTUPNOST",
     "stockIn": "Na zalihi",
     "stockLow": "Niska zaliha",
-    "stockOrder": "Po narudžbi",
+    "stockOrder": "Dostupno po narudžbi",
     "minPurity": "MIN. ČISTOĆA",
     "maxPrice": "MAKS. CIJENA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Povećaj količinu",
     "inStock": "Na skladištu",
     "lowStock": "Malo na skladištu",
-    "onOrder": "Na narudžbi",
+    "onOrder": "Dostupno po narudžbi",
     "outOfStock": "Nema na skladištu",
     "lead": "Rashladni mediji, mješavine i oprema — na skladištu i za narudžbu.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Prikaži {count, plural, one {# rezultat} few {# rezultata} other {# rezultata}}",
     "closeFilters": "Zatvori filtre",
     "bulkImportShort": "Uvezi BOM / CSV",
-    "viewTableShort": "Tablica"
+    "viewTableShort": "Tablica",
+    "priceEstimated": "Procij. tržišna cijena B2B u EU"
   },
   "ProductDetail": {
     "crumbRoot": "Popis proizvoda",
     "stageTag": "3D · povucite za rotaciju",
     "stockIn": "Na zalihi",
     "stockLow": "Niska zaliha",
-    "stockOrder": "Po narudžbi",
+    "stockOrder": "Dostupno po narudžbi",
     "perUnit": "po {volume} · bez PDV-a",
     "sizeHeading": "VELIČINA",
     "qtyDec": "Smanji količinu",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Sigurnosna klasa A2L: blago zapaljivo. Prevozi se prema ADR-u kao zapaljivi plin klase 2.1. Čuvajte na prozračenom mjestu podalje od izvora paljenja, koristite alate i opremu za oporabu predviđene za A2L rashladna sredstva te se pridržavajte ograničenja punjenja prema EN 378.",
     "noteBody_A3": "Sigurnosna klasa A3: visoko zapaljivo. Prevozi se prema ADR-u kao zapaljivi plin klase 2.1. Čuvajte na otvorenom ili na prozračenom mjestu bez izvora paljenja; ugradnju i servis smiju obavljati samo tehničari osposobljeni za zapaljiva rashladna sredstva, unutar ograničenja punjenja prema EN 378.",
     "noteBody_equipment": "Servisna oprema, a ne rashladno sredstvo: nema sigurnosnu klasu i nije opasna tvar. Boce s rashladnim sredstvom u istoj narudžbi i dalje se prevoze prema ADR-u.",
-    "noteBody_recovery": "Prazna, nekorištena boca za oporabu nije opasna tvar. Čim sadrži oporabljeno rashladno sredstvo, postaje opasna tvar: označite je nazivom plina koji sadrži, napunite je najviše do 80 % kapaciteta i prevozite je prema ADR-u."
+    "noteBody_recovery": "Prazna, nekorištena boca za oporabu nije opasna tvar. Čim sadrži oporabljeno rashladno sredstvo, postaje opasna tvar: označite je nazivom plina koji sadrži, napunite je najviše do 80 % kapaciteta i prevozite je prema ADR-u.",
+    "priceEstimatedNote": "Procijenjena cijena: prosječna tržišna cijena B2B ovog plina u EU.",
+    "onOrderHint": "Trenutačno nije na zalihi — naručit ćemo ga za vas. Vaš voditelj potvrđuje datum isporuke.",
+    "onOrderPartial": "Na zalihi: {count} — ostatak naručujemo za vas. Vaš voditelj potvrđuje datum isporuke.",
+    "qtyLabel": "Količina",
+    "qtyQuick": "Brzi odabir količine",
+    "trustVat": "Račun s PDV-om (EU)",
+    "trustAdr": "Isporuka u skladu s ADR-om",
+    "trustDocs": "STL i CoA uključeni",
+    "trustDocsOnRequest": "STL i CoA na upit",
+    "specCas": "CAS broj",
+    "specUn": "UN broj",
+    "specRegulation": "Uredba EU o F-plinovima"
   },
   "HomeMobile": {
     "notificationsAria": "Obavijesti",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Vaš Face ID / Touch ID dodan je na drugom web-mjestu — ondje otvorite administratorski panel ili upotrijebite autentifikator.",
     "unlocked": "Otključano",
     "back": "Povratak na trgovinu"
+  },
+  "CookieConsent": {
+    "title": "Kolačići",
+    "body": "Analitičke i oglašivačke kolačiće (Google Analytics, Google Ads) koristimo samo uz vašu privolu. Nužni kolačići omogućuju rad trgovine i prijave.",
+    "accept": "Prihvati sve",
+    "necessary": "Samo nužni"
   }
 }

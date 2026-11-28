@@ -636,6 +636,12 @@ model Product {
   // populated table; prisma/sql/2026-09-08_price_per_kg.sql backfills them.
   pricePerKg Float @default(0)
   weightKg   Float @default(1)
+  /// True while pricePerKg is an average EU B2B market price set by hand
+  /// for a product we had no price for (prisma/sql/2026-11-28_available_on_order.sql),
+  /// rather than our own price. The storefront labels it "estimated market
+  /// price"; any real price pushed by the CRM or saved in the admin
+  /// inventory editor clears it (lib/inventory applyInventoryUpdate).
+  priceEstimated Boolean @default(false)
 
   // Absolute on-hand count. Owned by the CRM (app/api/webhooks/crm-inventory
   // sets it outright on every push) and mirrored into inStock/stock by
@@ -885,6 +891,11 @@ model OrderItem {
   // Per-cylinder deposit on this line (Product.cylinderDeposit at purchase
   // time), so the confirmation can show it as its own row.
   depositAtPurchase    Decimal @default(0) @db.Decimal(10, 2)
+  // How many of `quantity` were NOT on the shelf when the order was placed
+  // ("available on order"): checkout reserves what stock there is and orders
+  // the rest in. releaseOrder() puts back only quantity − backorderQty, so a
+  // cancelled backorder can never create stock that never existed.
+  backorderQty         Int     @default(0)
 
   // ── Carbon footprint snapshot (F-Gas compliance reporting) ──
   //

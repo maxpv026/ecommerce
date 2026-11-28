@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { ArrowRight, Bell, Check, ChevronRight, Pause, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import HeroModelGate from "@/components/HeroModelGate";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import { imagePathForProduct } from "@/lib/productMedia";
 import { useCartStore } from "@/lib/store/cart";
 import type { StoreProduct } from "@/lib/data";
@@ -82,7 +82,7 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
 
   if (!item) return null;
   const p = item.product;
-  const purchasable = isPurchasable(p);
+  const purchasable = isOrderable(p);
   const eur = (n: number) => format.number(n, { style: "currency", currency: "EUR" });
   const pick = (i: number) => {
     setAuto(false);

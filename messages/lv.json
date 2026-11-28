@@ -264,7 +264,8 @@
     "badgeFgas": "ES F-Gas (2024/573)",
     "badgeAdr": "ADR loģistika",
     "badgePurity": "Tīrība ≥ 99,9 %",
-    "devCredit": "Izstrāde: {name}"
+    "devCredit": "Izstrāde: {name}",
+    "cookieSettings": "Sīkdatņu iestatījumi"
   },
   "Pdp": {
     "addToCart": "Pievienot grozam",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, zero {# baloni} one {# balons} other {# baloni}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR apdrošināts",
-    "trustFgas": "ES 2024/573"
+    "trustFgas": "ES 2024/573",
+    "lineOnOrder": "Pēc pasūtījuma: {count}"
   },
   "FgasModal": {
     "poweredBy": "ES 2024/573 ATBILSTĪBAS PĀRBAUDE",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Atkārtot",
     "inStock": "Krājumā",
     "lowStock": "Zems krājums",
-    "onOrder": "Pasūtījumā",
+    "onOrder": "Pieejams pēc pasūtījuma",
     "outOfStock": "Nav krājumā",
     "qtyDecrease": "Samazināt daudzumu",
     "qtyIncrease": "Palielināt daudzumu",
@@ -743,7 +745,8 @@
     "quickRef": "Kopēt atsauci · {ref}",
     "quickAmount": "Kopēt precīzu summu · {amount}",
     "qrShow": "Rādīt SEPA QR kodu",
-    "qrHide": "Paslēpt QR kodu"
+    "qrHide": "Paslēpt QR kodu",
+    "backorderNote": "Pēc pasūtījuma: {items}. Šo preču nebija noliktavā pasūtīšanas brīdī — jūsu menedžeris apstiprinās piegādes datumu."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "PIEEJAMĪBA",
     "stockIn": "Noliktavā",
     "stockLow": "Maz noliktavā",
-    "stockOrder": "Pēc pasūtījuma",
+    "stockOrder": "Pieejams pēc pasūtījuma",
     "minPurity": "MIN. TĪRĪBA",
     "maxPrice": "MAKS. CENA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Palielināt daudzumu",
     "inStock": "Ir noliktavā",
     "lowStock": "Zema krājuma",
-    "onOrder": "Pasūtījumā",
+    "onOrder": "Pieejams pēc pasūtījuma",
     "outOfStock": "Nav noliktavā",
     "lead": "Aukstumaģenti, maisījumi un apkalpošanas aprīkojums — pieejami noliktavā un pasūtīšanai.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Rādīt {count, plural, zero {# rezultāti} one {# rezultāts} other {# rezultāti}}",
     "closeFilters": "Aizvērt filtrus",
     "bulkImportShort": "Importēt BOM / CSV",
-    "viewTableShort": "Tabula"
+    "viewTableShort": "Tabula",
+    "priceEstimated": "Aptuv. ES B2B tirgus cena"
   },
   "ProductDetail": {
     "crumbRoot": "Produktu saraksts",
     "stageTag": "3D · velciet, lai grieztu",
     "stockIn": "Noliktavā",
     "stockLow": "Maz noliktavā",
-    "stockOrder": "Pēc pasūtījuma",
+    "stockOrder": "Pieejams pēc pasūtījuma",
     "perUnit": "par {volume} · bez PVN",
     "sizeHeading": "IZMĒRS",
     "qtyDec": "Samazināt daudzumu",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Drošības klase A2L: vāji uzliesmojošs. Pārvadā saskaņā ar ADR kā 2.1. klases uzliesmojošu gāzi. Glabājiet vēdināmā vietā tālāk no aizdegšanās avotiem, izmantojiet A2L aukstumaģentiem paredzētus instrumentus un atgūšanas iekārtas un ievērojiet EN 378 uzpildes ierobežojumus.",
     "noteBody_A3": "Drošības klase A3: ļoti uzliesmojošs. Pārvadā saskaņā ar ADR kā 2.1. klases uzliesmojošu gāzi. Glabājiet ārā vai vēdināmā vietā bez aizdegšanās avotiem; uzstādīšanu un apkopi drīkst veikt tikai tehniķi, kas apmācīti darbam ar uzliesmojošiem aukstumaģentiem, nepārsniedzot EN 378 uzpildes ierobežojumus.",
     "noteBody_equipment": "Servisa aprīkojums, nevis aukstumaģents: tam nav drošības klases, un tas nav bīstamā krava. Aukstumaģenta baloni tajā pašā pasūtījumā joprojām tiek pārvadāti saskaņā ar ADR.",
-    "noteBody_recovery": "Tukšs, nelietots atgūšanas balons nav bīstamā krava. Tiklīdz tajā ir atgūts aukstumaģents, tas ir bīstamā krava: marķējiet to ar tajā esošās gāzes nosaukumu, uzpildiet ne vairāk kā līdz 80% no tā ietilpības un pārvadājiet saskaņā ar ADR."
+    "noteBody_recovery": "Tukšs, nelietots atgūšanas balons nav bīstamā krava. Tiklīdz tajā ir atgūts aukstumaģents, tas ir bīstamā krava: marķējiet to ar tajā esošās gāzes nosaukumu, uzpildiet ne vairāk kā līdz 80% no tā ietilpības un pārvadājiet saskaņā ar ADR.",
+    "priceEstimatedNote": "Aptuvenā cena: šīs gāzes vidējā ES B2B tirgus cena.",
+    "onOrderHint": "Pašlaik nav noliktavā — mēs to pasūtīsim jums. Jūsu menedžeris apstiprinās piegādes datumu.",
+    "onOrderPartial": "Noliktavā: {count} — pārējo pasūtīsim jums. Jūsu menedžeris apstiprinās piegādes datumu.",
+    "qtyLabel": "Daudzums",
+    "qtyQuick": "Ātrā izvēle",
+    "trustVat": "ES PVN rēķins",
+    "trustAdr": "ADR prasībām atbilstoša piegāde",
+    "trustDocs": "DDL un CoA iekļauti",
+    "trustDocsOnRequest": "DDL un CoA pēc pieprasījuma",
+    "specCas": "CAS numurs",
+    "specUn": "ANO numurs",
+    "specRegulation": "ES F-gāzu regula"
   },
   "HomeMobile": {
     "notificationsAria": "Paziņojumi",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Jūsu Face ID / Touch ID tika pievienots citā vietnē — atveriet administrācijas paneli tur vai izmantojiet autentifikatoru.",
     "unlocked": "Atbloķēts",
     "back": "Atpakaļ uz veikalu"
+  },
+  "CookieConsent": {
+    "title": "Sīkdatnes",
+    "body": "Analītikas un reklāmas sīkdatnes (Google Analytics, Google Ads) izmantojam tikai ar jūsu piekrišanu. Nepieciešamās sīkdatnes nodrošina veikala un pieteikšanās darbību.",
+    "accept": "Pieņemt visas",
+    "necessary": "Tikai nepieciešamās"
   }
 }

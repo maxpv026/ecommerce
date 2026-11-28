@@ -5,6 +5,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { calculateCartTotals, type CartTotals } from "@/lib/cart";
 import { stockStateForQuantity } from "@/lib/inventory";
+import { isOrderable } from "@/lib/waitlist";
 import { cylinderGasPrice } from "@/lib/pricing";
 import type { ProductModel } from "@/lib/generated/prisma/models";
 import { LISTED } from "@/lib/productFamily";
@@ -52,6 +53,8 @@ export type OrderErrorCode =
   | "ADDRESS_NOT_FOUND"
   | "PRODUCT_NOT_FOUND"
   | "OUT_OF_STOCK"
+  /** A line with no price (pricePerKg 0): it can be quoted by a manager, not ordered. */
+  | "PRICE_ON_REQUEST"
   | "QUOTE_INVALID"
   | "ORDER_FAILED";
 
@@ -137,8 +140,6 @@ export function generateOrderNumber(now: Date = new Date()): string {
   return `ORD-${day}-${suffix}`;
 }
 
-/** Thrown inside the order transaction to roll it back and surface OUT_OF_STOCK. */
-class OutOfStockError extends Error {}
 /** Thrown when the quote was ordered or expired between prepareOrder and the commit. */
 class QuoteClaimError extends Error {}
 
@@ -238,10 +239,12 @@ export async function prepareOrder(
     });
   }
 
-  // Early, friendly rejection; commitOrder() re-checks under a conditional
-  // update so a concurrent order can't slip through the gap.
-  if (lines.some((l) => !l.product.inStock || l.product.stockQuantity < l.qty)) {
-    return { ok: false, code: "OUT_OF_STOCK" };
+  // Stock is no longer a gate: what isn't on the shelf is "available on
+  // order" (commitOrder reserves what there is and records the rest as
+  // OrderItem.backorderQty). A price is — a 0 €/kg line would be an order
+  // for free gas.
+  if (lines.some((l) => !isOrderable(l.product))) {
+    return { ok: false, code: "PRICE_ON_REQUEST" };
   }
 
   // Authoritative totals from the DB's per-kg rate, net weight and deposit
@@ -259,9 +262,41 @@ export async function prepareOrder(
   return { ok: true, value: { userId, addressId, address, lines, totals, quoteId, authorizingCertificate } };
 }
 
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Takes up to `qty` units of one product off the shelf and returns how many
+ * it took (0…qty). The whole quantity in one conditional update when it's
+ * there; otherwise whatever is left, claimed against the exact count just
+ * read so two concurrent checkouts can't both take the same last units.
+ */
+async function reserveStock(tx: Tx, productId: string, qty: number): Promise<number> {
+  const whole = await tx.product.updateMany({
+    where: { id: productId, inStock: true, stockQuantity: { gte: qty } },
+    data: { stockQuantity: { decrement: qty } },
+  });
+  if (whole.count === 1) return qty;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const row = await tx.product.findUniqueOrThrow({ where: { id: productId }, select: { stockQuantity: true, inStock: true } });
+    const take = row.inStock ? Math.max(0, Math.min(row.stockQuantity, qty)) : 0;
+    if (take === 0) return 0;
+    const claimed = await tx.product.updateMany({
+      where: { id: productId, stockQuantity: row.stockQuantity },
+      data: { stockQuantity: { decrement: take } },
+    });
+    if (claimed.count === 1) return take;
+  }
+  return 0;
+}
+
 /**
  * Reserves the stock and writes the Order + OrderItems in one transaction,
  * so two checkouts can't both take the last cylinder.
+ *
+ * A line asking for more than is on the shelf takes what there is and
+ * orders the rest in ("available on order"): the shortfall is stored as
+ * OrderItem.backorderQty, which is what keeps releaseOrder() from restocking
+ * cylinders we never had.
  *
  * The order lands as PENDING with paymentStatus PENDING: these are B2B wire
  * transfers, so nothing is settled at checkout. An admin marks the order paid
@@ -291,12 +326,12 @@ export async function commitOrder(
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const order = await prisma.$transaction(async (tx) => {
+        // Per LINE, not per product: a basket can hold the same SKU twice.
+        const backorder: number[] = [];
         for (const { product, qty } of draft.lines) {
-          const reserved = await tx.product.updateMany({
-            where: { id: product.id, inStock: true, stockQuantity: { gte: qty } },
-            data: { stockQuantity: { decrement: qty } },
-          });
-          if (reserved.count === 0) throw new OutOfStockError(product.sku);
+          const reserved = await reserveStock(tx, product.id, qty);
+          backorder.push(qty - reserved);
+          if (reserved === 0) continue;
 
           // Keep inStock and the badge facet in step with the new count
           // (a sale that empties the shelf flips the product to "out").
@@ -327,7 +362,7 @@ export async function commitOrder(
             authorizingCertificateNumber: draft.authorizingCertificate?.number ?? null,
             authorizingCertificateExpiresAt: draft.authorizingCertificate?.expiresAt ?? null,
             items: {
-              create: draft.lines.map(({ product, qty }) => ({
+              create: draft.lines.map(({ product, qty }, line) => ({
                 productId: product.id,
                 quantity: qty,
                 // Snapshot both the cylinder figure and what it was made of.
@@ -335,6 +370,7 @@ export async function commitOrder(
                 pricePerKgAtPurchase: product.pricePerKg,
                 weightKgAtPurchase: product.weightKg,
                 depositAtPurchase: product.cylinderDeposit,
+                backorderQty: backorder[line] ?? 0,
                 // Carbon footprint, frozen the same way the price is. Equipment
                 // has no GWP, so it records null and contributes nothing —
                 // deliberately not 0, which would be indistinguishable from
@@ -360,11 +396,10 @@ export async function commitOrder(
         return order;
       });
 
-      // Stock was reserved: expire the cached catalog so the next buyer sees it.
+      // Stock may have been reserved: expire the cached catalog so the next buyer sees it.
       expireCatalog();
       return { ok: true, value: { ...order, totalAmount: Number(order.totalAmount) } };
     } catch (error) {
-      if (error instanceof OutOfStockError) return { ok: false, code: "OUT_OF_STOCK" };
       if (error instanceof QuoteClaimError) return { ok: false, code: "QUOTE_INVALID" };
       const isUniqueViolation =
         typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
@@ -405,12 +440,16 @@ export async function releaseOrder(orderId: string): Promise<boolean> {
   });
   if (claimed.count === 0) return false;
 
-  const items = await prisma.orderItem.findMany({ where: { orderId }, select: { productId: true, quantity: true } });
+  const items = await prisma.orderItem.findMany({ where: { orderId }, select: { productId: true, quantity: true, backorderQty: true } });
   await prisma.$transaction(async (tx) => {
     for (const item of items) {
+      // Only what was actually taken off the shelf goes back on it: the
+      // backordered part was never in stock.
+      const reserved = Math.max(0, item.quantity - item.backorderQty);
+      if (reserved === 0) continue;
       await tx.product.update({
         where: { id: item.productId },
-        data: { stockQuantity: { increment: item.quantity } },
+        data: { stockQuantity: { increment: reserved } },
       });
       const after = await tx.product.findUniqueOrThrow({
         where: { id: item.productId },

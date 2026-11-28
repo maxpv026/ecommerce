@@ -264,7 +264,8 @@
     "badgeFgas": "UE F-Gas (2024/573)",
     "badgeAdr": "Logistyka ADR",
     "badgePurity": "Czystość ≥ 99,9%",
-    "devCredit": "Realizacja: {name}"
+    "devCredit": "Realizacja: {name}",
+    "cookieSettings": "Ustawienia plików cookie"
   },
   "Pdp": {
     "addToCart": "Dodaj do koszyka",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# butla} few {# butle} many {# butli} other {# butli}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "Ubezpieczenie ADR",
-    "trustFgas": "UE 2024/573"
+    "trustFgas": "UE 2024/573",
+    "lineOnOrder": "Na zamówienie: {count}"
   },
   "FgasModal": {
     "poweredBy": "ZGODNOŚĆ Z ROZPORZĄDZENIEM UE 2024/573",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Ponów zamówienie",
     "inStock": "Dostępne",
     "lowStock": "Niski stan",
-    "onOrder": "W zamówieniu",
+    "onOrder": "Dostępny na zamówienie",
     "outOfStock": "Brak w magazynie",
     "qtyDecrease": "Zmniejsz ilość",
     "qtyIncrease": "Zwiększ ilość",
@@ -743,7 +745,8 @@
     "quickRef": "Kopiuj referencję · {ref}",
     "quickAmount": "Kopiuj dokładną kwotę · {amount}",
     "qrShow": "Pokaż kod QR SEPA",
-    "qrHide": "Ukryj kod QR"
+    "qrHide": "Ukryj kod QR",
+    "backorderNote": "Na zamówienie: {items}. Tych pozycji nie było w magazynie w chwili zamówienia — opiekun potwierdzi termin dostawy."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "DOSTĘPNOŚĆ",
     "stockIn": "W magazynie",
     "stockLow": "Mały zapas",
-    "stockOrder": "Na zamówienie",
+    "stockOrder": "Dostępny na zamówienie",
     "minPurity": "MIN. CZYSTOŚĆ",
     "maxPrice": "MAKS. CENA",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Zwiększ ilość",
     "inStock": "W magazynie",
     "lowStock": "Niski stan",
-    "onOrder": "W zamówieniu",
+    "onOrder": "Dostępny na zamówienie",
     "outOfStock": "Brak w magazynie",
     "lead": "Czynniki chłodnicze, mieszanki i sprzęt serwisowy — dostępne w magazynie i do zamówienia.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Pokaż {count, plural, one {# wynik} few {# wyniki} many {# wyniki} other {# wyników}}",
     "closeFilters": "Zamknij filtry",
     "bulkImportShort": "Importuj BOM / CSV",
-    "viewTableShort": "Tabela"
+    "viewTableShort": "Tabela",
+    "priceEstimated": "Szac. cena rynkowa B2B w UE"
   },
   "ProductDetail": {
     "crumbRoot": "Lista produktów",
     "stageTag": "3D · przeciągnij, aby obrócić",
     "stockIn": "W magazynie",
     "stockLow": "Mały zapas",
-    "stockOrder": "Na zamówienie",
+    "stockOrder": "Dostępny na zamówienie",
     "perUnit": "za {volume} · netto",
     "sizeHeading": "ROZMIAR",
     "qtyDec": "Zmniejsz ilość",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Klasa bezpieczeństwa A2L: słabo palny. Przewożony zgodnie z ADR jako gaz palny klasy 2.1. Przechowuj w wentylowanym miejscu z dala od źródeł zapłonu, używaj narzędzi i urządzeń do odzysku przeznaczonych do czynników chłodniczych A2L i przestrzegaj limitów napełnienia wg EN 378.",
     "noteBody_A3": "Klasa bezpieczeństwa A3: wysoce palny. Przewożony zgodnie z ADR jako gaz palny klasy 2.1. Przechowuj na zewnątrz lub w wentylowanym miejscu wolnym od źródeł zapłonu; montaż i serwis wyłącznie przez techników przeszkolonych w zakresie palnych czynników chłodniczych, w granicach limitów napełnienia wg EN 378.",
     "noteBody_equipment": "Sprzęt serwisowy, a nie czynnik chłodniczy: nie ma klasy bezpieczeństwa i nie jest towarem niebezpiecznym. Butle z czynnikiem chłodniczym w tym samym zamówieniu nadal są przewożone zgodnie z ADR.",
-    "noteBody_recovery": "Pusta, nieużywana butla do odzysku nie jest towarem niebezpiecznym. Gdy zawiera odzyskany czynnik chłodniczy, staje się nim: oznacz ją nazwą zawartego w niej gazu, napełniaj ją maksymalnie do 80% pojemności i przewoź zgodnie z ADR."
+    "noteBody_recovery": "Pusta, nieużywana butla do odzysku nie jest towarem niebezpiecznym. Gdy zawiera odzyskany czynnik chłodniczy, staje się nim: oznacz ją nazwą zawartego w niej gazu, napełniaj ją maksymalnie do 80% pojemności i przewoź zgodnie z ADR.",
+    "priceEstimatedNote": "Cena szacunkowa: średnia cena rynkowa B2B tego gazu w UE.",
+    "onOrderHint": "Obecnie brak w magazynie — zamówimy go dla Ciebie. Opiekun potwierdzi termin dostawy.",
+    "onOrderPartial": "W magazynie: {count} — resztę zamówimy dla Ciebie. Opiekun potwierdzi termin dostawy.",
+    "qtyLabel": "Ilość",
+    "qtyQuick": "Szybki wybór ilości",
+    "trustVat": "Faktura VAT UE",
+    "trustAdr": "Dostawa zgodna z ADR",
+    "trustDocs": "Karta charakterystyki i CoA w zestawie",
+    "trustDocsOnRequest": "Karta charakterystyki i CoA na życzenie",
+    "specCas": "Numer CAS",
+    "specUn": "Numer UN",
+    "specRegulation": "Rozporządzenie UE w sprawie F-gazów"
   },
   "HomeMobile": {
     "notificationsAria": "Powiadomienia",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Twoje Face ID / Touch ID zostało dodane na innej stronie — otwórz tam panel administracyjny lub użyj aplikacji uwierzytelniającej.",
     "unlocked": "Odblokowano",
     "back": "Powrót do sklepu"
+  },
+  "CookieConsent": {
+    "title": "Pliki cookie",
+    "body": "Analityczne i reklamowe pliki cookie (Google Analytics, Google Ads) stosujemy tylko za Twoją zgodą. Niezbędne pliki cookie zapewniają działanie sklepu i logowania.",
+    "accept": "Akceptuj wszystkie",
+    "necessary": "Tylko niezbędne"
   }
 }

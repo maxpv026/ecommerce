@@ -1,13 +1,15 @@
 "use client";
 
 import { cylinderGasPrice } from "@/lib/pricing";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable, isPurchasable } from "@/lib/waitlist";
+import { GAS_SAFETY } from "@/lib/sdsLibrary";
+import { normalizeMark } from "@/lib/gasMarks";
 import { showSizeInUrl } from "@/lib/productFamily";
 import MobileTopBar from "./MobileTopBar";
 import StockNotifyBlock from "./StockNotifyBlock";
 import FavoriteButton from "./FavoriteButton";
 import AdminRestockTest from "./AdminRestockTest";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -20,9 +22,9 @@ import {
   Download,
   FileText,
   FlaskConical,
-  Lock,
   Minus,
   Plus,
+  Receipt,
   Send,
   ShieldCheck,
   ShoppingCart,
@@ -78,6 +80,28 @@ const DOCS = [
   { id: "ahri", nameKey: "docAhri", icon: ShieldCheck },
 ] as const satisfies readonly { id: ProductDocumentType; nameKey: string; icon: unknown }[];
 
+const QUICK_QTY = [1, 5, 10] as const;
+
+/** The primary action, shared by the inline buy row and the phone's sticky bar. */
+function AddToCartButton({ added, onClick, label, addedLabel, className = "" }: { added: boolean; onClick: () => void; label: string; addedLabel: string; className?: string }) {
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.97 }}
+      onClick={onClick}
+      data-add-to-cart
+      className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-[15px] font-semibold tracking-[-.02em] text-white transition-[background-color,box-shadow] duration-300 ${
+        added
+          ? "bg-green-600 shadow-[0_26px_52px_-18px_#16a34a,0_0_34px_-8px_#16a34a]"
+          : "bg-blue-700 shadow-[0_18px_38px_-18px_var(--glow-700)] hover:bg-blue-800 hover:shadow-[0_26px_52px_-18px_var(--glow-700),0_0_34px_-8px_var(--glow-700)]"
+      } ${className}`}
+    >
+      {added ? <Check size={17} strokeWidth={2.4} className="flex-none" /> : <ShoppingCart size={17} strokeWidth={2} className="flex-none" />}
+      <span className="truncate">{added ? addedLabel : label}</span>
+    </motion.button>
+  );
+}
+
 interface ProductDetailProps {
   product: StoreProduct;
   related: StoreProduct[];
@@ -127,15 +151,16 @@ export default function ProductDetail({ product: initialProduct, related, varian
 
   // ─── Single source of truth for availability ───
   // Every availability-dependent branch in this render — the badge, the
-  // spec sheet's Availability row and the action area — reads this one
-  // boolean, so they cannot contradict each other. `stockLevel` already
-  // honours it (lib/data.ts), but deriving the badge here too means a
-  // regression upstream can never put "In Stock" next to a waitlist form.
+  // spec sheet's Availability row and the action area — reads these, so
+  // they cannot contradict each other. On the shelf → in / low; priced but
+  // not on the shelf → "Available on order" (still orderable: lib/orders
+  // backorders the shortfall); only an unpriced row can't be ordered.
   const isAvailable = isPurchasable(product);
-  // While available, keep the in / low / order nuance; anything not
-  // purchasable is "out", whatever the facet column says.
-  const stockKey = !isAvailable ? "out" : product.stockLevel === "out" ? "in" : product.stockLevel;
+  const orderable = isOrderable(product);
+  const stockKey = isAvailable ? (product.stockLevel === "low" ? "low" : "in") : orderable ? "order" : "out";
   const stock = STOCK_BADGE[stockKey];
+  /** Units that ship from the shelf; a larger quantity is partly ordered in. */
+  const shelf = isAvailable ? product.stockQuantity : 0;
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
 
   // One price per size: the container's gas figure, pricePerKg × weightKg.
@@ -153,6 +178,48 @@ export default function ProductDetail({ product: initialProduct, related, varian
   const modelPath = useMemo(() => modelPathForProduct(product), [product]);
   const has3dModel = modelPath !== null;
 
+  // "SDS & CoA included" only when this product really has both files.
+  const docsIncluded = Boolean(productDocument("sds", product) && productDocument("coa", product));
+
+  // CAS / UN from the SDS library (lib/sdsLibrary — sourced per cell); blends list each component's CAS.
+  const safetyRow = GAS_SAFETY.find((g) => normalizeMark(g.key) === normalizeMark(product.type)) ?? null;
+
+  // ─── Phones: the sticky "Add to cart" bar ───
+  // Shown once the inline buy row has scrolled up out of view (reading the
+  // specs, documents, handling) and hidden again over the footer, so it
+  // never sits on the footer's last links. It docks on top of the 64 px tab
+  // bar; the cookie banner lives at the top of the screen on phones.
+  const actionRef = useRef<HTMLDivElement>(null);
+  const [stickyOn, setStickyOn] = useState(false);
+  useEffect(() => {
+    const action = actionRef.current;
+    if (!action || typeof IntersectionObserver === "undefined") return;
+    let actionAbove = false;
+    let footerVisible = false;
+    const sync = () => setStickyOn(actionAbove && !footerVisible);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === action) actionAbove = !e.isIntersecting && e.boundingClientRect.top < 0;
+        else footerVisible = e.isIntersecting;
+      }
+      sync();
+    });
+    io.observe(action);
+    const footer = document.querySelector("[data-footer]");
+    if (footer) io.observe(footer);
+    return () => io.disconnect();
+  }, [orderable]);
+
+  // Phones scroll the size chips sideways: bring the selected one into view
+  // (scrollLeft only — scrollIntoView would also move the page).
+  const chipsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = Math.max(0, chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2);
+  }, [selectedId]);
+
   const categoryKey =
     { cylinders: "cylTitle", blends: "blendTitle", equipment: "eqTitle", recovery: "recTitle" }[product.category] ?? "cylTitle";
 
@@ -166,6 +233,14 @@ export default function ProductDetail({ product: initialProduct, related, varian
       { label: t("specSku"), value: product.sku },
       { label: t("specCategory"), value: tCat(categoryKey) },
       { label: t("specAvailability"), value: t(stock.key) },
+      ...(safetyRow
+        ? [
+            { label: t("specCas"), value: safetyRow.cas.join(" / ") },
+            { label: t("specUn"), value: `UN ${safetyRow.un}` },
+            // Fluorinated gases are placed on the EU market under the F-Gas Regulation.
+            ...(safetyRow.fluorinated ? [{ label: t("specRegulation"), value: "(EU) 2024/573" }] : []),
+          ]
+        : []),
   ];
 
   // Handling & transport follows THIS product's safety class (it used to
@@ -188,9 +263,9 @@ export default function ProductDetail({ product: initialProduct, related, varian
   };
 
   const addToCart = () => {
-    // The control is replaced by the waitlist when unavailable; this guard
-    // covers a stale render between a restock push and the next fetch.
-    if (!isAvailable) return;
+    // The control is replaced by the request block when unpriced; this guard
+    // covers a stale render between a CRM push and the next fetch.
+    if (!orderable) return;
     addItem(
       {
         sku: product.sku,
@@ -249,15 +324,15 @@ export default function ProductDetail({ product: initialProduct, related, varian
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mx-auto max-w-[1320px] px-4 pb-16 pt-4 sm:px-8 sm:pb-[120px] sm:pt-8"
+          className="relative mx-auto max-w-[1320px] px-4 pb-16 pt-2 sm:px-8 sm:pb-[120px] sm:pt-8"
         >
-          {/* Phones: a back pill instead of the breadcrumb trail. */}
-          <Link href="/products" className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-900/[.12] bg-white/70 px-3.5 text-[12.5px] font-semibold text-slate-700 sm:hidden dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-200" data-pdp-back>
-            <ArrowLeft size={14} strokeWidth={2.2} />
+          {/* Phones: one compact text link instead of a 36 px pill — the price and the CTA need the room. */}
+          <Link href="/products" className="mb-1.5 inline-flex items-center gap-1 py-1 text-xs font-semibold text-slate-600 md:hidden dark:text-slate-300" data-pdp-back>
+            <ArrowLeft size={13} strokeWidth={2.2} />
             {t("backToCatalog")}
           </Link>
           {/* breadcrumb */}
-          <div className="mb-7 flex items-center gap-[9px] text-xs text-slate-400 max-sm:hidden dark:text-ink-muted">
+          <div className="mb-7 flex items-center gap-[9px] text-xs text-slate-400 max-md:hidden dark:text-ink-muted">
             <Link href="/products" className="hover:text-blue-700 dark:hover:text-blue-400">
               {t("crumbRoot")}
             </Link>
@@ -273,16 +348,23 @@ export default function ProductDetail({ product: initialProduct, related, varian
           </div>
 
           {/* ── hero: 3D stage + purchase card ── */}
-          <div className="grid items-stretch gap-5 lg:grid-cols-[1.08fr_.92fr]">
+          {/* Phones (< md): a 210 px stage (168 px on short screens like the
+              iPhone SE), then the card — SKU/stock, title, two lines of copy,
+              the price row and the quantity + "Add to cart" row all land inside
+              the first screen above the dock (checked at 375×667 and 390×844).
+              Desktop: the stage is capped to the viewport and stays pinned
+              while the card beside it scrolls, so the cylinder is never cut off
+              by the fold. */}
+          <div className="grid items-stretch gap-5 max-md:gap-2.5 lg:grid-cols-[1.08fr_.92fr]">
             <div
               onMouseMove={onStageMove}
               onMouseLeave={() => setTilt({ x: 0, y: 0 })}
               data-stage
-              className="relative flex min-h-[420px] cursor-grab items-center justify-center overflow-hidden rounded-[30px] border border-transparent max-sm:min-h-[260px] max-sm:rounded-[24px] bg-[#0b1020] shadow-[0_46px_96px_-50px_rgba(2,4,10,.8)] [perspective:1200px] lg:min-h-[620px] dark:border-white/[.08] dark:bg-[#0b0d12]"
+              className="relative flex min-h-[420px] cursor-grab items-center justify-center overflow-hidden rounded-[30px] border border-transparent bg-[#0b1020] shadow-[0_46px_96px_-50px_rgba(2,4,10,.8)] [perspective:1200px] max-md:h-[210px] max-md:min-h-0 max-md:rounded-[22px] max-md:[@media(max-height:720px)]:h-[168px] lg:sticky lg:top-24 lg:h-[min(640px,calc(100dvh-140px))] lg:min-h-0 lg:self-start dark:border-white/[.08] dark:bg-[#0b0d12]"
             >
               {/* breathing ambient light in the product's own colour */}
               <div
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px] [animation:hc-breathe_6s_ease-in-out_infinite]"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px] [animation:hc-breathe_6s_ease-in-out_infinite] max-md:h-[320px] max-md:w-[320px]"
                 style={{
                   background: `radial-gradient(circle,${brand.glow},${brand.glow2}33,transparent 68%)`,
                   translate: `${tilt.x * -34}px ${tilt.y * -26}px`,
@@ -299,13 +381,14 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 sku={product.sku}
                 modelPath={modelPath}
                 badgeLabel={t("stageTag")}
+                badgeClassName="bottom-[18px] left-5 max-md:bottom-2.5 max-md:left-2.5 max-md:py-1 max-md:text-[10px]"
                 className="absolute inset-0"
                 poster={
                   <div
                     className="absolute inset-0 grid place-items-center [transform-style:preserve-3d]"
                     style={{ transform: `rotateY(${tilt.x * 22}deg) rotateX(${tilt.y * -14}deg)` }}
                   >
-                    <div className="relative flex flex-col items-center [animation:hc-bob_7s_ease-in-out_infinite] [transform-style:preserve-3d]">
+                    <div className="relative flex flex-col items-center [animation:hc-bob_7s_ease-in-out_infinite] [transform-style:preserve-3d] max-md:scale-[.55]">
                       <div className="relative h-[280px] w-[150px] rounded-t-[120px] rounded-b-[26px] border border-white/[.22] bg-[linear-gradient(112deg,rgba(255,255,255,.2),rgba(255,255,255,.05)_42%,rgba(255,255,255,.14))] shadow-[inset_0_0_44px_rgba(255,255,255,.14)] [animation:hc-sway_14s_ease-in-out_infinite] [transform-style:preserve-3d] lg:h-[350px] lg:w-[190px]"
                         style={{ boxShadow: `inset 0 0 44px rgba(255,255,255,.14), 0 0 70px -14px ${brand.glow}88` }}
                       >
@@ -323,101 +406,81 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 }
               />
 
-              {/* The "3D · drag to orbit" badge that used to sit on the left
-                  of this row now belongs to the viewer, which only shows it
-                  once a model is actually orbiting. */}
-              <div className="pointer-events-none absolute bottom-[18px] left-5 right-5 flex items-center justify-end gap-3">
-                {/* Equipment has no class: say nothing rather than a raw "N/A". */}
-                {product.gwpClass && product.gwpClass !== "n/a" && (
-                  <span className="text-[10.5px] uppercase tracking-[.06em] text-white/50">
-                    {product.gwpClass}{product.gwp !== null ? ` · GWP ${format.number(product.gwp)}` : ""}
-                  </span>
-                )}
-              </div>
+              {/* Safety class · GWP, quiet in the corner opposite the viewer's "3D" badge. */}
+              {product.gwpClass && product.gwpClass !== "n/a" && (
+                <span className="pointer-events-none absolute bottom-[18px] right-5 z-20 rounded-full border border-white/15 bg-white/[.08] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[.06em] text-white/75 backdrop-blur-md max-md:bottom-2.5 max-md:right-2.5 max-md:text-[10px]" data-stage-safety>
+                  {product.gwpClass}{product.gwp !== null ? ` · GWP ${format.number(product.gwp)}` : ""}
+                </span>
+              )}
             </div>
 
             {/* purchase card */}
             <div className="flex min-w-0">
-              <div className="relative w-full overflow-hidden rounded-[30px] border border-slate-900/[.07] bg-white/70 p-[30px] max-sm:rounded-[24px] max-sm:p-5 shadow-[0_26px_60px_-46px_rgba(2,4,10,.5)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/5 dark:bg-surface/60">
+              <div className="relative w-full overflow-hidden rounded-[30px] border border-slate-900/[.07] bg-white/70 p-[30px] shadow-[0_26px_60px_-46px_rgba(2,4,10,.5)] backdrop-blur-xl backdrop-saturate-150 max-md:rounded-[22px] max-md:p-4 max-md:pt-3 dark:border-white/5 dark:bg-surface/60">
                 <div
                   className="pointer-events-none absolute -top-[42%] right-[-22%] h-[380px] w-[380px] rounded-full opacity-[.16] blur-[80px]"
                   style={{ background: `radial-gradient(circle,${brand.glow},transparent 68%)` }}
                 />
 
                 <div className="relative">
-                  <div className="flex items-start justify-between gap-3.5">
-                    <div className="min-w-0">
-                      <div className="mb-[9px] text-[10.5px] tracking-[.08em] text-slate-400 dark:text-ink-muted">{product.sku}</div>
-                      <h1 className="m-0 text-balance text-[31px] font-semibold leading-[1.08] tracking-[-.045em] max-sm:text-[26px]">{keepUnits(product.name)}</h1>
-                    </div>
-                    {/* Status and the heart as one action cluster: the heart is
-                        always here, whether the buy row or the waitlist shows. */}
-                    <div className="flex flex-none items-center gap-2" data-pdp-actions>
-                      <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full border py-1.5 pl-[9px] pr-3 text-[11px] font-semibold ${stock.cls}`}>
+                  {/* One scannable row: SKU and stock on the left, the heart on the right; the title under it. */}
+                  <div className="flex items-center justify-between gap-3" data-pdp-actions>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="font-mono text-[11px] tracking-[.04em] text-slate-500 dark:text-ink-muted" data-pdp-sku>{product.sku}</span>
+                      <span className={`inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border py-[3px] pl-2 pr-2.5 text-[11px] font-semibold ${stock.cls}`} data-pdp-stock={stockKey}>
                         <span className="h-1.5 w-1.5 rounded-full" style={{ background: stock.dot, boxShadow: `0 0 8px 1px ${stock.dot}` }} />
                         {t(stock.key)}
                       </span>
-                      {/* Saves the selected size: switching size switches which row the heart reflects. */}
-                      <FavoriteButton productId={product.id} productName={`${product.name} · ${packOf(product)}`} size="md" />
                     </div>
+                    {/* Saves the selected size: switching size switches which row the heart reflects. */}
+                    <FavoriteButton productId={product.id} productName={`${product.name} · ${packOf(product)}`} size="md" />
                   </div>
+                  <h1 className="m-0 mt-2 text-balance text-[31px] font-semibold leading-[1.08] tracking-[-.045em] max-md:mt-1 max-md:text-[24px]">{keepUnits(product.name)}</h1>
 
-                  <p className="mt-3.5 text-[13.5px] leading-[1.62] text-slate-600 max-sm:line-clamp-3 dark:text-ink-muted">
+                  <p className="m-0 mt-3 text-[13.5px] leading-[1.6] text-slate-600 max-md:mt-1.5 max-md:line-clamp-2 max-md:text-[13px] max-md:leading-[1.5] dark:text-ink-muted">
                     {t(`blurb_${product.category}`)}
                   </p>
 
-                  {/* Pricing: the cylinder is the headline (B2B buyers order whole
-                      cylinders); the €/kg rate, the pack and the refundable
-                      deposit that make it up sit in one structured panel. */}
-                  <div className="mt-6 rounded-[20px] border border-slate-900/[.07] bg-slate-50/80 p-[18px] max-sm:mt-4 max-sm:p-4 dark:border-hairline dark:bg-surface-3/60" data-pdp-price-panel>
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  {/* Price, one row: the cylinder (net of VAT) and, for gas, its €/kg. */}
+                  <div className="mt-5 max-md:mt-2.5" data-pdp-price-panel>
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
                         data-cylinder-price
-                        className={`whitespace-nowrap font-semibold leading-none tracking-[-.05em] tabular-nums ${product.pricePerKg > 0 ? "text-[38px] max-sm:text-[32px]" : "text-[24px]"}`}
+                        className={`whitespace-nowrap font-semibold leading-none tracking-[-.05em] tabular-nums ${orderable ? "text-[36px] max-md:text-[28px]" : "text-[24px]"}`}
                       >
-                        {product.pricePerKg > 0 ? eur(unitPrice) : tProducts("priceOnRequest")}
+                        {orderable ? eur(unitPrice) : tProducts("priceOnRequest")}
                       </span>
-                      {product.pricePerKg > 0 && (
-                        <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>
+                      {orderable && <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>}
+                      {orderable && product.pricedPerKg && (
+                        <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-600 dark:text-slate-300" data-per-kg>
+                          · {tProducts("cardPerKg", { amount: eur(unitPerKg) })}
+                        </span>
                       )}
                     </div>
-                    <dl className="m-0 mt-4 grid gap-2 border-t border-slate-900/[.07] pt-3.5 text-[13px] max-sm:mt-3 max-sm:gap-1.5 max-sm:pt-3 dark:border-hairline">
-                      {product.pricedPerKg && product.pricePerKg > 0 && (
-                        <div className="flex items-baseline justify-between gap-4">
-                          <dt className="text-slate-500 dark:text-ink-muted">{t("pricePerKgLabel")}</dt>
-                          <dd className="m-0 whitespace-nowrap font-semibold tabular-nums" data-per-kg>
-                            {tProducts("cardPerKg", { amount: eur(unitPerKg) })}
-                          </dd>
-                        </div>
-                      )}
-                      <div className="flex items-baseline justify-between gap-4">
-                        <dt className="text-slate-500 dark:text-ink-muted">{t("packLabel")}</dt>
-                        <dd className="m-0 whitespace-nowrap font-semibold" data-pack-label>
-                          {packOf(product)}
-                        </dd>
-                      </div>
+                    <div className="mt-1.5 flex flex-wrap gap-x-1.5 text-[12px] leading-[1.45] text-slate-500 dark:text-ink-muted">
+                      <span className="whitespace-nowrap" data-pack-label>{packOf(product)}</span>
                       {product.cylinderDeposit > 0 && (
-                        <div className="flex items-baseline justify-between gap-4" data-pdp-deposit>
-                          <dt className="min-w-0 text-slate-500 dark:text-ink-muted">
-                            {t("depositLabel")}
-                            <span className="block text-[11.5px] text-slate-500 dark:text-ink-muted">{t("depositNote")}</span>
-                          </dt>
-                          <dd className="m-0 whitespace-nowrap font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+{eur(product.cylinderDeposit)}</dd>
-                        </div>
+                        <span className="whitespace-nowrap text-emerald-700 tabular-nums dark:text-emerald-400" data-pdp-deposit>
+                          · {tProducts("depositLine", { amount: eur(product.cylinderDeposit) })}
+                        </span>
                       )}
-                    </dl>
-                    <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 max-sm:mt-2 dark:text-ink-muted" data-pdp-vat-note>
-                      {t("priceVatNote")}
-                    </p>
+                    </div>
+                    {product.priceEstimated && (
+                      <p className="m-0 mt-1.5 text-[11.5px] leading-[1.45] text-amber-700 dark:text-amber-300" data-price-estimated>
+                        {t("priceEstimatedNote")}
+                      </p>
+                    )}
                   </div>
 
                   {variants.length > 1 && (
-                    <div className="mt-[22px] max-sm:mt-4" data-size-selector>
-                      <div className="mb-2.5 text-[10.5px] font-semibold tracking-[.08em] text-slate-500 dark:text-ink-muted">{t("sizeHeading")}</div>
-                      <div className="grid grid-cols-2 gap-2">
+                    <div className="mt-5 max-md:mt-2.5" data-size-selector>
+                      {/* Phones: no heading — the chips speak for themselves and the CTA keeps the room. */}
+                      <div className="mb-2 text-[10.5px] font-semibold tracking-[.08em] text-slate-500 max-md:sr-only dark:text-ink-muted">{t("sizeHeading")}</div>
+                      {/* Phones: one scrollable row of chips, so five sizes don't push the CTA off the screen. */}
+                      <div ref={chipsRef} className="grid grid-cols-2 gap-2 max-md:-mx-4 max-md:flex max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none]">
                         {variants.map((v) => {
                           const on = v.id === product.id;
-                          const sellable = isPurchasable(v) && v.pricePerKg > 0;
+                          const vKey = isPurchasable(v) ? "in" : isOrderable(v) ? "order" : "out";
                           return (
                             <motion.button
                               key={v.id}
@@ -427,24 +490,28 @@ export default function ProductDetail({ product: initialProduct, related, varian
                               aria-pressed={on}
                               data-size={v.sku}
                               // Selected = a blue ring on the same surface, so the price and
-                              // the availability line keep their own colours; unavailable
-                              // sizes say so in words instead of fading to 50 % (unreadable).
-                              className={`flex min-w-0 flex-col gap-1 rounded-[15px] border px-3.5 py-3 text-left transition-colors max-sm:gap-0.5 max-sm:px-3 max-sm:py-2.5 ${
+                              // the availability line keep their own colours.
+                              className={`flex min-w-0 flex-col gap-0.5 rounded-[15px] border px-3.5 py-2.5 text-left transition-colors max-md:min-w-[128px] max-md:flex-none max-md:rounded-[13px] max-md:px-3 max-md:py-2 ${
                                 on
                                   ? "border-blue-700 bg-blue-700/[.06] ring-1 ring-blue-700 dark:border-blue-400 dark:bg-blue-500/[.12] dark:ring-blue-400"
                                   : "border-slate-900/[.08] bg-white/70 hover:border-slate-900/[.2] dark:border-hairline dark:bg-surface-3 dark:hover:border-white/[.2]"
                               }`}
                             >
                               <span className="flex items-baseline justify-between gap-2">
-                                <span className="min-w-0 text-[13px] font-semibold leading-[1.3] tracking-[-.015em] text-slate-900 dark:text-slate-50">{packOf(v)}</span>
+                                <span className="min-w-0 whitespace-nowrap text-[13px] font-semibold leading-[1.3] tracking-[-.015em] text-slate-900 dark:text-slate-50">{packOf(v)}</span>
                                 {on && <Check size={14} strokeWidth={2.6} className="flex-none self-center text-blue-700 dark:text-blue-400" aria-hidden />}
                               </span>
-                              <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                                {v.pricePerKg > 0 ? eur(v.cylinderPrice) : tProducts("priceOnRequest")}
+                              {/* Phones: price and a stock dot share one line (the label stays for screen readers). */}
+                              <span className="flex items-center gap-2 max-md:gap-1.5">
+                                <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                                  {v.pricePerKg > 0 ? eur(v.cylinderPrice) : tProducts("priceOnRequest")}
+                                </span>
+                                <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full md:hidden" style={{ background: STOCK_BADGE[vKey].dot }} />
+                                <span className="sr-only md:hidden">{t(STOCK_BADGE[vKey].key)}</span>
                               </span>
-                              <span className="flex items-center gap-1.5 text-[11.5px] text-slate-500 dark:text-ink-muted">
-                                <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full" style={{ background: sellable ? STOCK_BADGE.in.dot : STOCK_BADGE.out.dot }} />
-                                <span className="truncate">{sellable ? t("stockIn") : t("stockOut")}</span>
+                              <span className="flex items-center gap-1.5 text-[11px] text-slate-500 max-md:hidden dark:text-ink-muted">
+                                <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full" style={{ background: STOCK_BADGE[vKey].dot }} />
+                                <span className="truncate">{t(STOCK_BADGE[vKey].key)}</span>
                               </span>
                             </motion.button>
                           );
@@ -453,42 +520,80 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     </div>
                   )}
 
-                  {isAvailable ? (
-                    <div className="mt-[22px] flex items-center gap-3 max-sm:mt-4">
-                      <div className="flex h-[52px] items-center gap-0.5 rounded-2xl border border-slate-900/[.07] bg-slate-100 px-1 dark:border-hairline dark:bg-surface-3">
-                        <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("qtyDec")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] dark:text-ink-muted dark:hover:bg-white/10">
-                          <Minus size={15} strokeWidth={2} />
-                        </button>
-                        <span className="min-w-[34px] text-center text-[15px] font-semibold">{qty}</span>
-                        <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] dark:text-ink-muted dark:hover:bg-white/10">
-                          <Plus size={15} strokeWidth={2} />
-                        </button>
+                  {orderable ? (
+                    <div ref={actionRef} className="mt-5 max-md:mt-2.5" data-pdp-buy>
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-[52px] flex-none items-center gap-0.5 rounded-2xl border border-slate-900/[.07] bg-slate-100 px-1 max-md:h-12 dark:border-hairline dark:bg-surface-3">
+                          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("qtyDec")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
+                            <Minus size={15} strokeWidth={2} />
+                          </button>
+                          <input
+                            value={qty}
+                            onChange={(e) => setQty(Math.min(99, Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))}
+                            inputMode="numeric"
+                            aria-label={t("qtyLabel")}
+                            data-pdp-qty
+                            className="w-[34px] bg-transparent text-center text-[15px] font-semibold tabular-nums focus:outline-none"
+                          />
+                          <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
+                            <Plus size={15} strokeWidth={2} />
+                          </button>
+                        </div>
+                        <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-[52px] max-md:h-12" />
                       </div>
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        whileHover={{ y: -1 }}
-                        onClick={addToCart}
-                        data-add-to-cart
-                        className={`flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2.5 rounded-2xl px-[22px] text-[15px] font-semibold tracking-[-.02em] text-white transition-[background-color,box-shadow] duration-300 ${
-                          added
-                            ? "bg-green-600 shadow-[0_26px_52px_-18px_#16a34a,0_0_34px_-8px_#16a34a]"
-                            : "bg-blue-700 shadow-[0_18px_38px_-18px_var(--glow-700)] hover:bg-blue-800 hover:shadow-[0_26px_52px_-18px_var(--glow-700),0_0_34px_-8px_var(--glow-700)]"
-                        }`}
-                      >
-                        {added ? t("addedToCart") : tHome("addToCart")}
-                        {added ? <Check size={17} strokeWidth={2.4} /> : <ShoppingCart size={17} strokeWidth={2} />}
-                      </motion.button>
+                      {/* Common B2B order sizes, one tap each. */}
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("qtyQuick")} data-pdp-qty-quick>
+                        {QUICK_QTY.map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setQty(n)}
+                            aria-pressed={qty === n}
+                            className={`h-7 min-w-[40px] rounded-full border px-2.5 text-[12px] font-semibold tabular-nums transition-colors ${
+                              qty === n
+                                ? "border-blue-700 bg-blue-700/[.08] text-blue-800 dark:border-blue-400 dark:text-blue-300"
+                                : "border-slate-900/[.1] text-slate-600 hover:border-slate-900/[.25] dark:border-white/[.12] dark:text-slate-300"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                      {/* Not (all) on the shelf: it can still be ordered — say what happens next. */}
+                      {qty > shelf && (
+                        <p className="m-0 mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
+                          {shelf > 0 ? t("onOrderPartial", { count: shelf }) : t("onOrderHint")}
+                        </p>
+                      )}
                     </div>
                   ) : (
-                    /* Unavailable: the quantity stepper and buy button give way to the waitlist */
+                    /* No price: nothing to put in a cart — the waitlist / request block instead. */
                     <StockNotifyBlock productId={product.id} className="mt-[22px]" />
                   )}
 
-                  {/* Outside the in-stock ternary on purpose: the products
-                      that misbehave are the ones already in stock, so an
-                      admin must be able to reach this on any product.
-                      Renders for an ADMIN session only; the action re-checks. */}
+                  {/* B2B trust strip — each a claim the platform backs: the VAT invoice every order gets,
+                      ADR freight on every gas shipment, and this product's own documents. */}
+                  <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-1.5 border-t border-slate-900/[.07] p-0 pt-3.5 dark:border-hairline" data-pdp-trust>
+                    {[
+                      { label: t("trustVat"), icon: Receipt },
+                      { label: t("trustAdr"), icon: Truck },
+                      { label: docsIncluded ? t("trustDocs") : t("trustDocsOnRequest"), icon: FileText },
+                    ].map(({ label, icon: Icon }) => (
+                      <li key={label} className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium leading-[1.25] text-slate-600 max-md:flex-col max-md:text-center max-md:text-[11px] dark:text-ink-muted">
+                        <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-blue-700/[.07] dark:bg-blue-400/[.12]">
+                          <Icon size={14} strokeWidth={2} className="text-blue-700 dark:text-blue-400" />
+                        </span>
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-pdp-vat-note>
+                    {t("priceVatNote")}
+                    {product.cylinderDeposit > 0 && <> {t("depositLabel")}: {t("depositNote")}.</>}
+                  </p>
+
+                  {/* Outside the availability branch on purpose: an admin must be
+                      able to reach this on any product. ADMIN sessions only; the action re-checks. */}
                   <AdminRestockTest productId={product.id} />
 
                   {/* AI compatibility checker */}
@@ -589,20 +694,6 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     </AnimatePresence>
                   </div>
 
-                  <ul className="m-0 mt-5 grid list-none grid-cols-3 gap-2 border-t border-slate-900/[.07] p-0 pt-[18px] dark:border-hairline" data-pdp-trust>
-                    {[
-                      { label: t("assurance1"), icon: FlaskConical },
-                      { label: t("assurance2"), icon: Truck },
-                      { label: t("assurance3"), icon: Lock },
-                    ].map(({ label, icon: Icon }) => (
-                      <li key={label} className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-1 text-center text-[11.5px] font-medium leading-[1.3] text-slate-600 dark:text-ink-muted">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-700/[.07] dark:bg-blue-400/[.12]">
-                          <Icon size={15} strokeWidth={2} className="text-blue-700 dark:text-blue-400" />
-                        </span>
-                        {label}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </div>
             </div>
@@ -812,7 +903,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              if (!isPurchasable(rel)) return;
+                              if (!isOrderable(rel)) return;
                               addItem({
                                 sku: rel.sku,
                                 name: rel.name,
@@ -843,6 +934,28 @@ export default function ProductDetail({ product: initialProduct, related, varian
       </div>
 
       </div>
+
+      {orderable && (
+        <div
+          aria-hidden={!stickyOn}
+          data-pdp-sticky={stickyOn ? "on" : "off"}
+          className={`fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[90] border-t border-slate-900/[.08] bg-white/85 px-4 py-2.5 backdrop-blur-md backdrop-saturate-150 transition-[transform,opacity] duration-300 md:hidden dark:border-white/[.08] dark:bg-slate-950/85 ${
+            stickyOn ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-none">
+              <div className="whitespace-nowrap text-[17px] font-semibold leading-tight tracking-[-.03em] tabular-nums" data-sticky-total>
+                {eur(unitPrice * qty)}
+              </div>
+              <div className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums dark:text-ink-muted">
+                {qty} × {packOf(product)} · {tProducts("exVatShort")}
+              </div>
+            </div>
+            <AddToCartButton added={added} onClick={addToCart} label={tHome("addToCart")} addedLabel={t("addedToCart")} className="h-11 text-[14px]" />
+          </div>
+        </div>
+      )}
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>

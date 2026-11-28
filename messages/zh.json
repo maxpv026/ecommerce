@@ -264,7 +264,8 @@
     "badgeFgas": "欧盟 F-Gas (2024/573)",
     "badgeAdr": "ADR 物流",
     "badgePurity": "纯度 ≥ 99.9%",
-    "devCredit": "开发：{name}"
+    "devCredit": "开发：{name}",
+    "cookieSettings": "Cookie 设置"
   },
   "Pdp": {
     "addToCart": "加入购物车",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, other {# 个钢瓶}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR 保险",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "订货：{count}"
   },
   "FgasModal": {
     "poweredBy": "符合 EU 2024/573 合规检查",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "重新订购",
     "inStock": "现货",
     "lowStock": "库存不足",
-    "onOrder": "已下单",
+    "onOrder": "可订货",
     "outOfStock": "缺货",
     "qtyDecrease": "减少数量",
     "qtyIncrease": "增加数量",
@@ -743,7 +745,8 @@
     "quickRef": "复制参考 · {ref}",
     "quickAmount": "复制确切金额 · {amount}",
     "qrShow": "显示 SEPA 二维码",
-    "qrHide": "隐藏二维码"
+    "qrHide": "隐藏二维码",
+    "backorderNote": "订货：{items}。下单时这些商品无库存——您的客户经理将确认交货日期。"
   },
   "Admin": {
     "eyebrow": "管理员",
@@ -872,7 +875,7 @@
     "groupStock": "库存状态",
     "stockIn": "有货",
     "stockLow": "库存紧张",
-    "stockOrder": "按单定制",
+    "stockOrder": "可订货",
     "minPurity": "最低纯度",
     "maxPrice": "最高价格",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "增加数量",
     "inStock": "有货",
     "lowStock": "库存低",
-    "onOrder": "已订购",
+    "onOrder": "可订货",
     "outOfStock": "缺货",
     "lead": "制冷剂、混合物和服务设备 — 现货及可订购。",
     "cardWeight": "{kg} 千克",
@@ -1004,14 +1007,15 @@
     "showResults": "显示 {count, plural, other {# 个结果}}",
     "closeFilters": "关闭筛选",
     "bulkImportShort": "导入 BOM / CSV",
-    "viewTableShort": "表格"
+    "viewTableShort": "表格",
+    "priceEstimated": "欧盟 B2B 市场估价"
   },
   "ProductDetail": {
     "crumbRoot": "产品目录",
     "stageTag": "3D · 拖动旋转",
     "stockIn": "有货",
     "stockLow": "库存紧张",
-    "stockOrder": "按单定制",
+    "stockOrder": "可订货",
     "perUnit": "每 {volume} · 不含增值税",
     "sizeHeading": "尺寸",
     "qtyDec": "减少数量",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "安全等级 A2L：轻微可燃。按 ADR 作为 2.1 类易燃气体运输。存放于通风场所并远离点火源；使用适用于 A2L 制冷剂的工具和回收设备，并遵守 EN 378 充注量限制。",
     "noteBody_A3": "安全等级 A3：高度可燃。按 ADR 作为 2.1 类易燃气体运输。存放于室外或无点火源的通风场所；仅可由接受过可燃制冷剂培训的技术人员进行安装和维修，并符合 EN 378 充注量限制。",
     "noteBody_equipment": "维修设备，而非制冷剂：无安全等级，不属于危险品。同一订单中的制冷剂钢瓶仍按 ADR 运输。",
-    "noteBody_recovery": "空的、未使用过的回收钢瓶不属于危险品。一旦装有回收的制冷剂即属于危险品：须标明瓶内所装气体，充装量不得超过其容积的 80%，并按 ADR 运输。"
+    "noteBody_recovery": "空的、未使用过的回收钢瓶不属于危险品。一旦装有回收的制冷剂即属于危险品：须标明瓶内所装气体，充装量不得超过其容积的 80%，并按 ADR 运输。",
+    "priceEstimatedNote": "估算价格：该气体在欧盟 B2B 市场的平均价格。",
+    "onOrderHint": "目前无库存——我们将为您订货，交货日期由您的客户经理确认。",
+    "onOrderPartial": "库存：{count}——其余部分将为您订货，交货日期由您的客户经理确认。",
+    "qtyLabel": "数量",
+    "qtyQuick": "快速选择数量",
+    "trustVat": "欧盟增值税发票",
+    "trustAdr": "符合 ADR 的运输",
+    "trustDocs": "附 SDS 和 CoA",
+    "trustDocsOnRequest": "SDS 和 CoA 可按需提供",
+    "specCas": "CAS 号",
+    "specUn": "UN 编号",
+    "specRegulation": "欧盟含氟气体法规"
   },
   "HomeMobile": {
     "notificationsAria": "通知",
@@ -3412,5 +3428,11 @@
     "elsewhere": "您的 Face ID / Touch ID 是在另一个网站上添加的 — 请在该网站打开管理面板，或使用您的认证器。",
     "unlocked": "已解锁",
     "back": "返回店面"
+  },
+  "CookieConsent": {
+    "title": "Cookie",
+    "body": "仅在您同意后，我们才使用分析和广告 Cookie（Google Analytics、Google Ads）。必要 Cookie 用于保障商店和登录正常运行。",
+    "accept": "全部接受",
+    "necessary": "仅必要"
   }
 }

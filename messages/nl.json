@@ -264,7 +264,8 @@
     "badgeFgas": "EU F-Gas (2024/573)",
     "badgeAdr": "ADR-logistiek",
     "badgePurity": "Zuiverheid ≥ 99,9%",
-    "devCredit": "Ontwikkeling: {name}"
+    "devCredit": "Ontwikkeling: {name}",
+    "cookieSettings": "Cookie-instellingen"
   },
   "Pdp": {
     "addToCart": "Toevoegen aan winkelwagen",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# cilinder} other {# cilinders}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR verzekerd",
-    "trustFgas": "EU 2024/573"
+    "trustFgas": "EU 2024/573",
+    "lineOnOrder": "Op bestelling: {count}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Herbestellen",
     "inStock": "Op voorraad",
     "lowStock": "Laag op voorraad",
-    "onOrder": "In bestelling",
+    "onOrder": "Leverbaar op bestelling",
     "outOfStock": "Niet op voorraad",
     "qtyDecrease": "Hoeveelheid verlagen",
     "qtyIncrease": "Hoeveelheid verhogen",
@@ -743,7 +745,8 @@
     "quickRef": "Kopieer referentie · {ref}",
     "quickAmount": "Kopieer exact bedrag · {amount}",
     "qrShow": "Toon SEPA QR-code",
-    "qrHide": "Verberg QR-code"
+    "qrHide": "Verberg QR-code",
+    "backorderNote": "Op bestelling: {items}. Deze artikelen waren niet op voorraad toen u bestelde — uw accountmanager bevestigt de leverdatum."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "BESCHIKBAARHEID",
     "stockIn": "Op voorraad",
     "stockLow": "Beperkte voorraad",
-    "stockOrder": "Op bestelling",
+    "stockOrder": "Leverbaar op bestelling",
     "minPurity": "MIN. ZUIVERHEID",
     "maxPrice": "MAX. PRIJS",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Verhoog aantal",
     "inStock": "Op voorraad",
     "lowStock": "Lage voorraad",
-    "onOrder": "In bestelling",
+    "onOrder": "Leverbaar op bestelling",
     "outOfStock": "Niet op voorraad",
     "lead": "Koudemiddelen, mengsels en service-apparatuur — op voorraad en te bestellen.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Toon {count, plural, one {# resultaat} other {# resultaten}}",
     "closeFilters": "Sluit filters",
     "bulkImportShort": "Import BOM / CSV",
-    "viewTableShort": "Tabel"
+    "viewTableShort": "Tabel",
+    "priceEstimated": "Geschatte EU B2B-marktprijs"
   },
   "ProductDetail": {
     "crumbRoot": "Productlijst",
     "stageTag": "3D · sleep om te draaien",
     "stockIn": "Op voorraad",
     "stockLow": "Beperkte voorraad",
-    "stockOrder": "Op bestelling",
+    "stockOrder": "Leverbaar op bestelling",
     "perUnit": "per {volume} · excl. btw",
     "sizeHeading": "MAAT",
     "qtyDec": "Aantal verlagen",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Veiligheidsklasse A2L: licht brandbaar. Wordt onder ADR vervoerd als brandbaar gas van klasse 2.1. Bewaar op een geventileerde plaats uit de buurt van ontstekingsbronnen, gebruik gereedschap en terugwinapparatuur die geschikt zijn voor A2L-koudemiddelen, en houd je aan de vullingslimieten van EN 378.",
     "noteBody_A3": "Veiligheidsklasse A3: zeer brandbaar. Wordt onder ADR vervoerd als brandbaar gas van klasse 2.1. Bewaar buiten of op een geventileerde plaats zonder ontstekingsbronnen; installatie en service alleen door technici die zijn opgeleid voor brandbare koudemiddelen, binnen de vullingslimieten van EN 378.",
     "noteBody_equipment": "Serviceapparatuur, geen koudemiddel: heeft geen veiligheidsklasse en is geen gevaarlijke stof. Koudemiddelcilinders in dezelfde bestelling worden nog steeds onder ADR vervoerd.",
-    "noteBody_recovery": "Een lege, ongebruikte terugwincilinder is geen gevaarlijke stof. Zodra er teruggewonnen koudemiddel in zit, is hij dat wel: label hem met het gas dat erin zit, vul hem tot maximaal 80% van de inhoud en vervoer hem onder ADR."
+    "noteBody_recovery": "Een lege, ongebruikte terugwincilinder is geen gevaarlijke stof. Zodra er teruggewonnen koudemiddel in zit, is hij dat wel: label hem met het gas dat erin zit, vul hem tot maximaal 80% van de inhoud en vervoer hem onder ADR.",
+    "priceEstimatedNote": "Geschatte prijs: de gemiddelde EU B2B-marktprijs voor dit gas.",
+    "onOrderHint": "Nu niet op voorraad — wij bestellen het voor u. Uw accountmanager bevestigt de leverdatum.",
+    "onOrderPartial": "Op voorraad: {count} — de rest bestellen wij voor u. Uw accountmanager bevestigt de leverdatum.",
+    "qtyLabel": "Aantal",
+    "qtyQuick": "Snel aantal kiezen",
+    "trustVat": "EU-btw-factuur",
+    "trustAdr": "ADR-conforme levering",
+    "trustDocs": "VIB en CoA inbegrepen",
+    "trustDocsOnRequest": "VIB en CoA op aanvraag",
+    "specCas": "CAS-nummer",
+    "specUn": "UN-nummer",
+    "specRegulation": "EU F-gassenverordening"
   },
   "HomeMobile": {
     "notificationsAria": "Meldingen",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Uw Face ID / Touch ID is op een andere site toegevoegd — open daar het beheerpaneel, of gebruik uw authenticator.",
     "unlocked": "Ontgrendeld",
     "back": "Terug naar winkel"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "body": "Analytische en advertentiecookies (Google Analytics, Google Ads) plaatsen we alleen met uw toestemming. Noodzakelijke cookies houden de winkel en uw aanmelding werkend.",
+    "accept": "Alles accepteren",
+    "necessary": "Alleen noodzakelijk"
   }
 }

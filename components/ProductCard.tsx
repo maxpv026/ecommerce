@@ -8,7 +8,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { BellRing, Check, Plus, ShoppingCart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatKg } from "@/lib/pricing";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import ProductThumbnail from "./ProductThumbnail";
 import FavoriteButton from "./FavoriteButton";
 import type { StoreProduct } from "@/lib/data";
@@ -101,7 +101,7 @@ export default function ProductCard({
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
 
   const tone = STOCK_TONES[product.stockLevel];
-  const purchasable = isPurchasable(product);
+  const purchasable = isOrderable(product);
   const priced = product.pricePerKg > 0;
   const compact = variant === "compact";
   const row = variant === "row";

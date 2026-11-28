@@ -9,7 +9,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { ASSISTANT_VISIBLE_PATHS, OPEN_AI_CHAT_EVENT, takePendingAiChat, type OpenAiChatDetail } from "@/lib/aiChatEvents";
 import { useCartStore } from "@/lib/store/cart";
-import { isPurchasable } from "@/lib/waitlist";
+import { isOrderable } from "@/lib/waitlist";
 import type { StoreProduct } from "@/lib/data";
 import type { SupportUIMessage } from "@/lib/chatSession";
 import SupportMessage from "./ai/SupportMessage";
@@ -166,7 +166,7 @@ export default function AIChatWidget() {
   const cartSkus = useMemo(() => new Set(cartItems.map((i) => i.sku)), [cartItems]);
   const [notifyFor, setNotifyFor] = useState<StoreProduct | null>(null);
   const addToCart = (product: StoreProduct) => {
-    if (!isPurchasable(product)) return;
+    if (!isOrderable(product)) return;
     addItem(
       { sku: product.sku, name: product.name, variant: product.weightLabel, pricePerKg: product.pricePerKg, weightKg: product.weightKg, deposit: product.cylinderDeposit },
       1

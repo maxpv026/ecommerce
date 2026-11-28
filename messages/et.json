@@ -264,7 +264,8 @@
     "badgeFgas": "EL F-Gas (2024/573)",
     "badgeAdr": "ADR-logistika",
     "badgePurity": "Puhtus ≥ 99,9%",
-    "devCredit": "Arendus: {name}"
+    "devCredit": "Arendus: {name}",
+    "cookieSettings": "Küpsiste seaded"
   },
   "Pdp": {
     "addToCart": "Lisa ostukorvi",
@@ -384,7 +385,8 @@
     "depositUnitsShort": "{count, plural, one {# balloon} other {# balloonit}}",
     "trustCoa": "AHRI-700 CoA",
     "trustAdr": "ADR kindlustatud",
-    "trustFgas": "EL 2024/573"
+    "trustFgas": "EL 2024/573",
+    "lineOnOrder": "Tellimisel: {count}"
   },
   "FgasModal": {
     "poweredBy": "EL 2024/573 NÕUETELE VASTAVUSE KONTROLL",
@@ -517,7 +519,7 @@
     "reorderCtaShort": "Uuesti tellima",
     "inStock": "Laos",
     "lowStock": "Madala varuga",
-    "onOrder": "Tellimisel",
+    "onOrder": "Saadaval tellimisel",
     "outOfStock": "Lao lõpp",
     "qtyDecrease": "Koguse vähendamine",
     "qtyIncrease": "Koguse suurendamine",
@@ -743,7 +745,8 @@
     "quickRef": "Kopeeri viide · {ref}",
     "quickAmount": "Kopeeri täpne summa · {amount}",
     "qrShow": "Kuva SEPA QR-kood",
-    "qrHide": "Peida QR-kood"
+    "qrHide": "Peida QR-kood",
+    "backorderNote": "Tellimisel: {items}. Neid ei olnud tellimise ajal laos — teie haldur kinnitab tarnekuupäeva."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -872,7 +875,7 @@
     "groupStock": "SAADAVUS",
     "stockIn": "Laos",
     "stockLow": "Vähe laos",
-    "stockOrder": "Tellimisel",
+    "stockOrder": "Saadaval tellimisel",
     "minPurity": "MIN. PUHTUS",
     "maxPrice": "MAKS. HIND",
     "smartMatch": "SMART MATCH",
@@ -995,7 +998,7 @@
     "qtyIncrease": "Suurenda kogust",
     "inStock": "Laos",
     "lowStock": "Madala varuga",
-    "onOrder": "Tellimisel",
+    "onOrder": "Saadaval tellimisel",
     "outOfStock": "Lao puudumine",
     "lead": "Külmaained, segud ja teenindusseadmed — laos ja tellimiseks.",
     "cardWeight": "{kg} kg",
@@ -1004,14 +1007,15 @@
     "showResults": "Näita {count, plural, one {# tulemus} other {# tulemust}}",
     "closeFilters": "Sulge filtrid",
     "bulkImportShort": "Impordi BOM / CSV",
-    "viewTableShort": "Tabel"
+    "viewTableShort": "Tabel",
+    "priceEstimated": "Hinnanguline EL-i B2B turuhind"
   },
   "ProductDetail": {
     "crumbRoot": "Tootenimekiri",
     "stageTag": "3D · lohista pööramiseks",
     "stockIn": "Laos",
     "stockLow": "Vähe laos",
-    "stockOrder": "Tellimisel",
+    "stockOrder": "Saadaval tellimisel",
     "perUnit": "{volume} kohta · km-ta",
     "sizeHeading": "SUURUS",
     "qtyDec": "Vähenda kogust",
@@ -1065,7 +1069,19 @@
     "noteBody_A2L": "Ohutusklass A2L: nõrgalt süttiv. Veetakse ADR-i järgi klassi 2.1 tuleohtliku gaasina. Hoidke ventileeritavas kohas süüteallikatest eemal, kasutage A2L-külmaainete jaoks ette nähtud tööriistu ja kogumisseadmeid ning järgige standardi EN 378 täitekoguse piiranguid.",
     "noteBody_A3": "Ohutusklass A3: väga süttiv. Veetakse ADR-i järgi klassi 2.1 tuleohtliku gaasina. Hoidke välitingimustes või ventileeritavas kohas, kus ei ole süüteallikaid; paigaldus ja hooldus ainult tuleohtlike külmaainete käsitsemise koolituse läbinud tehnikute poolt, standardi EN 378 täitekoguse piirangute piires.",
     "noteBody_equipment": "Hooldusseade, mitte külmaaine: sellel puudub ohutusklass ja see ei ole ohtlik kaup. Samas tellimuses olevaid külmaaineballoone veetakse siiski ADR-i järgi.",
-    "noteBody_recovery": "Tühi, kasutamata kogumisballoon ei ole ohtlik kaup. Kui selles on kogutud külmaainet, on see ohtlik kaup: märgistage see sisalduva gaasi nimega, täitke see kõige rohkem 80% ulatuses selle mahutavusest ja vedage seda ADR-i järgi."
+    "noteBody_recovery": "Tühi, kasutamata kogumisballoon ei ole ohtlik kaup. Kui selles on kogutud külmaainet, on see ohtlik kaup: märgistage see sisalduva gaasi nimega, täitke see kõige rohkem 80% ulatuses selle mahutavusest ja vedage seda ADR-i järgi.",
+    "priceEstimatedNote": "Hinnanguline hind: selle gaasi keskmine EL-i B2B turuhind.",
+    "onOrderHint": "Hetkel laos pole — tellime selle teile. Teie haldur kinnitab tarnekuupäeva.",
+    "onOrderPartial": "Laos: {count} — ülejäänu tellime teile. Teie haldur kinnitab tarnekuupäeva.",
+    "qtyLabel": "Kogus",
+    "qtyQuick": "Kiirvalik",
+    "trustVat": "EL-i käibemaksuarve",
+    "trustAdr": "ADR-nõuetele vastav tarne",
+    "trustDocs": "Ohutuskaart ja CoA kaasas",
+    "trustDocsOnRequest": "Ohutuskaart ja CoA nõudmisel",
+    "specCas": "CAS-number",
+    "specUn": "ÜRO number",
+    "specRegulation": "EL-i F-gaaside määrus"
   },
   "HomeMobile": {
     "notificationsAria": "Teavitused",
@@ -3412,5 +3428,11 @@
     "elsewhere": "Teie Face ID / Touch ID lisati teisel saidil — avage administraatori paneel seal või kasutage oma autentimisrakendust.",
     "unlocked": "Lukust avatud",
     "back": "Tagasi poodi"
+  },
+  "CookieConsent": {
+    "title": "Küpsised",
+    "body": "Kasutame analüüsi- ja reklaamiküpsiseid (Google Analytics, Google Ads) ainult teie nõusolekul. Vajalikud küpsised hoiavad poe ja sisselogimise töös.",
+    "accept": "Nõustu kõigiga",
+    "necessary": "Ainult vajalikud"
   }
 }

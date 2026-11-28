@@ -64,6 +64,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
         select: {
           id: true,
           quantity: true,
+          backorderQty: true,
           priceAtPurchase: true,
           depositAtPurchase: true,
           weightKgAtPurchase: true,
@@ -101,6 +102,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
       containerType: i.product.containerType,
       pricedPerKg: GAS.has(i.product.category ?? ""),
       safety: i.product.gwpClass && i.product.gwpClass !== "n/a" ? i.product.gwpClass : null,
+      backorderQty: i.backorderQty,
     })),
   };
 
@@ -117,9 +119,14 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
     items: order.items.map((i) => ({ item_id: i.product.sku, item_name: i.product.name, price: Number(i.priceAtPurchase), quantity: i.quantity })),
   };
 
+  // Google Ads conversion: the order's NET amount — what the invoice totals
+  // before VAT (gas, ADR freight and the cylinder deposit) — keyed by the
+  // order id so Ads counts it once.
+  const conversion = { orderId: order.id, valueNet: Math.round((breakdown.total - breakdown.vat) * 100) / 100 };
+
   return (
     <AppChrome>
-      <PurchaseTracker purchase={purchase} />
+      <PurchaseTracker purchase={purchase} conversion={conversion} />
       <CheckoutSuccessPage order={summary} bank={bank} qr={payload ? { payload, svg: await epcQrSvg(payload) } : null} />
     </AppChrome>
   );
