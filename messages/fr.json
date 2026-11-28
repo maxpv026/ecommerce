@@ -3345,7 +3345,13 @@
     "ctaBody": "Parcourez les fluides frigorigènes par gaz et par conditionnement, ou comparez gaz et prix dans le hub marché.",
     "ctaCatalog": "Catalogue produits",
     "ctaHub": "Hub marché",
-    "devNote": "Plateforme développée par <link>{name}</link>"
+    "devNote": "Plateforme développée par <link>{name}</link>",
+    "introHub": "Les commandes partent de notre entrepôt européen principal à Brno, en République tchèque.",
+    "hubKicker": "Plateforme logistique",
+    "hubTitle": "Entrepôt européen principal à Brno (République tchèque)",
+    "hubBody": "Notre entrepôt européen principal et centre de distribution se trouve à Brno, en République tchèque — au cœur de l’Europe centrale. Les commandes y sont préparées et expédiées en marchandises dangereuses ADR, avec des délais courts vers la zone DACH, la Pologne, la Tchéquie et la Slovaquie.",
+    "hubDispatch": "Expédition ADR rapide vers",
+    "hubCity": "Brno, République tchèque"
   },
   "FgasAssistant": {
     "title": "Assistant F-Gas",

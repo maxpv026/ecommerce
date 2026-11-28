@@ -3345,7 +3345,13 @@
     "ctaBody": "Răsfoiți agenții frigorifici după gaz și mărimea ambalajului sau comparați gazele și prețurile în hubul de piață.",
     "ctaCatalog": "Catalog de produse",
     "ctaHub": "Hub de piață",
-    "devNote": "Platformă dezvoltată de <link>{name}</link>"
+    "devNote": "Platformă dezvoltată de <link>{name}</link>",
+    "introHub": "Comenzile pleacă din depozitul nostru european principal din Brno, Cehia.",
+    "hubKicker": "Centru logistic",
+    "hubTitle": "Depozitul european principal din Brno, Cehia",
+    "hubBody": "Depozitul nostru european principal și centrul de distribuție se află în Brno, Cehia — în inima Europei Centrale. Aici comenzile sunt pregătite și expediate ca mărfuri periculoase ADR, cu tranzit rapid către regiunea DACH, Polonia, Cehia și Slovacia.",
+    "hubDispatch": "Expediere ADR rapidă către",
+    "hubCity": "Brno, Cehia"
   },
   "FgasAssistant": {
     "title": "Asistent F-Gas",

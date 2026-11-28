@@ -3345,7 +3345,13 @@
     "ctaBody": "Ibbrawżja r-refriġeranti skont il-gass u d-daqs tal-pakkett, jew qabbel il-gassijiet u l-prezzijiet fiċ-ċentru tas-suq.",
     "ctaCatalog": "Katalgu tal-prodotti",
     "ctaHub": "Ċentru tas-suq",
-    "devNote": "Pjattaforma żviluppata minn <link>{name}</link>"
+    "devNote": "Pjattaforma żviluppata minn <link>{name}</link>",
+    "introHub": "L-ordnijiet jintbagħtu mill-maħżen Ewropew ewlieni tagħna fi Brno, ir-Repubblika Ċeka.",
+    "hubKicker": "Ċentru loġistiku",
+    "hubTitle": "Il-maħżen Ewropew ewlieni fi Brno, ir-Repubblika Ċeka",
+    "hubBody": "Il-maħżen Ewropew ewlieni u ċ-ċentru tad-distribuzzjoni tagħna jinsabu fi Brno, ir-Repubblika Ċeka — fil-qalba tal-Ewropa Ċentrali. Hemmhekk l-ordnijiet jiġu ppreparati u mibgħuta bħala oġġetti perikolużi ADR, bi tranżitu mgħaġġel lejn ir-reġjun DACH, il-Polonja, iċ-Ċekja u s-Slovakkja.",
+    "hubDispatch": "Dispaċċ ADR mgħaġġel lejn",
+    "hubCity": "Brno, ir-Repubblika Ċeka"
   },
   "FgasAssistant": {
     "title": "Assistent F-Gas",

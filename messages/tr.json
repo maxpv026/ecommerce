@@ -3345,7 +3345,13 @@
     "ctaBody": "Soğutucu akışkanlara gaza ve ambalaj boyutuna göre göz atın ya da gazları ve fiyatları piyasa merkezinde karşılaştırın.",
     "ctaCatalog": "Ürün kataloğu",
     "ctaHub": "Piyasa merkezi",
-    "devNote": "Platform geliştiricisi: <link>{name}</link>"
+    "devNote": "Platform geliştiricisi: <link>{name}</link>",
+    "introHub": "Siparişler Brno, Çekya’daki Avrupa ana depomuzdan gönderilir.",
+    "hubKicker": "Lojistik merkezi",
+    "hubTitle": "Brno, Çekya’da Avrupa ana deposu",
+    "hubBody": "Avrupa ana depomuz ve dağıtım merkezimiz Orta Avrupa’nın kalbinde, Çekya’nın Brno şehrindedir. Siparişler burada hazırlanır ve ADR tehlikeli madde olarak sevk edilir; DACH bölgesi, Polonya, Çekya ve Slovakya’ya hızlı teslimat sağlanır.",
+    "hubDispatch": "Hızlı ADR sevkiyatı:",
+    "hubCity": "Brno, Çekya"
   },
   "FgasAssistant": {
     "title": "F-Gas Asistanı",

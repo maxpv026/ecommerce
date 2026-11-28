@@ -3345,7 +3345,13 @@
     "ctaBody": "가스 종류와 용기 크기별로 냉매를 살펴보거나, 시장 허브에서 가스와 가격을 비교하세요.",
     "ctaCatalog": "제품 카탈로그",
     "ctaHub": "시장 허브",
-    "devNote": "플랫폼 개발: <link>{name}</link>"
+    "devNote": "플랫폼 개발: <link>{name}</link>",
+    "introHub": "주문은 체코 브르노에 있는 유럽 메인 창고에서 출고됩니다.",
+    "hubKicker": "물류 허브",
+    "hubTitle": "체코 브르노의 유럽 메인 창고",
+    "hubBody": "My Energy의 유럽 메인 창고이자 물류 센터는 중부 유럽의 중심인 체코 브르노에 있습니다. 이곳에서 주문을 ADR 위험물로 포장·출고하여 DACH 지역, 폴란드, 체코, 슬로바키아로 신속하게 배송합니다.",
+    "hubDispatch": "신속한 ADR 출고 지역",
+    "hubCity": "체코 브르노"
   },
   "FgasAssistant": {
     "title": "F-Gas 어시스턴트",

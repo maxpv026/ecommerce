@@ -6,10 +6,13 @@ import {
   ShieldCheck,
   Truck,
   ArrowRight,
+  MapPin,
+  Warehouse,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { sellerDetails } from "@/lib/seller";
 import { CONTACT_EMAILS, DEVELOPER } from "@/lib/brand";
+import { countryName, flagEmoji } from "@/lib/country";
 import AppChrome from "@/components/AppChrome";
 
 type AboutProps = { params: Promise<{ locale: string }> };
@@ -44,6 +47,9 @@ const PILLARS = [
   { key: "digital", Icon: LayoutDashboard },
 ] as const;
 
+/** Where orders ship from, and the markets it serves fastest: DACH, Poland, Czechia, Slovakia. */
+const HUB_MARKETS = ["DE", "AT", "CH", "PL", "CZ", "SK"] as const;
+
 const CARD =
   "rounded-[20px] border border-slate-900/[.07] bg-white/60 dark:border-white/[.08] dark:bg-white/[.03]";
 
@@ -67,7 +73,7 @@ export default async function AboutPage({ params }: AboutProps) {
             {t("title")}
           </h1>
           <p className="m-0 mt-4 text-pretty text-[15.5px] leading-[1.65] text-slate-600 sm:text-[17px] dark:text-slate-300">
-            {t("intro")}
+            {t("intro")} {t("introHub")}
           </p>
         </header>
 
@@ -96,6 +102,53 @@ export default async function AboutPage({ params }: AboutProps) {
                 </p>
               </article>
             ))}
+          </div>
+        </section>
+
+        {/* The warehouse: one place, named — the ADR pillar above says how, this says from where. */}
+        <section
+          className={`${CARD} mt-4 grid gap-6 p-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:p-7`}
+          aria-labelledby="about-hub"
+          data-about-hub
+        >
+          <div className="flex items-start gap-4">
+            <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-cyan-600/[.1] text-cyan-700 dark:bg-cyan-400/[.12] dark:text-cyan-300">
+              <Warehouse size={19} strokeWidth={1.8} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="m-0 text-[12px] font-semibold uppercase tracking-[.09em] text-cyan-700 dark:text-cyan-400">
+                {t("hubKicker")}
+              </p>
+              <h2
+                id="about-hub"
+                className="m-0 mt-1.5 text-balance text-[19px] font-semibold leading-[1.25] tracking-[-.025em] text-slate-900 dark:text-white"
+              >
+                {t("hubTitle")}
+              </h2>
+              <p className="m-0 mt-2 text-pretty text-[14px] leading-[1.6] text-slate-600 dark:text-slate-400">
+                {t("hubBody")}
+              </p>
+            </div>
+          </div>
+          <div className="md:border-l md:border-slate-900/[.07] md:pl-6 dark:md:border-white/[.08]">
+            <p className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-slate-900 dark:text-white" data-about-hub-city>
+              <MapPin size={15} strokeWidth={2} aria-hidden className="text-cyan-700 dark:text-cyan-400" />
+              {t("hubCity")}
+            </p>
+            <p className="m-0 mt-3 text-[11.5px] font-semibold uppercase tracking-[.07em] text-slate-500 dark:text-slate-400">
+              {t("hubDispatch")}
+            </p>
+            <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0" data-about-hub-markets>
+              {HUB_MARKETS.map((code) => (
+                <li
+                  key={code}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[.08] bg-white/70 px-2.5 py-1 text-[12.5px] font-medium text-slate-700 dark:border-white/[.1] dark:bg-white/[.04] dark:text-slate-200"
+                >
+                  <span aria-hidden>{flagEmoji(code)}</span>
+                  {countryName(code, locale)}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

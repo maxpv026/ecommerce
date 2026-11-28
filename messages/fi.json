@@ -3345,7 +3345,13 @@
     "ctaBody": "Selaa kylmäaineita kaasun ja pakkauskoon mukaan tai vertaa kaasuja ja hintoja markkinakeskuksessa.",
     "ctaCatalog": "Tuoteluettelo",
     "ctaHub": "Markkinakeskus",
-    "devNote": "Alustan kehitys: <link>{name}</link>"
+    "devNote": "Alustan kehitys: <link>{name}</link>",
+    "introHub": "Tilaukset lähtevät Euroopan päävarastostamme Brnosta, Tšekistä.",
+    "hubKicker": "Logistiikkakeskus",
+    "hubTitle": "Euroopan päävarasto Brnossa, Tšekissä",
+    "hubBody": "Euroopan päävarastomme ja jakelukeskuksemme sijaitsee Brnossa Tšekissä — Keski-Euroopan sydämessä. Siellä tilaukset kerätään ja lähetetään ADR-vaarallisina aineina, ja kuljetus DACH-alueelle, Puolaan, Tšekkiin ja Slovakiaan on nopeaa.",
+    "hubDispatch": "Nopea ADR-lähetys kohteisiin",
+    "hubCity": "Brno, Tšekki"
   },
   "FgasAssistant": {
     "title": "F-Gas-avustaja",

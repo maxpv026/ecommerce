@@ -3345,7 +3345,13 @@
     "ctaBody": "Böngésszen a hűtőközegek között gáz és kiszerelés szerint, vagy hasonlítsa össze a gázokat és árakat a piaci központban.",
     "ctaCatalog": "Termékkatalógus",
     "ctaHub": "Piaci központ",
-    "devNote": "A platformot fejlesztette: <link>{name}</link>"
+    "devNote": "A platformot fejlesztette: <link>{name}</link>",
+    "introHub": "A rendeléseket fő európai raktárunkból, Brnóból (Csehország) szállítjuk.",
+    "hubKicker": "Logisztikai központ",
+    "hubTitle": "Fő európai raktár Brnóban, Csehországban",
+    "hubBody": "Fő európai raktárunk és elosztóközpontunk Brnóban, Csehországban található – Közép-Európa szívében. Itt komissiózzuk és ADR veszélyes áruként szállítjuk a rendeléseket, gyors szállítással a DACH-régióba, Lengyelországba, Csehországba és Szlovákiába.",
+    "hubDispatch": "Gyors ADR-szállítás ide:",
+    "hubCity": "Brno, Csehország"
   },
   "FgasAssistant": {
     "title": "F-Gas asszisztens",

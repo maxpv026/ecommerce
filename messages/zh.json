@@ -3345,7 +3345,13 @@
     "ctaBody": "按气体和包装规格浏览制冷剂，或在市场中心比较气体和价格。",
     "ctaCatalog": "产品目录",
     "ctaHub": "市场中心",
-    "devNote": "平台开发：<link>{name}</link>"
+    "devNote": "平台开发：<link>{name}</link>",
+    "introHub": "订单从我们位于捷克布尔诺的欧洲主仓库发出。",
+    "hubKicker": "物流中心",
+    "hubTitle": "欧洲主仓库：捷克布尔诺",
+    "hubBody": "我们的欧洲主仓库及配送中心位于中欧腹地的捷克布尔诺。订单在此按ADR危险品要求打包发运，可快速送达DACH地区、波兰、捷克和斯洛伐克。",
+    "hubDispatch": "ADR快速发运至",
+    "hubCity": "捷克布尔诺"
   },
   "FgasAssistant": {
     "title": "F-Gas 助手",

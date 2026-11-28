@@ -3345,7 +3345,13 @@
     "ctaBody": "Durchsuchen Sie Kältemittel nach Gas und Gebindegröße oder vergleichen Sie Gase und Preise im Markt-Hub.",
     "ctaCatalog": "Produktkatalog",
     "ctaHub": "Markt-Hub",
-    "devNote": "Plattform entwickelt von <link>{name}</link>"
+    "devNote": "Plattform entwickelt von <link>{name}</link>",
+    "introHub": "Bestellungen versenden wir aus unserem europäischen Hauptlager in Brno, Tschechien.",
+    "hubKicker": "Logistikzentrum",
+    "hubTitle": "Europäisches Hauptlager in Brno, Tschechien",
+    "hubBody": "Unser europäisches Hauptlager und Distributionszentrum befindet sich in Brno (Brünn), Tschechien – im Herzen Mitteleuropas. Dort werden Bestellungen als ADR-Gefahrgut kommissioniert und versandt, mit kurzen Laufzeiten in die DACH-Region, nach Polen, Tschechien und in die Slowakei.",
+    "hubDispatch": "Schneller ADR-Versand nach",
+    "hubCity": "Brno (Brünn), Tschechien"
   },
   "FgasAssistant": {
     "title": "F-Gas-Assistent",

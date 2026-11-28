@@ -3345,7 +3345,13 @@
     "ctaBody": "Sirvige külmaaineid gaasi ja pakendi suuruse järgi või võrrelge gaase ja hindu turukeskuses.",
     "ctaCatalog": "Tootekataloog",
     "ctaHub": "Turukeskus",
-    "devNote": "Platvormi arendus: <link>{name}</link>"
+    "devNote": "Platvormi arendus: <link>{name}</link>",
+    "introHub": "Tellimused saadetakse meie Euroopa peaalaost Brnos, Tšehhis.",
+    "hubKicker": "Logistikakeskus",
+    "hubTitle": "Euroopa peaaladu Brnos, Tšehhis",
+    "hubBody": "Meie Euroopa peaaladu ja jaotuskeskus asub Brnos, Tšehhis — Kesk-Euroopa südames. Seal komplekteeritakse ja saadetakse tellimused ADR-ohtliku veosena, kiire transiidiga DACH-piirkonda, Poola, Tšehhi ja Slovakkiasse.",
+    "hubDispatch": "Kiire ADR-saatmine sihtkohtadesse",
+    "hubCity": "Brno, Tšehhi"
   },
   "FgasAssistant": {
     "title": "F-Gas assistent",

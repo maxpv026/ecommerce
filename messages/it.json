@@ -3345,7 +3345,13 @@
     "ctaBody": "Sfoglia i refrigeranti per gas e formato, oppure confronta gas e prezzi nell'hub di mercato.",
     "ctaCatalog": "Catalogo prodotti",
     "ctaHub": "Hub di mercato",
-    "devNote": "Piattaforma sviluppata da <link>{name}</link>"
+    "devNote": "Piattaforma sviluppata da <link>{name}</link>",
+    "introHub": "Gli ordini partono dal nostro magazzino europeo principale a Brno, in Repubblica Ceca.",
+    "hubKicker": "Polo logistico",
+    "hubTitle": "Magazzino europeo principale a Brno (Repubblica Ceca)",
+    "hubBody": "Il nostro magazzino europeo principale e centro di distribuzione si trova a Brno, in Repubblica Ceca, nel cuore dell’Europa centrale. Qui gli ordini vengono preparati e spediti come merci pericolose ADR, con tempi rapidi verso l’area DACH, la Polonia, la Cechia e la Slovacchia.",
+    "hubDispatch": "Spedizione ADR rapida verso",
+    "hubCity": "Brno, Repubblica Ceca"
   },
   "FgasAssistant": {
     "title": "Assistente F-Gas",

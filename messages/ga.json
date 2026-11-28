@@ -3345,7 +3345,13 @@
     "ctaBody": "Brabhsáil cuisneáin de réir gáis agus méid pacáiste, nó cuir gáis agus praghsanna i gcomparáid sa mhol margaidh.",
     "ctaCatalog": "Catalóg táirgí",
     "ctaHub": "Mol margaidh",
-    "devNote": "Ardán forbartha ag <link>{name}</link>"
+    "devNote": "Ardán forbartha ag <link>{name}</link>",
+    "introHub": "Seoltar orduithe ónár bpríomhstóras Eorpach in Brno, Poblacht na Seice.",
+    "hubKicker": "Mol lóistíochta",
+    "hubTitle": "Príomhstóras Eorpach in Brno, Poblacht na Seice",
+    "hubBody": "Tá ár bpríomhstóras Eorpach agus ár mol dáileacháin in Brno, Poblacht na Seice — i gcroílár Lár na hEorpa. Is ansin a phacáiltear agus a sheoltar orduithe mar earraí contúirteacha ADR, le hidirthuras tapa chuig réigiún DACH, an Pholainn, an tSeicia agus an tSlóvaic.",
+    "hubDispatch": "Seoladh tapa ADR chuig",
+    "hubCity": "Brno, Poblacht na Seice"
   },
   "FgasAssistant": {
     "title": "Cúntóir F-Gas",

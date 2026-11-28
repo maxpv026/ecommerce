@@ -3345,7 +3345,13 @@
     "ctaBody": "Przeglądaj czynniki chłodnicze według gazu i wielkości opakowania lub porównaj gazy i ceny w hubie rynkowym.",
     "ctaCatalog": "Katalog produktów",
     "ctaHub": "Hub rynkowy",
-    "devNote": "Realizacja platformy: <link>{name}</link>"
+    "devNote": "Realizacja platformy: <link>{name}</link>",
+    "introHub": "Zamówienia wysyłamy z naszego głównego magazynu europejskiego w Brnie w Czechach.",
+    "hubKicker": "Centrum logistyczne",
+    "hubTitle": "Główny magazyn europejski w Brnie (Czechy)",
+    "hubBody": "Nasz główny europejski magazyn i centrum dystrybucyjne znajduje się w Brnie w Czechach — w sercu Europy Środkowej. Tam zamówienia są kompletowane i wysyłane jako towary niebezpieczne ADR, z szybką dostawą do regionu DACH, Polski, Czech i Słowacji.",
+    "hubDispatch": "Szybka wysyłka ADR do",
+    "hubCity": "Brno, Czechy"
   },
   "FgasAssistant": {
     "title": "Asystent F-Gas",

@@ -3344,7 +3344,13 @@
     "ctaBody": "Browse refrigerants by gas and pack size, or compare gases and prices in the market hub.",
     "ctaCatalog": "Product catalogue",
     "ctaHub": "Market hub",
-    "devNote": "Platform engineered by <link>{name}</link>"
+    "devNote": "Platform engineered by <link>{name}</link>",
+    "introHub": "Orders ship from our main European warehouse in Brno, Czech Republic.",
+    "hubKicker": "Logistics hub",
+    "hubTitle": "Main European warehouse in Brno, Czech Republic",
+    "hubBody": "Our main European warehouse and distribution hub is in Brno, Czech Republic — at the heart of Central Europe. Orders are packed and dispatched there as ADR dangerous goods, with fast transit to the DACH region, Poland, Czechia and Slovakia.",
+    "hubDispatch": "Fast ADR dispatch to",
+    "hubCity": "Brno, Czech Republic"
   },
   "FgasAssistant": {
     "title": "F-Gas Assistant",

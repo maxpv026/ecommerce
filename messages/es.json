@@ -3345,7 +3345,13 @@
     "ctaBody": "Explora los refrigerantes por gas y tamaño de envase, o compara gases y precios en el centro de mercado.",
     "ctaCatalog": "Catálogo de productos",
     "ctaHub": "Centro de mercado",
-    "devNote": "Plataforma desarrollada por <link>{name}</link>"
+    "devNote": "Plataforma desarrollada por <link>{name}</link>",
+    "introHub": "Los pedidos salen de nuestro almacén europeo principal en Brno, Chequia.",
+    "hubKicker": "Centro logístico",
+    "hubTitle": "Almacén europeo principal en Brno (Chequia)",
+    "hubBody": "Nuestro almacén europeo principal y centro de distribución está en Brno, Chequia, en el corazón de Europa Central. Allí se preparan y expiden los pedidos como mercancías peligrosas ADR, con tránsito rápido a la región DACH, Polonia, Chequia y Eslovaquia.",
+    "hubDispatch": "Envío ADR rápido a",
+    "hubCity": "Brno, Chequia"
   },
   "FgasAssistant": {
     "title": "Asistente F-Gas",

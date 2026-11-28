@@ -3345,7 +3345,13 @@
     "ctaBody": "Pārlūkojiet aukstumaģentus pēc gāzes un iepakojuma lieluma vai salīdziniet gāzes un cenas tirgus centrā.",
     "ctaCatalog": "Produktu katalogs",
     "ctaHub": "Tirgus centrs",
-    "devNote": "Platformu izstrādāja <link>{name}</link>"
+    "devNote": "Platformu izstrādāja <link>{name}</link>",
+    "introHub": "Pasūtījumi tiek nosūtīti no mūsu galvenās Eiropas noliktavas Brno, Čehijā.",
+    "hubKicker": "Loģistikas centrs",
+    "hubTitle": "Galvenā Eiropas noliktava Brno, Čehijā",
+    "hubBody": "Mūsu galvenā Eiropas noliktava un izplatīšanas centrs atrodas Brno, Čehijā, — Centrāleiropas sirdī. Tur pasūtījumus komplektē un nosūta kā ADR bīstamās kravas ar ātru piegādi uz DACH reģionu, Poliju, Čehiju un Slovākiju.",
+    "hubDispatch": "Ātra ADR nosūtīšana uz",
+    "hubCity": "Brno, Čehija"
   },
   "FgasAssistant": {
     "title": "F-Gas asistents",

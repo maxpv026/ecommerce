@@ -3345,7 +3345,13 @@
     "ctaBody": "Pregledajte rashladna sredstva prema plinu i veličini pakiranja ili usporedite plinove i cijene u tržišnom centru.",
     "ctaCatalog": "Katalog proizvoda",
     "ctaHub": "Tržišni centar",
-    "devNote": "Platformu razvio <link>{name}</link>"
+    "devNote": "Platformu razvio <link>{name}</link>",
+    "introHub": "Narudžbe šaljemo iz našeg glavnog europskog skladišta u Brnu, Češka.",
+    "hubKicker": "Logistički centar",
+    "hubTitle": "Glavno europsko skladište u Brnu, Češka",
+    "hubBody": "Naše glavno europsko skladište i distribucijski centar nalazi se u Brnu u Češkoj — u srcu srednje Europe. Ondje se narudžbe pripremaju i otpremaju kao opasna roba prema ADR-u, uz brz prijevoz u regiju DACH, Poljsku, Češku i Slovačku.",
+    "hubDispatch": "Brza ADR otprema u",
+    "hubCity": "Brno, Češka"
   },
   "FgasAssistant": {
     "title": "F-Gas asistent",

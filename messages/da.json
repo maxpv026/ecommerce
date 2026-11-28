@@ -3345,7 +3345,13 @@
     "ctaBody": "Gennemse kølemidler efter gas og emballagestørrelse, eller sammenlign gasser og priser i markedshubben.",
     "ctaCatalog": "Produktkatalog",
     "ctaHub": "Markedshub",
-    "devNote": "Platformen er udviklet af <link>{name}</link>"
+    "devNote": "Platformen er udviklet af <link>{name}</link>",
+    "introHub": "Ordrer sendes fra vores europæiske hovedlager i Brno, Tjekkiet.",
+    "hubKicker": "Logistikcenter",
+    "hubTitle": "Europæisk hovedlager i Brno, Tjekkiet",
+    "hubBody": "Vores europæiske hovedlager og distributionscenter ligger i Brno i Tjekkiet — i hjertet af Centraleuropa. Her plukkes og afsendes ordrer som farligt gods efter ADR med hurtig transit til DACH-regionen, Polen, Tjekkiet og Slovakiet.",
+    "hubDispatch": "Hurtig ADR-afsendelse til",
+    "hubCity": "Brno, Tjekkiet"
   },
   "FgasAssistant": {
     "title": "F-Gas-assistent",

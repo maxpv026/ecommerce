@@ -3345,7 +3345,13 @@
     "ctaBody": "Naršykite šaltnešius pagal dujas ir pakuotės dydį arba palyginkite dujas ir kainas rinkos centre.",
     "ctaCatalog": "Produktų katalogas",
     "ctaHub": "Rinkos centras",
-    "devNote": "Platformą sukūrė <link>{name}</link>"
+    "devNote": "Platformą sukūrė <link>{name}</link>",
+    "introHub": "Užsakymai siunčiami iš mūsų pagrindinio Europos sandėlio Brne, Čekijoje.",
+    "hubKicker": "Logistikos centras",
+    "hubTitle": "Pagrindinis Europos sandėlis Brne, Čekijoje",
+    "hubBody": "Mūsų pagrindinis Europos sandėlis ir paskirstymo centras yra Brne, Čekijoje, – Vidurio Europos širdyje. Ten užsakymai komplektuojami ir išsiunčiami kaip ADR pavojingieji kroviniai, greitai pristatant į DACH regioną, Lenkiją, Čekiją ir Slovakiją.",
+    "hubDispatch": "Greitas ADR siuntimas į",
+    "hubCity": "Brno, Čekija"
   },
   "FgasAssistant": {
     "title": "F-Gas asistentas",

@@ -3345,7 +3345,13 @@
     "ctaBody": "Bläddra bland köldmedier efter gas och förpackningsstorlek, eller jämför gaser och priser i marknadshubben.",
     "ctaCatalog": "Produktkatalog",
     "ctaHub": "Marknadshubb",
-    "devNote": "Plattformen utvecklad av <link>{name}</link>"
+    "devNote": "Plattformen utvecklad av <link>{name}</link>",
+    "introHub": "Order skickas från vårt europeiska huvudlager i Brno, Tjeckien.",
+    "hubKicker": "Logistikcenter",
+    "hubTitle": "Europeiskt huvudlager i Brno, Tjeckien",
+    "hubBody": "Vårt europeiska huvudlager och distributionscenter ligger i Brno i Tjeckien — i hjärtat av Centraleuropa. Där plockas och skickas order som farligt gods enligt ADR, med snabb transport till DACH-regionen, Polen, Tjeckien och Slovakien.",
+    "hubDispatch": "Snabb ADR-leverans till",
+    "hubCity": "Brno, Tjeckien"
   },
   "FgasAssistant": {
     "title": "F-Gas-assistent",

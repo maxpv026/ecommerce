@@ -3345,7 +3345,13 @@
     "ctaBody": "Procházejte chladiva podle plynu a velikosti balení nebo porovnejte plyny a ceny v přehledu trhu.",
     "ctaCatalog": "Katalog produktů",
     "ctaHub": "Přehled trhu",
-    "devNote": "Vývoj platformy: <link>{name}</link>"
+    "devNote": "Vývoj platformy: <link>{name}</link>",
+    "introHub": "Objednávky expedujeme z našeho hlavního evropského skladu v Brně.",
+    "hubKicker": "Logistické centrum",
+    "hubTitle": "Hlavní evropský sklad v Brně",
+    "hubBody": "Náš hlavní evropský sklad a distribuční centrum je v Brně — v srdci střední Evropy. Objednávky se zde kompletují a expedují jako nebezpečné zboží ADR, s rychlým doručením do regionu DACH, Polska, Česka a Slovenska.",
+    "hubDispatch": "Rychlá expedice ADR do",
+    "hubCity": "Brno, Česko"
   },
   "FgasAssistant": {
     "title": "F-Gas asistent",

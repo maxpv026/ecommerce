@@ -3345,7 +3345,13 @@
     "ctaBody": "Brskajte po hladivih glede na plin in velikost embalaže ali primerjajte pline in cene v tržnem središču.",
     "ctaCatalog": "Katalog izdelkov",
     "ctaHub": "Tržno središče",
-    "devNote": "Razvoj platforme: <link>{name}</link>"
+    "devNote": "Razvoj platforme: <link>{name}</link>",
+    "introHub": "Naročila odpremljamo iz našega glavnega evropskega skladišča v Brnu na Češkem.",
+    "hubKicker": "Logistični center",
+    "hubTitle": "Glavno evropsko skladišče v Brnu na Češkem",
+    "hubBody": "Naše glavno evropsko skladišče in distribucijski center je v Brnu na Češkem — v osrčju srednje Evrope. Tam naročila pripravimo in odpremimo kot nevarno blago po ADR, s hitrim prevozom v regijo DACH, na Poljsko, Češko in Slovaško.",
+    "hubDispatch": "Hitra odprema ADR v",
+    "hubCity": "Brno, Češka"
   },
   "FgasAssistant": {
     "title": "Pomočnik F-Gas",

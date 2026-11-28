@@ -3345,7 +3345,13 @@
     "ctaBody": "Bekijk koudemiddelen per gas en verpakkingsgrootte, of vergelijk gassen en prijzen in de markthub.",
     "ctaCatalog": "Productcatalogus",
     "ctaHub": "Markthub",
-    "devNote": "Platform ontwikkeld door <link>{name}</link>"
+    "devNote": "Platform ontwikkeld door <link>{name}</link>",
+    "introHub": "Bestellingen vertrekken uit ons Europese hoofdmagazijn in Brno, Tsjechië.",
+    "hubKicker": "Logistiek centrum",
+    "hubTitle": "Europees hoofdmagazijn in Brno (Tsjechië)",
+    "hubBody": "Ons Europese hoofdmagazijn en distributiecentrum ligt in Brno, Tsjechië — in het hart van Centraal-Europa. Daar worden bestellingen verzameld en als ADR-gevaarlijke stoffen verzonden, met korte transittijden naar de DACH-regio, Polen, Tsjechië en Slowakije.",
+    "hubDispatch": "Snelle ADR-verzending naar",
+    "hubCity": "Brno, Tsjechië"
   },
   "FgasAssistant": {
     "title": "F-Gas-assistent",
