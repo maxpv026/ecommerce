@@ -9,6 +9,7 @@ import { LOCALE_COUNTRY, MAX_QUOTE_QTY, OPEN_QUOTE_EVENT, QUOTE_DELIVERY_COUNTRI
 import { QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { keepUnits } from "@/lib/keepUnits";
+import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
 import { trackEvent } from "@/lib/analytics";
 
 /**
@@ -189,6 +190,9 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
           value: estimate ?? 0,
           items: [{ item_id: product.sku, item_name: product.name, price: priced ? product.cylinderPrice : 0, quantity: qty }],
         });
+        // Google Ads "Quote Request 14+ Days (Secondary)". Skipped when the
+        // honeypot field is filled: the server answers bots with a fake success.
+        if (!website) sendAdsConversion(ADS_SEND_TO.quoteRequest, { value: estimate ?? 0, transactionId: result.reference });
         return;
       }
       if (result.code === "INVALID_INPUT") {

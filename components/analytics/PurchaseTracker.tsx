@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { ADS_SEND_TO } from "@/lib/adsConversions";
 import { trackEvent, type EcommercePayload } from "@/lib/analytics";
 
-/** Google Ads conversion action for a placed order (account AW-18597677644). */
-const ADS_CONVERSION = "AW-18597677644/LZviCJSzl8AdEMyUiKRF";
+/** Google Ads conversion action for a placed order — the only Primary action (account AW-18597677644). */
+const ADS_CONVERSION = ADS_SEND_TO.purchase;
 
 type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
 

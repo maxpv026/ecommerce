@@ -49,7 +49,7 @@ async function restoreFromServer(onRestored: (count: number) => void) {
   const body = (await res?.json().catch(() => null)) as { ok?: boolean; lines?: CartLine[] } | null;
   const lines = body?.ok ? (body.lines ?? []) : [];
   if (lines.length === 0) return;
-  useCartStore.getState().addItems(lines.map(({ qty, ...line }) => ({ line, qty })));
+  useCartStore.getState().addItems(lines.map(({ qty, ...line }) => ({ line, qty })), { restored: true });
   onRestored(lines.reduce((n, l) => n + l.qty, 0));
 }
 

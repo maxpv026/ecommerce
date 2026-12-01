@@ -1,5 +1,6 @@
 "use client";
 
+import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
 import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -62,8 +63,12 @@ interface CartState {
   fgasVerification: FgasVerification | null;
   quote: CartQuote | null;
   addItem: (line: Omit<CartLine, "qty">, qty?: number) => void;
-  /** Several lines in ONE state update: subscribers never see half a batch. */
-  addItems: (entries: Array<{ line: Omit<CartLine, "qty">; qty: number }>) => void;
+  /**
+   * Several lines in ONE state update: subscribers never see half a batch.
+   * `restored`: the lines come back from the server-stored basket (sign-in
+   * restore), not from a fresh "add" click — no Ads add-to-cart conversion.
+   */
+  addItems: (entries: Array<{ line: Omit<CartLine, "qty">; qty: number }>, options?: { restored?: boolean }) => void;
   increment: (sku: string) => void;
   decrement: (sku: string) => void;
   removeItem: (sku: string) => void;
@@ -89,6 +94,8 @@ export const useCartStore = create<CartState>()(
         if (qty > 0) {
           const item = cartItem(line, qty);
           trackEvent("add_to_cart", { currency: "EUR", value: itemsValue([item]), items: [item] });
+          // Google Ads "Add to Cart (Secondary)": unit price net × quantity.
+          sendAdsConversion(ADS_SEND_TO.addToCart, { value: itemsValue([item]) });
         }
         set((state) => {
           const existing = state.items.find((i) => i.sku === line.sku);
@@ -104,9 +111,12 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      addItems: (entries) => {
+      addItems: (entries, options) => {
         const added = entries.filter((e) => e.qty > 0).map((e) => cartItem(e.line, e.qty));
-        if (added.length > 0) trackEvent("add_to_cart", { currency: "EUR", value: itemsValue(added), items: added });
+        if (added.length > 0) {
+          trackEvent("add_to_cart", { currency: "EUR", value: itemsValue(added), items: added });
+          if (!options?.restored) sendAdsConversion(ADS_SEND_TO.addToCart, { value: itemsValue(added) });
+        }
         set((state) => {
           if (entries.length === 0) return state;
           const items = state.items.map((i) => ({ ...i }));
