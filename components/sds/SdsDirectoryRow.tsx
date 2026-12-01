@@ -71,7 +71,7 @@ export default function SdsDirectoryRow({ row, purchased, open, onToggle, onCons
               </a>
             ) : requestEmail ? (
               // No sheet held for this gas: ask for the manufacturer's.
-              <a href={`mailto:${requestEmail}?subject=${encodeURIComponent(t("requestSubject", { gas: row.label }))}`} className={ROW_ACTION_GHOST} data-sds-request={row.label}>
+              <a href={`mailto:${requestEmail}?subject=${encodeURIComponent(t("requestSubject", { gas: row.label }))}`} className={ROW_ACTION_GHOST} data-sds-request={row.label} data-contact-location="sds_request">
                 <Mail size={14} strokeWidth={2.2} />
                 {t("requestSds")}
               </a>

@@ -259,6 +259,7 @@ export default function BankTransferInstructions({
               <dd className="m-0 text-left text-[12.5px] font-medium break-all sm:text-right">
                 <a
                   href={`mailto:${details.contactEmail}`}
+                  data-contact-location="bank_transfer"
                   className="text-cyan-700 underline-offset-2 hover:underline dark:text-cyan-300"
                 >
                   {details.contactEmail}

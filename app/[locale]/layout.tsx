@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import GoogleTagManager, { GoogleTagInit, GoogleTagManagerNoScript, gtmEnabled } from "@/components/analytics/GoogleTagManager";
 import CookieConsent from "@/components/analytics/CookieConsent";
+import B2BClickTracker from "@/components/analytics/B2BClickTracker";
 import RequestQuoteModal from "@/components/RequestQuoteModal";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -110,6 +111,8 @@ export default async function RootLayout({
               <RequestQuoteModal />
               {/* Only where the Google tags load: without them nothing non-essential is stored. */}
               {gtmEnabled() && <CookieConsent />}
+              {/* Contact (mailto / tel / WhatsApp) and SDS / CoA link clicks → GA4 micro-conversions. */}
+              {gtmEnabled() && <B2BClickTracker />}
             </CartCountProvider>
           </AuthProvider>
         </NextIntlClientProvider>

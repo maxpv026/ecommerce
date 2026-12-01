@@ -42,6 +42,7 @@ import { calculateCartTotals, lineUnitPrice, pricingLineFor } from "@/lib/cart";
 import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import { useCartStore } from "@/lib/store/cart";
+import { trackBeginCheckout } from "@/lib/adsConversions";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { auditCart, type CartAuditResult, type CartAuditSuggestion } from "@/lib/actions/cartAudit";
@@ -299,6 +300,9 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
 
   const goToCheckout = () => {
     if (checkoutLocked) return;
+    // GA4 begin_checkout + Ads "Begin Checkout (Secondary)" on the CTA itself,
+    // so guests (who go to sign-in first) count too. Value = net total, ex VAT.
+    trackBeginCheckout(shownItems, { valueNet: total - vat, quoteId: quote?.id });
     if (status === "authenticated") {
       router.push("/checkout");
     } else {

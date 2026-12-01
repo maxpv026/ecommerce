@@ -78,7 +78,7 @@ function DispatchStrip({ tracking }: { tracking: OrderTrackingView }) {
             <div>
               <dt className={dt}>{t("driverPhoneLabel")}</dt>
               <dd className="m-0 mt-0.5">
-                <a href={`tel:${f.driverPhone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1 whitespace-nowrap font-mono font-semibold text-blue-700 hover:underline dark:text-blue-400" data-driver-phone>
+                <a href={`tel:${f.driverPhone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1 whitespace-nowrap font-mono font-semibold text-blue-700 hover:underline dark:text-blue-400" data-driver-phone data-track-contact="off">
                   <Phone size={11} strokeWidth={2.4} /> {f.driverPhone}
                 </a>
               </dd>

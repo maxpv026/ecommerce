@@ -1,7 +1,5 @@
 "use client";
 
-import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
-import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence } from "framer-motion";
@@ -85,13 +83,6 @@ function SectionHead({ n, title, action }: { n: number; title: string; action?: 
   );
 }
 
-/** Short, stable key for a basket's contents (djb2) — keeps sessionStorage keys small. */
-function basketHash(text: string): string {
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-}
-
 export default function CheckoutPage({ addresses: savedAddresses, products, fgas, payer: initialPayer, bankName }: CheckoutPageProps) {
   const t = useTranslations("Checkout");
   const tCart = useTranslations("Cart");
@@ -162,32 +153,9 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
     if (hydrated && needsFgas && !fgasCleared) router.replace("/cart");
   }, [hydrated, needsFgas, fgasCleared, router]);
 
-  // GA4 begin_checkout (lib/analytics): once per visit, after the stored
-  // basket has loaded — and not for a basket that is about to be sent back
-  // to the cart for its F-Gas certificate.
-  const checkoutTracked = useRef(false);
-  useEffect(() => {
-    if (checkoutTracked.current || !hydrated || items.length === 0 || (needsFgas && !fgasCleared)) return;
-    checkoutTracked.current = true;
-    const tracked = items.map((i) => cartItem(i, i.qty));
-    trackEvent("begin_checkout", { currency: "EUR", value: itemsValue(tracked), items: tracked });
-
-    // Google Ads "Begin Checkout (Secondary)": once per basket per tab session,
-    // so a refresh or coming back from the cart with the same basket doesn't
-    // count again. Value = the basket's net total (ex VAT: gas + deposit +
-    // shipping), the same basis as the B2B Purchase conversion.
-    const live = new Map(products.map((p) => [p.sku, p]));
-    const { total: grossTotal, vat: basketVat } = calculateCartTotals(items.map((i) => pricingLineFor(i, quote ? null : live.get(i.sku))));
-    const basketKey = `${quote?.id ?? "cart"}:${items.map((i) => `${i.sku}x${i.qty}`).sort().join(",")}`;
-    const dedupeKey = `gads_begin_checkout_${basketHash(basketKey)}`;
-    try {
-      if (window.sessionStorage.getItem(dedupeKey)) return;
-      window.sessionStorage.setItem(dedupeKey, "1");
-    } catch {
-      // Storage blocked: the component-level ref above still limits it to one per visit.
-    }
-    sendAdsConversion(ADS_SEND_TO.beginCheckout, { value: grossTotal - basketVat });
-  }, [hydrated, items, needsFgas, fgasCleared, products, quote]);
+  // GA4 begin_checkout + Ads "Begin Checkout" fire on the cart's checkout
+  // CTA (lib/adsConversions trackBeginCheckout), not here: guests are sent to
+  // /auth before this page ever mounts.
   const totalLines = shownItems.map((i) => pricingLineFor(i, quote ? null : bySku.get(i.sku)));
   const { count, subtotal, depositUnits, deposit, shipping, vat, total } = calculateCartTotals(totalLines);
 

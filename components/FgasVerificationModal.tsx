@@ -7,6 +7,9 @@ import { useSession } from "next-auth/react";
 import { ArrowRight, Check, Clock, FileText, Loader2, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Upload, X } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useFgasModal } from "@/lib/fgasModalEvents";
+import { trackBeginCheckout } from "@/lib/adsConversions";
+import { calculateCartTotals, pricingLineFor } from "@/lib/cart";
+import { useCartStore } from "@/lib/store/cart";
 import { FGAS_MAX_BYTES, daysUntil, isAcceptedFgasFile, type VerifyFgasErrorCode, type VerifyFgasEvent, type VerifyFgasResponse, type VerifyFgasResult } from "@/lib/fgas";
 import FgasChecklist, { flagOf } from "./fgas/FgasChecklist";
 
@@ -350,7 +353,16 @@ function Dialog() {
                 type="button"
                 onClick={() => {
                   hide();
-                  if (source === "cart") router.push("/checkout");
+                  if (source === "cart") {
+                    // The certificate just cleared the cart's checkout lock: this
+                    // button is the cart's "proceed to checkout" CTA (same once-per-
+                    // basket guard as CartPage). Net total from the basket's own
+                    // price snapshot — checkout re-prices from the catalog anyway.
+                    const { items, quote } = useCartStore.getState();
+                    const { total, vat } = calculateCartTotals(items.map((i) => pricingLineFor(i, null)));
+                    trackBeginCheckout(items, { valueNet: total - vat, quoteId: quote?.id });
+                    router.push("/checkout");
+                  }
                 }}
                 data-fgas-done
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-emerald-600 text-[14px] font-semibold text-white hover:bg-emerald-500"

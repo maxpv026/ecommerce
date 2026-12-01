@@ -42,7 +42,7 @@ export default function ComplianceCard({ lines, detected, countryNames }: Props)
 
 
   return (
-    <div className={SUMMARY_CARD} data-sds-card>
+    <div className={SUMMARY_CARD} data-sds-card data-track-contact="off">
       {/* ── Emergency ── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={`${EYEBROW} flex items-center gap-1.5`}>
