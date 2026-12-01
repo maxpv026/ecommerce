@@ -1,6 +1,7 @@
 import Script from "next/script";
 // The key the cookie banner (components/analytics/CookieConsent) writes: "granted" | "denied".
 import { CONSENT_STORAGE_KEY } from "@/lib/consent";
+import { ADS_TAG_ID } from "@/lib/adsConversions";
 
 /**
  * Google Tag Manager container GTM-T6377ZDK, loaded once from the locale
@@ -22,6 +23,13 @@ import { CONSENT_STORAGE_KEY } from "@/lib/consent";
  * E-commerce events are pushed to the dataLayer in the GA4 object format
  * (lib/analytics trackEvent), which is what GTM's "Custom Event" triggers and
  * GA4 event tags read.
+ *
+ * Google Ads conversions (lib/adsConversions) do NOT go through the
+ * container: GTM-T6377ZDK has no AW-18597677644 Google tag, so a
+ * gtag('event', 'conversion', …) sitting in the dataLayer reached nobody and
+ * all four actions read "Misconfigured" in Google Ads. The Google tag itself
+ * (gtag.js?id=AW-18597677644) is loaded here and configured in INIT — after
+ * the Consent Mode defaults — so it reads those conversion events directly.
  */
 export const GTM_ID = "GTM-T6377ZDK";
 
@@ -55,7 +63,7 @@ try {
   }
 } catch (e) {}
 gtag('js', new Date());
-gtag('config', '${GTM_ID}');
+gtag('config', '${ADS_TAG_ID}');
 window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 `.trim();
 
@@ -70,6 +78,8 @@ export default function GoogleTagManager() {
   return (
     <>
       <Script id="gtm-loader" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+      {/* The Google Ads tag. Commands queued in the dataLayer before it arrives (consent, config, early conversions) run when it loads. */}
+      <Script id="gads-gtag" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${ADS_TAG_ID}`} />
     </>
   );
 }

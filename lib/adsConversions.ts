@@ -8,6 +8,9 @@
  * without changing what Smart Bidding chases. Keep them Secondary in
  * Google Ads → Goals → Conversions.
  */
+/** The Google tag (gtag.js) for the Ads account; loaded by components/analytics/GoogleTagManager. */
+export const ADS_TAG_ID = "AW-18597677644";
+
 export const ADS_SEND_TO = {
   purchase: "AW-18597677644/LZviCJSzl8AdEMyUiKRF",
   addToCart: "AW-18597677644/XB1VCMXHrcEdEMyUiKRF",

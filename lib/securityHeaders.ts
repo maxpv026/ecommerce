@@ -41,17 +41,18 @@
  */
 // Google Tag Manager (GTM-T6377ZDK, components/analytics/GoogleTagManager)
 // and the tags the container runs — Google's documented CSP hosts for GA4
-// and for Google Ads (the container has an Ads tag, AW-18597677644: its
-// consent-mode ping goes to pagead2.googlesyndication.com, and once consent
-// is granted it also uses doubleclick / googleadservices / www.google.com).
+// and for Google Ads (the Google tag AW-18597677644 loaded beside the
+// container: its consent-mode ping goes to pagead2.googlesyndication.com,
+// and once consent is granted it also uses doubleclick / googleadservices /
+// www.google.com, plus ad.doubleclick.net/ccm/s/collect for an image/beacon).
 // The two preview hosts let GTM's Preview / Tag Assistant debug the
 // container on the live site. Any OTHER vendor added inside GTM (LinkedIn,
 // Meta, …) needs its own hosts here, or the browser blocks it.
 const GOOGLE_ADS = ["https://www.googleadservices.com", "https://googleads.g.doubleclick.net", "https://www.google.com"];
 const GOOGLE_TAG = {
   script: ["https://*.googletagmanager.com", "https://tagmanager.google.com", ...GOOGLE_ADS],
-  img: ["https://*.google-analytics.com", "https://*.googletagmanager.com", "https://ssl.gstatic.com", "https://www.gstatic.com", "https://pagead2.googlesyndication.com", ...GOOGLE_ADS],
-  connect: ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com", "https://pagead2.googlesyndication.com", ...GOOGLE_ADS],
+  img: ["https://*.google-analytics.com", "https://*.googletagmanager.com", "https://ssl.gstatic.com", "https://www.gstatic.com", "https://pagead2.googlesyndication.com", "https://ad.doubleclick.net", ...GOOGLE_ADS],
+  connect: ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com", "https://pagead2.googlesyndication.com", "https://ad.doubleclick.net", ...GOOGLE_ADS],
   frame: ["https://www.googletagmanager.com", "https://td.doubleclick.net", "https://bid.g.doubleclick.net"],
   style: ["https://tagmanager.google.com", "https://fonts.googleapis.com"],
   font: ["https://fonts.gstatic.com"],
