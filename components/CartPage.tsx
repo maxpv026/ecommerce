@@ -144,10 +144,15 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     const product = bySku.get(sku);
     return product && isPurchasable(product) ? product.stockQuantity : 0;
   };
+  // A line whose SKU is no longer in the listed catalog was archived (or
+  // deleted) after it was added: it is blocked too — checkout would answer
+  // PRODUCT_NOT_FOUND.
   const blockedLines = shownItems.filter((i) => {
     const product = bySku.get(i.sku);
-    return product ? !isPurchasable(product) || !(product.pricePerKg > 0) : false;
+    return product ? !isPurchasable(product) || !(product.pricePerKg > 0) : true;
   });
+  const removedLines = blockedLines.filter((i) => !bySku.has(i.sku));
+  const unavailableLines = blockedLines.filter((i) => bySku.has(i.sku));
   const quoteLines = blockedLines.flatMap((i) => {
     const product = bySku.get(i.sku);
     return product && isQuoteOnly(product) ? [{ product, qty: i.qty }] : [];
@@ -774,12 +779,14 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="m-0 text-[13px] font-semibold leading-[1.35] text-red-700 dark:text-red-300">
-                              {quoteLines.length > 0 ? tProducts("onOrder") : tProducts("outOfStockNotice")}
+                              {quoteLines.length > 0 ? tProducts("onOrder") : removedLines.length > 0 && unavailableLines.length === 0 ? t("cartRemovedTitle") : tProducts("outOfStockNotice")}
                             </p>
                             <p className="mb-0 mt-1 text-[11.5px] leading-[1.5] text-slate-600 dark:text-ink-muted">
-                              {quoteLines.length > 0
-                                ? t("cartQuoteOnlyBody", { items: blockedLines.map((l) => l.name).join(", ") })
-                                : t("cartOosBody", { items: blockedLines.map((l) => l.name).join(", ") })}
+                              {removedLines.length > 0 && <span className="block" data-cart-removed>{t("cartRemovedBody", { items: removedLines.map((l) => l.name).join(", ") })}</span>}
+                              {unavailableLines.length > 0 &&
+                                (quoteLines.length > 0
+                                  ? t("cartQuoteOnlyBody", { items: unavailableLines.map((l) => l.name).join(", ") })
+                                  : t("cartOosBody", { items: unavailableLines.map((l) => l.name).join(", ") }))}
                             </p>
                             {quoteLines.length > 0 && (
                               <div className="mt-2.5 flex flex-wrap gap-1.5">

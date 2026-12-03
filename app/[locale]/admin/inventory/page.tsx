@@ -27,7 +27,7 @@ export default async function AdminInventoryPage({ params }: AdminInventoryPageP
   // One shared gate for every admin route — see lib/admin/guardAdmin.
   const admin = await guardAdmin(params, "inventory.view");
 
-  const [all, waiting] = await Promise.all([
+  const [all, waiting, orderRefs, quoteRefs] = await Promise.all([
     prisma.product.findMany({
       select: {
         id: true,
@@ -48,15 +48,34 @@ export default async function AdminInventoryPage({ params }: AdminInventoryPageP
     }),
     // One grouped query rather than a count per product.
     prisma.stockSubscription.groupBy({ by: ["productId"], where: { notified: false }, _count: { _all: true } }),
+    // History behind each archived row: why it was kept, and what a restore brings back.
+    prisma.orderItem.groupBy({ by: ["productId"], where: { product: { archivedAt: { not: null } } }, _count: { _all: true } }),
+    prisma.quoteItem.groupBy({ by: ["productId"], where: { product: { archivedAt: { not: null } } }, _count: { _all: true } }),
   ]);
+  const waitingFor = new Map(waiting.map((row) => [row.productId, row._count._all]));
+  const ordersFor = new Map(orderRefs.map((r) => [r.productId, r._count._all]));
+  const quotesFor = new Map(quoteRefs.map((r) => [r.productId, r._count._all]));
 
-  // Archived sizes (deleted, but kept for their order/quote history) are off
+  // Archived products (hidden from the shop, kept for their history) are off
   // the families; they get their own list with a Restore button.
   const products = all.filter((p) => p.archivedAt === null);
   const archived: ArchivedSize[] = all
     .filter((p) => p.archivedAt !== null)
-    .map((p) => ({ id: p.id, sku: p.sku, name: p.name, variant: p.weight, archivedAt: p.archivedAt!.toISOString() }));
-  const waitingFor = new Map(waiting.map((row) => [row.productId, row._count._all]));
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }) || a.weightKg - b.weightKg)
+    .map((p) => ({
+      id: p.id,
+      sku: p.sku,
+      name: p.name,
+      variant: p.weight,
+      archivedAt: p.archivedAt!.toISOString(),
+      stockQuantity: p.stockQuantity,
+      pricePerKg: p.pricePerKg,
+      weightKg: p.weightKg,
+      perUnit: !isPricedPerKg(p.category),
+      orders: ordersFor.get(p.id) ?? 0,
+      quotes: quotesFor.get(p.id) ?? 0,
+      waitlistCount: waitingFor.get(p.id) ?? 0,
+    }));
 
   // Every listed product lands in exactly one family card — this page is the
   // single stock screen, so nothing may fall outside it.

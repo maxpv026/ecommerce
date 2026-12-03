@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -20,11 +20,10 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Trash2,
   X,
 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { deleteProductSize, restoreProductSize, setVariantFamily, upsertVariant, type VariantInputData } from "@/lib/actions/inventory";
+import { archiveProduct, restoreProductSize, setVariantFamily, upsertVariant, type VariantInputData } from "@/lib/actions/inventory";
 import { updateInventory } from "@/lib/actions/adminInventory";
 import { CONTAINER_TYPES, isContainerType, type ContainerType } from "@/lib/productFamily";
 import { cylinderGasPrice, perKgFromCylinderPrice } from "@/lib/pricing";
@@ -36,7 +35,12 @@ import { cylinderGasPrice, perKgFromCylinderPrice } from "@/lib/pricing";
  * sizes (with the per-size breakdown), net kg on hand, people waiting, and
  * the price range. Expanding it shows each size — one Product row — with its
  * name, SKU, container, net weight, €/kg ↔ cylinder price (kept in sync),
- * deposit and stock, plus add / move / delete.
+ * deposit and stock, plus add / move / archive.
+ *
+ * Status tabs: Active (the families), Archived (hidden from the shop, with
+ * Restore) and All. Archiving is a soft delete (lib/actions/inventory
+ * archiveProduct): the product leaves every storefront read and its page
+ * 404s, while orders, invoices, quotes and its waitlist keep the row.
  *
  * Totals are computed from the drafts, so a stepper click moves the card's
  * total before anything is saved; "Unsaved" marks what has not been written.
@@ -79,13 +83,21 @@ export interface InventoryFamily {
   sizes: InventorySize[];
 }
 
-/** A deleted size kept for its order/quote history. */
+/** A product hidden from the shop (Product.archivedAt), kept with its history. */
 export interface ArchivedSize {
   id: string;
   sku: string;
   name: string;
   variant: string;
   archivedAt: string;
+  stockQuantity: number;
+  pricePerKg: number;
+  weightKg: number;
+  perUnit: boolean;
+  /** Order lines / quote lines that reference it. */
+  orders: number;
+  quotes: number;
+  waitlistCount: number;
 }
 
 interface Draft {
@@ -100,6 +112,7 @@ interface Draft {
 }
 
 type Filter = "all" | "out" | "waitlist";
+type Status = "active" | "archived" | "all";
 
 const CARD =
   "rounded-[20px] border border-slate-900/[.07] bg-white/70 backdrop-blur-xl backdrop-saturate-150 dark:border-white/[.08] dark:bg-white/[.04]";
@@ -108,7 +121,7 @@ const INPUT =
 const LABEL = "mb-1 block text-[10px] font-semibold tracking-[.06em] text-slate-400 uppercase dark:text-slate-500";
 const PILL = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold tabular-nums whitespace-nowrap";
 // Fixed actions column, so the header row (which has no buttons) lines up with the rows.
-const ROW_GRID = "md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,.95fr)_minmax(0,1.55fr)_minmax(0,1fr)_212px] md:items-start md:gap-3";
+const ROW_GRID = "md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,.95fr)_minmax(0,1.55fr)_minmax(0,1fr)_252px] md:items-start md:gap-3";
 
 /** Numbers as typed: comma or dot decimals; blank → NaN. */
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(",", ".")));
@@ -177,7 +190,8 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
   const [adding, setAdding] = useState<Record<string, Draft>>({});
   const [familyDrafts, setFamilyDrafts] = useState<Record<string, string>>({});
   const [moreOpen, setMoreOpen] = useState<string | null>(null);
-  const [armedDelete, setArmedDelete] = useState<string | null>(null);
+  const [confirmArchive, setConfirmArchive] = useState<{ id: string; sku: string; name: string } | null>(null);
+  const [status, setStatus] = useState<Status>("active");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -326,20 +340,27 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
     });
   };
 
-  const remove = (row: InventorySize) => {
-    if (armedDelete !== row.id) return setArmedDelete(row.id);
-    setArmedDelete(null);
-    run(`delete:${row.id}`, async () => {
-      const result = await deleteProductSize(row.id);
+  /** Confirmed in the dialog: hide the product from the shop (soft delete). */
+  const archive = (target: { id: string; sku: string }) => {
+    setConfirmArchive(null);
+    run(`archive:${target.id}`, async () => {
+      const result = await archiveProduct(target.id);
       if (!result.ok) {
         toast.error(result.error);
         return false;
       }
-      const dropped = result.waitlistDropped > 0 ? ` ${t("waitlistDropped", { count: result.waitlistDropped })}` : "";
-      toast.success((result.mode === "deleted" ? t("deletedSku", { sku: result.sku }) : t("archivedSku", { sku: result.sku })) + dropped);
+      toast.success(t("archivedSku", { sku: result.sku }));
       return true;
     });
   };
+
+  // Esc closes the confirmation.
+  useEffect(() => {
+    if (!confirmArchive) return;
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setConfirmArchive(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmArchive]);
 
   const restore = (size: ArchivedSize) =>
     run(`restore:${size.id}`, async () => {
@@ -389,7 +410,8 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
   );
 
   const needle = query.trim().toLowerCase();
-  const visible = families.filter((f) => {
+  const visibleArchived = archived.filter((a) => !needle || a.name.toLowerCase().includes(needle) || a.sku.toLowerCase().includes(needle));
+  const visible = (status === "archived" ? [] : families).filter((f) => {
     if (filter === "out" && !savedOut(f)) return false;
     if (filter === "waitlist" && !savedWaiting(f)) return false;
     if (!needle) return true;
@@ -539,6 +561,39 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
     </div>
   );
 
+  /** What a buyer can do with this size right now (saved figures): add to cart, or only request a quote. */
+  const salePill = (stock: number, pricePerKg: number, sku: string) => {
+    const cart = stock > 0 && pricePerKg > 0;
+    return (
+      <span
+        data-sale-status={sku}
+        data-sale-mode={cart ? "cart" : "quote"}
+        className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${cart ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-sky-500/15 text-sky-800 dark:text-sky-300"}`}
+      >
+        {cart ? t("rowCart") : t("rowQuote")}
+        {!cart && !(pricePerKg > 0) && ` · ${t("priceOnRequest")}`}
+      </span>
+    );
+  };
+
+  const archiveButton = (row: { id: string; sku: string; name: string }) => {
+    const archiving = pending && busy === `archive:${row.id}`;
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirmArchive({ id: row.id, sku: row.sku, name: row.name })}
+        disabled={archiving}
+        data-archive-product={row.sku}
+        aria-label={t("archiveFor", { sku: row.sku })}
+        title={t("archiveFor", { sku: row.sku })}
+        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-red-500/30 px-2.5 text-[12px] font-semibold text-red-600 transition-colors hover:bg-red-500/[.08] disabled:opacity-40 dark:text-red-400"
+      >
+        {archiving ? <Loader2 size={13} className="animate-spin" /> : <Archive size={14} strokeWidth={2.1} />}
+        {t("archive")}
+      </button>
+    );
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────
   return (
     <div className="flex-1 bg-slate-50 dark:bg-canvas">
@@ -560,6 +615,12 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
               <BellRing size={13} strokeWidth={2.2} />
               {t("waiting", { count: counts.waiting })}
             </span>
+            {archived.length > 0 && (
+              <span className={`${PILL} border-slate-900/[.1] bg-white/70 text-slate-500 dark:border-white/10 dark:bg-white/[.05] dark:text-slate-400`} data-stat-archived={archived.length}>
+                <Archive size={13} strokeWidth={2.2} />
+                {t("statArchived", { count: archived.length })}
+              </span>
+            )}
           </div>
         </header>
 
@@ -598,7 +659,32 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
             />
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            {/* max-w-full + its own horizontal scroll: three nowrap filters are wider than a phone. */}
+            {/* Shop status: what buyers can see (Active), what is hidden (Archived), or both. */}
+            <div role="radiogroup" aria-label={t("statusLabel")} className="flex max-w-full overflow-x-auto rounded-[12px] border border-slate-900/[.1] bg-white/70 p-0.5 [scrollbar-width:none] dark:border-white/[.12] dark:bg-white/[.04]" data-status-tabs>
+              {(
+                [
+                  ["active", t("statusActive"), counts.sizes],
+                  ["archived", t("statusArchived"), archived.length],
+                  ["all", t("statusAll"), counts.sizes + archived.length],
+                ] as const
+              ).map(([value, label, count]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={status === value}
+                  onClick={() => setStatus(value)}
+                  data-status={value}
+                  className={`h-9 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
+                    status === value ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"
+                  }`}
+                >
+                  {label} <span className="opacity-60 tabular-nums">{count}</span>
+                </button>
+              ))}
+            </div>
+            {status !== "archived" && (
+            /* max-w-full + its own horizontal scroll: three nowrap filters are wider than a phone. */
             <div role="radiogroup" aria-label={t("filterLabel")} className="flex max-w-full overflow-x-auto rounded-[12px] border border-slate-900/[.1] bg-white/70 p-0.5 [scrollbar-width:none] dark:border-white/[.12] dark:bg-white/[.04]">
               {(
                 [
@@ -622,6 +708,8 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
                 </button>
               ))}
             </div>
+            )}
+            {status !== "archived" && (
             <button
               type="button"
               onClick={() => setExpanded(allOpen ? new Set() : new Set(visible.map((f) => f.id)))}
@@ -631,12 +719,13 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
               {allOpen ? <ChevronsDownUp size={14} /> : <ChevronsUpDown size={14} />}
               {allOpen ? t("collapseAll") : t("expandAll")}
             </button>
+            )}
           </div>
         </div>
 
         {/* ── Families ── */}
         <div className="flex flex-col gap-3">
-          {visible.length === 0 && <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{t("noResults")}</div>}
+          {status !== "archived" && visible.length === 0 && <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{t("noResults")}</div>}
           {visible.map((family) => {
             const s = summarize(family);
             const open = expanded.has(family.id);
@@ -737,8 +826,6 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
                           const dirty = isDirty(row);
                           const rowBusy = pending && (busy === row.id || familyBusy);
                           const moveBusy = pending && busy === `move:${row.id}`;
-                          const deleteBusy = pending && busy === `delete:${row.id}`;
-                          const armed = armedDelete === row.id;
                           const showMore = moreOpen === row.id;
                           return (
                             <div key={row.id} className="border-b border-slate-900/[.06] px-4 py-3.5 last:border-b-0 dark:border-white/[.06]" data-variant-row={row.sku} data-dirty={dirty}>
@@ -751,6 +838,7 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
                                     <div className="mt-1 text-[11.5px] text-slate-500 dark:text-slate-400">
                                       {t("unitPriceNote", { price: eur(cylinderGasPrice(row.pricePerKg, row.weightKg)) })}
                                     </div>
+                                    <div className="mt-1.5">{salePill(row.stockQuantity, row.pricePerKg, row.sku)}</div>
                                   </div>
                                   {stockStepper(row, draft, rowBusy)}
                                   <div className="flex items-center gap-2 self-end">
@@ -763,6 +851,7 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
                                       {pending && busy === row.id && <Loader2 size={13} className="animate-spin" />}
                                       {t("save")}
                                     </button>
+                                    {canEditCatalog && archiveButton(row)}
                                   </div>
                                 </div>
                               ) : (
@@ -793,27 +882,14 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
                                       >
                                         <MoreHorizontal size={15} />
                                       </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => remove(row)}
-                                        onBlur={() => setArmedDelete((id) => (id === row.id ? null : id))}
-                                        disabled={deleteBusy}
-                                        data-delete-size={row.sku}
-                                        aria-label={armed ? t("confirmDeleteFor", { sku: row.sku }) : t("deleteFor", { sku: row.sku })}
-                                        title={t("deleteHint")}
-                                        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border transition-colors disabled:opacity-40 ${
-                                          armed ? "border-red-600 bg-red-600 px-3 text-[12px] font-semibold text-white hover:bg-red-700" : "w-9 border-red-500/30 text-red-600 hover:bg-red-500/[.08] dark:text-red-400"
-                                        }`}
-                                      >
-                                        {deleteBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={14} strokeWidth={2.1} />}
-                                        {armed && t("confirmDelete")}
-                                      </button>
+                                      {archiveButton(row)}
                                       </>)}
                                     </div>
                                   </div>
 
-                                  {(dirty || row.crmManaged) && (
+                                  {(
                                     <div className="mt-2 flex flex-wrap items-center gap-2">
+                                      {salePill(row.stockQuantity, row.pricePerKg, row.sku)}
                                       {dirty && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300" data-unsaved>{t("unsaved")}</span>}
                                       {row.crmManaged && <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">{t("crmManaged")}</span>}
                                     </div>
@@ -918,31 +994,88 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
           })}
         </div>
 
-        {/* ── Archived sizes ── */}
-        {canEditCatalog && archived.length > 0 && (
-          <div className={`${CARD} mt-8 p-4 md:p-5`} data-archived-sizes>
+        {/* ── Archived (hidden from the shop) ── */}
+        {status !== "active" && (
+          <div className={status === "all" ? "mt-8" : ""} data-archived-sizes>
             <div className="mb-1 flex items-center gap-2 text-[14px] font-semibold tracking-[-.02em]">
               <Archive size={15} strokeWidth={2} /> {t("archivedTitle")}
             </div>
             <p className="m-0 mb-3 text-[12px] leading-[1.55] text-slate-500 dark:text-slate-400">{t("archivedBody")}</p>
-            <div className="flex flex-col gap-2">
-              {archived.map((size) => {
-                const restoring = pending && busy === `restore:${size.id}`;
-                return (
-                  <div key={size.id} className="flex flex-wrap items-center gap-3 rounded-[13px] border border-slate-900/[.06] px-3 py-2.5 dark:border-white/[.06]" data-archived-row={size.sku}>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-semibold">{size.name}</div>
-                      <div className="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {size.sku} · {size.variant} · {t("archivedOn", { date: format.dateTime(new Date(size.archivedAt), { dateStyle: "medium" }) })}
+            {visibleArchived.length === 0 ? (
+              <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{archived.length === 0 ? t("archivedEmpty") : t("noResults")}</div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {visibleArchived.map((size) => {
+                  const restoring = pending && busy === `restore:${size.id}`;
+                  const price = size.pricePerKg > 0 ? (size.perUnit ? eur(size.pricePerKg) : `${eur(cylinderGasPrice(size.pricePerKg, size.weightKg))} · ${eur(size.pricePerKg)}/kg`) : t("priceOnRequest");
+                  return (
+                    <div
+                      key={size.id}
+                      className="flex flex-wrap items-center gap-3 rounded-[14px] border border-dashed border-slate-900/[.14] bg-slate-900/[.02] px-3.5 py-3 text-slate-500 dark:border-white/[.12] dark:bg-white/[.02] dark:text-slate-400"
+                      data-archived-row={size.sku}
+                    >
+                      <div className="min-w-0 flex-1 opacity-80">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-[13px] font-semibold text-slate-700 dark:text-slate-300">{size.name}</span>
+                          <span className="rounded-md bg-slate-900/[.08] px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-slate-600 uppercase dark:bg-white/[.1] dark:text-slate-300" data-archived-badge>
+                            {t("archivedBadge")}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 truncate font-mono text-[11px]">
+                          {size.sku} · {size.variant} · {t("archivedOn", { date: format.dateTime(new Date(size.archivedAt), { dateStyle: "medium" }) })}
+                        </div>
+                        <div className="mt-0.5 text-[11.5px] tabular-nums" data-archived-facts>
+                          {[t("inStock", { count: size.stockQuantity }), price, t("historyCounts", { orders: size.orders, quotes: size.quotes }), size.waitlistCount > 0 ? t("waiting", { count: size.waitlistCount }) : null].filter(Boolean).join(" · ")}
+                        </div>
                       </div>
+                      {canEditCatalog && (
+                        <button type="button" onClick={() => restore(size)} disabled={restoring} data-restore-size={size.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-900/[.14] bg-white/80 px-3 text-[12px] font-semibold text-slate-800 hover:bg-white disabled:opacity-40 dark:border-white/[.14] dark:bg-white/[.06] dark:text-slate-100">
+                          {restoring ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} strokeWidth={2.1} />}
+                          {t("restore")}
+                        </button>
+                      )}
                     </div>
-                    <button type="button" onClick={() => restore(size)} disabled={restoring} data-restore-size={size.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-900/[.12] px-3 text-[12px] font-semibold disabled:opacity-40 dark:border-white/[.14]">
-                      {restoring ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} strokeWidth={2.1} />}
-                      {t("restore")}
-                    </button>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Archive confirmation ── */}
+        {confirmArchive && (
+          <div className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm md:items-center" onClick={() => setConfirmArchive(null)} data-archive-dialog-backdrop>
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="archive-dialog-title"
+              aria-describedby="archive-dialog-body"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[460px] rounded-[20px] bg-white p-5 shadow-[0_40px_100px_-30px_rgba(2,4,10,.6)] dark:bg-[#141518]"
+              data-archive-dialog={confirmArchive.sku}
+            >
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[12px] bg-red-500/[.1] text-red-600 dark:text-red-400">
+                  <Archive size={18} strokeWidth={2} />
+                </span>
+                <div className="min-w-0">
+                  <h2 id="archive-dialog-title" className="m-0 text-[16px] font-semibold tracking-[-.02em]">
+                    {t("archiveDialogTitle", { name: confirmArchive.name, sku: confirmArchive.sku })}
+                  </h2>
+                  <p id="archive-dialog-body" className="m-0 mt-1.5 text-[13px] leading-[1.55] text-slate-600 dark:text-slate-300">
+                    {t("archiveDialogBody")}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setConfirmArchive(null)} autoFocus className="h-10 rounded-[11px] px-4 text-[13px] font-semibold text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]" data-archive-cancel>
+                  {t("cancel")}
+                </button>
+                <button type="button" onClick={() => archive(confirmArchive)} className="inline-flex h-10 items-center gap-1.5 rounded-[11px] bg-red-600 px-4 text-[13px] font-semibold text-white hover:bg-red-700" data-archive-confirm>
+                  <Archive size={14} strokeWidth={2.2} />
+                  {t("archiveDialogConfirm")}
+                </button>
+              </div>
             </div>
           </div>
         )}

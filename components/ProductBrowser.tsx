@@ -135,6 +135,10 @@ export default function ProductBrowser({ products, searchTerm }: ProductBrowserP
   }, [products, filters, sort, aiSkus]);
 
   const count = (group: FacetGroup, value: string) => facetCount(products, filters, group, value);
+  // An option nothing in the catalog has (an archived category, a stock state
+  // that no longer occurs) isn't offered at all; one the OTHER filters narrow
+  // to 0 stays, disabled. An active option always stays so it can be cleared.
+  const inCatalog = (group: FacetGroup, value: string) => facetCount(products, EMPTY_FILTERS, group, value) > 0;
   const label = (group: FacetGroup, value: string): string =>
     group === "use"
       ? t(`use_${value}`)
@@ -270,17 +274,22 @@ export default function ProductBrowser({ products, searchTerm }: ProductBrowserP
                   </div>
                   {/* Use case (was a pill row above the grid): single-choice, same state and counts. */}
                   <FacetSection title={t("useLabel")}>
-                    {USE_CASES.map((u) => (
+                    {USE_CASES.filter((u) => filters.use === u || inCatalog("use", u)).map((u) => (
                       <FacetOption key={u} label={t(`use_${u}`)} count={count("use", u)} on={filters.use === u} onClick={() => setGroup("use", u)} data={`use:${u}`} />
                     ))}
                   </FacetSection>
-                  {groups.map(({ group, title, values }) => (
-                    <FacetSection key={group} title={title}>
-                      {values.map((v) => (
-                        <FacetOption key={v} label={label(group, v)} count={count(group, v)} on={filters[group].includes(v)} onClick={() => setGroup(group, v)} data={`${group}:${v}`} />
-                      ))}
-                    </FacetSection>
-                  ))}
+                  {groups.map(({ group, title, values }) => {
+                    const shownValues = values.filter((v) => filters[group].includes(v) || inCatalog(group, v));
+                    // A group with a single possible answer filters nothing.
+                    if (shownValues.length < 2 && !shownValues.some((v) => filters[group].includes(v))) return null;
+                    return (
+                      <FacetSection key={group} title={title}>
+                        {shownValues.map((v) => (
+                          <FacetOption key={v} label={label(group, v)} count={count(group, v)} on={filters[group].includes(v)} onClick={() => setGroup(group, v)} data={`${group}:${v}`} />
+                        ))}
+                      </FacetSection>
+                    );
+                  })}
                   <FacetSection title={t("fGas")} last>
                     {visibleMarks.map((m) => (
                       <FacetOption key={m} label={m.replace(/^R/, "R-")} mono count={count("marks", m)} on={filters.marks.includes(m)} onClick={() => setGroup("marks", m)} data={`marks:${m}`} />

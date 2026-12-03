@@ -70,8 +70,10 @@ export type VariantInputData = z.input<typeof VariantInput>;
 
 function refresh() {
   revalidatePath("/[locale]/admin/inventory", "page");
-  revalidatePath("/[locale]/products", "page");
-  revalidatePath("/[locale]/products/[id]", "page");
+  // Every storefront page that lists or links products, in every locale.
+  for (const page of ["/[locale]", "/[locale]/products", "/[locale]/products/[id]", "/[locale]/categories", "/[locale]/search", "/[locale]/compliance/sds"]) {
+    revalidatePath(page, "page");
+  }
   revalidateTag(CATALOG_COUNTS_TAG, "max");
   // Sizes, prices, families, archive state: the storefront catalog changes now.
   expireCatalog();
@@ -242,71 +244,40 @@ export async function setVariantFamily(raw: z.input<typeof FamilyInput>): Promis
   return { ok: true, familyKey };
 }
 
-export type DeleteSizeResult =
-  | { ok: true; sku: string; mode: "deleted" | "archived"; orders: number; quotes: number; waitlistDropped: number }
-  | Failure;
+export type ArchiveResult = { ok: true; sku: string; orders: number; quotes: number } | Failure;
 
 const ProductId = z.string().trim().min(1).max(64);
 
 /**
- * Removes a size from the catalog.
+ * Removes a product from the shop — always a soft delete (Product.archivedAt),
+ * never a DELETE, whatever its history:
  *
- * - No order or quote has ever referenced it → the row is deleted. Its
- *   waitlist and restock alerts go with it (both cascade).
- * - It has history → it is ARCHIVED, never deleted: OrderItem and QuoteItem
- *   point at the row, and an invoice, a delivery note or the F-Gas logbook
- *   reading a past order must still find the product it sold. Archived rows
- *   vanish from every catalog read (LISTED), so it can no longer be found,
- *   quoted or bought, and its pending waitlist is dropped — nobody can be
- *   promised a restock of something that's no longer sold.
- *
- * The delete itself is guarded by the database too: QuoteItem is RESTRICT
- * and OrderItem has no cascade, so an order placed between the count and
- * the delete fails the delete (P2003) and the size is archived instead.
+ * - Every catalog read filters on LISTED, so it disappears from the catalogue,
+ *   search, categories, quotes and the AI tools, its page returns 404, and
+ *   checkout refuses it (PRODUCT_NOT_FOUND; the cart flags the line first).
+ * - OrderItem, QuoteItem, invoices, the F-Gas logbook, favourites and the
+ *   back-in-stock waitlist keep pointing at the same row, so history is
+ *   intact and a restore is a true undo — stock, price and waitlist as they
+ *   were. (No restock email goes out while it is archived: lib/inventory.)
  */
-export async function deleteProductSize(productId: string): Promise<DeleteSizeResult> {
+export async function archiveProduct(productId: string): Promise<ArchiveResult> {
   const denied = await admin();
   if (denied) return denied;
   const parsed = ProductId.safeParse(productId);
   if (!parsed.success) return { ok: false, error: "Unknown product." };
   const id = parsed.data;
 
-  const product = await prisma.product.findUnique({ where: { id, ...LISTED }, select: { sku: true } });
-  if (!product) return { ok: false, error: "That size no longer exists — refresh the page." };
-
-  const [orders, quotes] = await Promise.all([
-    prisma.orderItem.count({ where: { productId: id } }),
-    prisma.quoteItem.count({ where: { productId: id } }),
-  ]);
-
-  const archive = async () => {
-    const [claimed, dropped] = await prisma.$transaction([
-      prisma.product.updateMany({ where: { id, ...LISTED }, data: { archivedAt: new Date() } }),
-      prisma.stockSubscription.deleteMany({ where: { productId: id, notified: false } }),
-    ]);
-    return { claimed: claimed.count === 1, dropped: dropped.count };
-  };
-
   try {
-    if (orders === 0 && quotes === 0) {
-      try {
-        const waitlistDropped = await prisma.stockSubscription.count({ where: { productId: id, notified: false } });
-        await prisma.product.delete({ where: { id } });
-        refresh();
-        return { ok: true, sku: product.sku, mode: "deleted", orders, quotes, waitlistDropped };
-      } catch (error) {
-        const fkViolation = typeof error === "object" && error !== null && "code" in error && error.code === "P2003";
-        if (!fkViolation) throw error;
-        // History appeared between the count and the delete — keep the row.
-      }
-    }
-    const { claimed, dropped } = await archive();
-    if (!claimed) return { ok: false, error: "That size no longer exists — refresh the page." };
+    const product = await prisma.product.findUnique({ where: { id }, select: { sku: true, archivedAt: true } });
+    if (!product) return { ok: false, error: "That product no longer exists — refresh the page." };
+    const { count } = await prisma.product.updateMany({ where: { id, ...LISTED }, data: { archivedAt: new Date() } });
+    if (count === 0) return { ok: false, error: "That product is already archived — refresh the page." };
+    const [orders, quotes] = await Promise.all([prisma.orderItem.count({ where: { productId: id } }), prisma.quoteItem.count({ where: { productId: id } })]);
     refresh();
-    return { ok: true, sku: product.sku, mode: "archived", orders, quotes, waitlistDropped: dropped };
+    return { ok: true, sku: product.sku, orders, quotes };
   } catch (error) {
-    console.error("[inventory] deleteProductSize failed:", error);
-    return { ok: false, error: "Deleting the size failed. See the server log." };
+    console.error("[inventory] archiveProduct failed:", error);
+    return { ok: false, error: "Archiving failed. See the server log." };
   }
 }
 

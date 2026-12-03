@@ -44,7 +44,8 @@ export default function PopularSection({ products, onNotify }: { products: Store
           // One row that scrolls sideways on phones, edge to edge; wraps as before on wider screens.
           <div className="scrollbar-hide flex flex-wrap items-center gap-2 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4" data-popular-filters>
             <div role="tablist" aria-label={t("popularTitle")} className="flex flex-wrap items-center gap-2 max-sm:flex-none max-sm:flex-nowrap">
-              {TABS.map((id) => (
+              {/* A tab with nothing in it (no equipment listed) isn't offered. */}
+              {TABS.filter((id) => id === "all" || products.some((p) => inTab(p, id))).map((id) => (
                 <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-popular-tab={id} className={`${tab === id ? PILL_ON : PILL} max-sm:flex-none max-sm:whitespace-nowrap`}>
                   {tabLabel[id]}
                   <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === id ? "bg-white/15 dark:bg-slate-900/10" : "bg-slate-900/[.06] dark:bg-white/[.08]"}`}>

@@ -121,7 +121,9 @@ export async function applyInventoryUpdate(db: ProductDb, input: InventoryUpdate
     previousInStock: product.inStock,
     stockQuantity: updated.stockQuantity,
     inStock: updated.inStock,
-    cameBackInStock: !wasPurchasable && isPurchasable,
+    // An archived size is hidden from the shop: its waitlist is kept for a
+    // restore, but nobody is emailed about a product they can't open.
+    cameBackInStock: !wasPurchasable && isPurchasable && !product.archivedAt,
     pricePerKg: updated.pricePerKg,
     weightKg: updated.weightKg,
     previousPricePerKg: product.pricePerKg,

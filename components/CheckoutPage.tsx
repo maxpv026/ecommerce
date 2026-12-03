@@ -37,7 +37,8 @@ const ERROR_KEY: Record<string, string> = {
   FGAS_EXPIRED: "errorFgasExpired",
   INVALID_INPUT: "errorGeneric",
   ADDRESS_NOT_FOUND: "errorAddress",
-  PRODUCT_NOT_FOUND: "errorGeneric",
+  // A size archived since it was added to the cart.
+  PRODUCT_NOT_FOUND: "errorOutOfStock",
   OUT_OF_STOCK: "errorOutOfStock",
   PRICE_ON_REQUEST: "errorGeneric",
   QUOTE_INVALID: "errorQuote",

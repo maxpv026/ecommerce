@@ -51,7 +51,8 @@ export default function CategoryExplorer({ products }: { products: StoreProduct[
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" data-cat-grid>
-          {SECTORS.map((s) => {
+          {/* A sector with no listed product (no equipment today) has no card. */}
+          {SECTORS.filter((s) => sectorProducts(products, s).length > 0).map((s) => {
             const list = sectorProducts(products, s);
             const from = fromPerKg(list);
             const Icon = ICON[s];
