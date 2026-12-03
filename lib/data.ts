@@ -269,10 +269,10 @@ export const getFeaturedProducts = unstable_cache(
 
 /**
  * The gases the home hero can show, in dock order. Each has a 3D model in
- * public/ and at least one catalog row (R-448A and R-1234yf are sold but
- * have no model yet, so they are not in the dock).
+ * public/ and at least one catalog row (R-448A is sold but has no model
+ * yet, so it is not in the dock).
  */
-export const HOME_SHOWCASE_MARKS = ["R32", "R134a", "R410A", "R404A", "R407C", "R449A"] as const;
+export const HOME_SHOWCASE_MARKS = ["R32", "R134a", "R410A", "R404A", "R407C", "R449A", "R1234yf"] as const;
 export type HomeShowcaseMark = (typeof HOME_SHOWCASE_MARKS)[number];
 
 /** Heavier than this is a drum or tank, not a cylinder a buyer adds from the home page. */

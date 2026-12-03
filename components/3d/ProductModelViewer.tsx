@@ -15,6 +15,14 @@ import Image from "next/image";
 import { Canvas, useLoader, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
 import { DRACOLoader, GLTFLoader, MeshoptDecoder } from "three-stdlib";
+import MODEL_POSE from "@/lib/modelPose.json";
+
+/** Studio pose for a model URL ("/r1234yf.glb" → models.r1234yf), else the default. */
+function poseFor(src: string): [number, number, number] {
+  const name = src.split("/").pop()?.replace(/\.glb$/i, "").toLowerCase() ?? "";
+  const pose = (MODEL_POSE.models as Record<string, number[]>)[name] ?? MODEL_POSE.default;
+  return [pose[0] ?? 0, pose[1] ?? 0, pose[2] ?? 0];
+}
 import { Box3, Vector3 } from "three";
 import CanvasErrorBoundary from "./CanvasErrorBoundary";
 import { modelPathForProduct } from "@/lib/productMedia";
@@ -132,8 +140,9 @@ export function FittedModel({ src, onReady }: FittedModelProps) {
 
   return (
     // A slight lean off vertical reads as a deliberately posed studio shot
-    // rather than a perfectly upright render.
-    <group scale={scale} rotation={[0, 0.4, -0.2]}>
+    // rather than a perfectly upright render. Per-model pose: lib/modelPose
+    // (shared with the catalogue stills, scripts/render-model-images.mjs).
+    <group scale={scale} rotation={poseFor(src)}>
       <primitive object={object} position={offset} />
     </group>
   );

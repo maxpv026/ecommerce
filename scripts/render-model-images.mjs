@@ -10,9 +10,10 @@
 // way to rasterise them), then writes a trimmed, transparent WebP.
 //
 // Usage: node scripts/render-model-images.mjs [modelDir] [outDir]
+// Env:   PLAYWRIGHT_CHROMIUM_PATH (optional) — a Chromium / headless-shell binary to use.
 
 import { createServer } from "node:http";
-import { createReadStream, existsSync, readdirSync, mkdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -20,6 +21,14 @@ import sharp from "sharp";
 const ROOT = process.cwd();
 const [, , MODEL_DIR = path.join(ROOT, "public"), OUT_DIR = path.join(ROOT, "public/images/products")] =
   process.argv;
+
+/**
+ * Per-model pose, shared with the 3D viewer (lib/modelPose.json): the still
+ * shows the same side of the cylinder as the stage — e.g. r1234yf is turned
+ * so its handle guard doesn't cover the label.
+ */
+const POSE = JSON.parse(readFileSync(path.join(ROOT, "lib/modelPose.json"), "utf8"));
+const poseOf = (name) => POSE.models[name] ?? POSE.default;
 
 /** Square source render; Next/Image takes it down to card size. */
 const RENDER_SIZE = 1024;
@@ -76,7 +85,7 @@ hdr.dispose();
 const draco = new DRACOLoader().setDecoderPath("/public/draco/");
 const loader = new GLTFLoader().setDRACOLoader(draco);
 
-window.__renderModel = async (url) => {
+window.__renderModel = async (url, rotation) => {
   const gltf = await loader.loadAsync(url);
   const object = gltf.scene;
   object.updateWorldMatrix(true, true);
@@ -88,7 +97,7 @@ window.__renderModel = async (url) => {
 
   const group = new THREE.Group();
   group.scale.setScalar(longest > 0 ? FIT_SIZE / longest : 1);
-  group.rotation.set(0, 0.4, -0.2);
+  group.rotation.set(rotation[0], rotation[1], rotation[2]);
   object.position.copy(center.negate());
   group.add(object);
   scene.add(group);
@@ -157,6 +166,9 @@ async function main() {
   const server = await serve();
   const port = server.address().port;
   const browser = await chromium.launch({
+    // Same escape hatch as scripts/verify-*: point at an installed Chromium
+    // when the playwright package expects a build that isn't downloaded.
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   const page = await browser.newPage({ viewport: { width: RENDER_SIZE, height: RENDER_SIZE } });
@@ -169,7 +181,7 @@ async function main() {
 
   for (const model of models) {
     const name = path.basename(model, ".glb").toLowerCase();
-    const dataUrl = await page.evaluate((url) => window.__renderModel(url), `/models/${model}`);
+    const dataUrl = await page.evaluate(([url, rotation]) => window.__renderModel(url, rotation), [`/models/${model}`, poseOf(name)]);
     const png = Buffer.from(dataUrl.split(",")[1], "base64");
 
     const out = path.join(OUT_DIR, `${name}.webp`);
