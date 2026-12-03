@@ -90,11 +90,11 @@ export async function POST(request: Request) {
   const product = productId
     ? await prisma.product.findUnique({
         where: { id: productId, ...LISTED },
-        select: { id: true, inStock: true, stockQuantity: true },
+        select: { id: true, inStock: true, stockQuantity: true, quoteOnly: true },
       })
     : await prisma.product.findFirst({
         where: { ...LISTED, sku: { equals: sku!, mode: "insensitive" } },
-        select: { id: true, inStock: true, stockQuantity: true },
+        select: { id: true, inStock: true, stockQuantity: true, quoteOnly: true },
       });
 
   if (!product) return fail("PRODUCT_NOT_FOUND");

@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, Clock, FileText, Minus, Plus, X } from "lucide-react";
 import { quoteRequestPrefill, requestQuote } from "@/lib/actions/quotes";
 import { LOCALE_COUNTRY, MAX_QUOTE_QTY, OPEN_QUOTE_EVENT, QUOTE_DELIVERY_COUNTRIES, type OpenQuoteDetail, type QuoteRequestProduct } from "@/lib/quoteRequest";
-import { QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
+import { leadTimeOf } from "@/lib/waitlist";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { keepUnits } from "@/lib/keepUnits";
 import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
@@ -313,7 +313,7 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
 
             <p className="m-0 mt-3 flex items-start gap-2 rounded-[14px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2.5 text-[12.5px] font-medium leading-[1.45] text-sky-900 dark:text-sky-200" data-quote-lead-time>
               <Clock size={15} strokeWidth={2.2} className="mt-px flex-none" />
-              {t("leadTime", { days: QUOTE_LEAD_TIME_DAYS })}
+              {t("leadTime", { days: leadTimeOf(product) })}
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

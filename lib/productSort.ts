@@ -6,7 +6,7 @@ import { isPurchasable } from "./waitlist";
 // among the purchasable ones. Availability stays the primary key here, so
 // every sort is really "in stock, then <chosen order>".
 
-type Sortable = { inStock: boolean; stockQuantity: number };
+type Sortable = { inStock: boolean; stockQuantity: number; quoteOnly: boolean };
 
 /**
  * Sorts a copy of `products` with out-of-stock items pinned to the bottom,

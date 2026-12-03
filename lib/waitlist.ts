@@ -1,10 +1,18 @@
 // Contract shared by POST /api/waitlist and the storefront's "Notify me"
 // UI. Client-safe: no Prisma, no mail transport, no secrets.
 
-/** A product is purchasable only when both agree — either alone is not enough. */
-export function isPurchasable(product: { inStock: boolean; stockQuantity: number }): boolean {
-  return product.inStock && product.stockQuantity > 0;
+/**
+ * Add to cart: on the shelf (inStock and a count — either alone is not
+ * enough) and not switched to "On order" by an admin (Product.quoteOnly).
+ * `quoteOnly` is required on purpose: a caller that didn't load it would
+ * otherwise sell a size the admin took off the cart.
+ */
+export function isPurchasable(product: { inStock: boolean; stockQuantity: number; quoteOnly: boolean }): boolean {
+  return product.inStock && product.stockQuantity > 0 && !product.quoteOnly;
 }
+
+/** Days a size takes while on order: its own, else the shop default. */
+export const leadTimeOf = (product: { leadTimeDays?: number | null }): number => product.leadTimeDays ?? QUOTE_LEAD_TIME_DAYS;
 
 /** Days a product that is not on the shelf takes to arrive; shown on the badge and in the quote modal. */
 export const QUOTE_LEAD_TIME_DAYS = 14;
@@ -17,9 +25,9 @@ export const QUOTE_LEAD_TIME_DAYS = 14;
  * (a pack size added before the CRM priced it) it reads "Price on request";
  * with one, that price is the anchor.
  */
-export const isQuoteOnly = (product: { inStock: boolean; stockQuantity: number; pricePerKg: number }): boolean => !isPurchasable(product);
+export const isQuoteOnly = (product: { inStock: boolean; stockQuantity: number; quoteOnly: boolean }): boolean => !isPurchasable(product);
 
-export const isOutOfStock = (product: { inStock: boolean; stockQuantity: number }): boolean =>
+export const isOutOfStock = (product: { inStock: boolean; stockQuantity: number; quoteOnly: boolean }): boolean =>
   !isPurchasable(product);
 
 /** Deliberately permissive — real bounces are the mail provider's job, not a regex's. */

@@ -157,7 +157,7 @@ export async function sendReplenishmentEmail(input: {
     }),
     prisma.product.findUnique({
       where: { id: input.productId, ...LISTED },
-      select: { sku: true, name: true, gwpClass: true, gwp: true, pricePerKg: true, weightKg: true, containerType: true, category: true, cylinderDeposit: true, inStock: true, stockQuantity: true },
+      select: { sku: true, name: true, gwpClass: true, gwp: true, pricePerKg: true, weightKg: true, containerType: true, category: true, cylinderDeposit: true, inStock: true, stockQuantity: true, quoteOnly: true },
     }),
   ]);
   if (!user) return { status: "skipped", reason: "NOT_FOUND" };

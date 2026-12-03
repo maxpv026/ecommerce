@@ -96,6 +96,8 @@ export interface SolverRow {
   cylinderDeposit: unknown;
   inStock: boolean;
   stockQuantity: number;
+  /** Admin "On order" mode: never sold from the shelf (lib/waitlist isPurchasable). */
+  quoteOnly: boolean;
   category: string;
   containerType: string;
   familyKey?: string | null;

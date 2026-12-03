@@ -1,7 +1,7 @@
 "use client";
 
 import { cylinderGasPrice } from "@/lib/pricing";
-import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import { GAS_SAFETY } from "@/lib/sdsLibrary";
 import { normalizeMark } from "@/lib/gasMarks";
@@ -255,7 +255,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
       { label: t("specNetWeight"), value: packOf(product) },
       { label: t("specSku"), value: product.sku },
       { label: t("specCategory"), value: tCat(categoryKey) },
-      { label: t("specAvailability"), value: t(stock.key) },
+      { label: t("specAvailability"), value: t(stock.key, { days: leadTimeOf(product) }) },
       ...(safetyRow
         ? [
             { label: t("specCas"), value: safetyRow.cas.join(" / ") },
@@ -454,7 +454,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       <span className="font-mono text-[11px] tracking-[.04em] text-slate-500 dark:text-ink-muted" data-pdp-sku>{product.sku}</span>
                       <span className={`inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border py-[3px] pl-2 pr-2.5 text-[11px] font-semibold ${stock.cls}`} data-pdp-stock={stockKey}>
                         <span className="h-1.5 w-1.5 rounded-full" style={{ background: stock.dot, boxShadow: `0 0 8px 1px ${stock.dot}` }} />
-                        {t(stock.key)}
+                        {t(stock.key, { days: leadTimeOf(product) })}
                       </span>
                     </div>
                     {/* Saves the selected size: switching size switches which row the heart reflects. */}
@@ -534,11 +534,11 @@ export default function ProductDetail({ product: initialProduct, related, varian
                                   {v.pricePerKg > 0 ? eur(v.cylinderPrice) : tProducts("priceOnRequest")}
                                 </span>
                                 <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full md:hidden" style={{ background: STOCK_BADGE[vKey].dot }} />
-                                <span className="sr-only md:hidden">{t(STOCK_BADGE[vKey].key)}</span>
+                                <span className="sr-only md:hidden">{t(STOCK_BADGE[vKey].key, { days: leadTimeOf(v) })}</span>
                               </span>
                               <span className="flex items-center gap-1.5 text-[11px] text-slate-500 max-md:hidden dark:text-ink-muted">
                                 <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full" style={{ background: STOCK_BADGE[vKey].dot }} />
-                                <span className="truncate">{t(STOCK_BADGE[vKey].key)}</span>
+                                <span className="truncate">{t(STOCK_BADGE[vKey].key, { days: leadTimeOf(v) })}</span>
                               </span>
                             </motion.button>
                           );
@@ -594,7 +594,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       {/* Not on the shelf: say what a quote request leads to, and keep the waitlist one tap away. */}
                       {quoteOnly && (
                         <div className="mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
-                          {t("onOrderHint")}{" "}
+                          {t("onOrderHint", { days: leadTimeOf(product) })}{" "}
                           <button type="button" onClick={() => setNotifyOpen(true)} data-pdp-notify className="inline-flex items-center gap-1 font-semibold underline decoration-sky-700/40 underline-offset-2 hover:decoration-sky-700 dark:decoration-sky-300/40">
                             <BellRing size={12} strokeWidth={2.2} />
                             {tProducts("notifyModalTitle")}
@@ -990,7 +990,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 {priced ? eur(unitPrice * shownQty) : tProducts("priceOnRequest")}
               </div>
               <div className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums dark:text-ink-muted">
-                {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder") : tProducts("exVatShort")}
+                {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder", { days: leadTimeOf(product) }) : tProducts("exVatShort")}
               </div>
             </div>
             {isAvailable ? (

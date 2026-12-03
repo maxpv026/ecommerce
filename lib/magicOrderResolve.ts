@@ -94,6 +94,7 @@ type CatalogRow = {
   cylinderDeposit: unknown;
   inStock: boolean;
   stockQuantity: number;
+  quoteOnly: boolean;
 };
 
 /**
@@ -235,7 +236,7 @@ export function resolveAgainstCatalog(
 
     for (const tier of tiers) {
       const inStock = tier.rows.filter((r) =>
-        isPurchasable({ inStock: r.inStock, stockQuantity: r.stockQuantity })
+        isPurchasable({ inStock: r.inStock, stockQuantity: r.stockQuantity, quoteOnly: r.quoteOnly })
       );
       if (inStock.length > 0) sawInStock = true;
 

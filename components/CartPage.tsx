@@ -39,7 +39,7 @@ import type { FgasSummary } from "@/lib/fgas";
 import QuoteCartBanner from "./QuoteCartBanner";
 import ProductThumbnail from "./ProductThumbnail";
 import { calculateCartTotals, lineUnitPrice, pricingLineFor } from "@/lib/cart";
-import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly, leadTimeOf, QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import { useCartStore } from "@/lib/store/cart";
 import { trackBeginCheckout } from "@/lib/adsConversions";
@@ -152,6 +152,9 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     return product ? !isPurchasable(product) || !(product.pricePerKg > 0) : true;
   });
   const removedLines = blockedLines.filter((i) => !bySku.has(i.sku));
+  // The longest lead time among the lines that can only be quoted.
+  const quoteLeads = blockedLines.flatMap((i) => { const p = bySku.get(i.sku); return p ? [leadTimeOf(p)] : []; });
+  const quoteDays = quoteLeads.length ? Math.max(...quoteLeads) : QUOTE_LEAD_TIME_DAYS;
   const unavailableLines = blockedLines.filter((i) => bySku.has(i.sku));
   const quoteLines = blockedLines.flatMap((i) => {
     const product = bySku.get(i.sku);
@@ -779,13 +782,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="m-0 text-[13px] font-semibold leading-[1.35] text-red-700 dark:text-red-300">
-                              {quoteLines.length > 0 ? tProducts("onOrder") : removedLines.length > 0 && unavailableLines.length === 0 ? t("cartRemovedTitle") : tProducts("outOfStockNotice")}
+                              {quoteLines.length > 0 ? tProducts("onOrder", { days: quoteDays }) : removedLines.length > 0 && unavailableLines.length === 0 ? t("cartRemovedTitle") : tProducts("outOfStockNotice")}
                             </p>
                             <p className="mb-0 mt-1 text-[11.5px] leading-[1.5] text-slate-600 dark:text-ink-muted">
                               {removedLines.length > 0 && <span className="block" data-cart-removed>{t("cartRemovedBody", { items: removedLines.map((l) => l.name).join(", ") })}</span>}
                               {unavailableLines.length > 0 &&
                                 (quoteLines.length > 0
-                                  ? t("cartQuoteOnlyBody", { items: unavailableLines.map((l) => l.name).join(", ") })
+                                  ? t("cartQuoteOnlyBody", { items: unavailableLines.map((l) => l.name).join(", "), days: quoteDays })
                                   : t("cartOosBody", { items: unavailableLines.map((l) => l.name).join(", ") }))}
                             </p>
                             {quoteLines.length > 0 && (

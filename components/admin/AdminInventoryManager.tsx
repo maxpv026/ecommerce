@@ -1,247 +1,193 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useFormatter, useTranslations } from "next-intl";
+import { useEffect, useState, useTransition } from "react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  Archive,
-  BellRing,
-  ChevronDown,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  Layers,
-  Loader2,
-  Minus,
-  MoreHorizontal,
-  Package,
-  PackageX,
-  Plus,
-  RotateCcw,
-  Search,
-  X,
-} from "lucide-react";
+import { Archive, BellRing, Copy, ExternalLink, Loader2, Minus, Package, Pencil, Plus, RotateCcw, Search, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { archiveProduct, restoreProductSize, setVariantFamily, upsertVariant, type VariantInputData } from "@/lib/actions/inventory";
-import { updateInventory } from "@/lib/actions/adminInventory";
 import { CONTAINER_TYPES, isContainerType, type ContainerType } from "@/lib/productFamily";
+import { PRODUCT_CATEGORIES, SAFETY_CLASSES } from "@/lib/productEditor";
 import { cylinderGasPrice, perKgFromCylinderPrice } from "@/lib/pricing";
+import { QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
 
 /**
- * /admin/inventory — one card per product family, collapsed by default.
+ * /admin/inventory — every product in one table, and a full editor.
  *
- * The header of a card is the family at a glance: total units across its
- * sizes (with the per-size breakdown), net kg on hand, people waiting, and
- * the price range. Expanding it shows each size — one Product row — with its
- * name, SKU, container, net weight, €/kg ↔ cylinder price (kept in sync),
- * deposit and stock, plus add / move / archive.
+ *   Table   search · Status (active / archived / all) · Availability (Add to
+ *           cart / quote only) · Gas. Quick edits per row — €/kg ↔ net price
+ *           (or "Price on request"), stock, and the Cart / Quote mode — are
+ *           drafts with Save / Cancel; Archive asks first, Restore doesn't.
+ *   Editor  a slide-over with every stored field (general, pricing &
+ *           availability, technical, visibility) plus the facts derived from
+ *           the gas (UN, SDS, F-Gas gate, artwork) read-only. "Add product"
+ *           opens it empty; "Duplicate" opens it with the row's gas data and
+ *           no SKU or weight.
  *
- * Status tabs: Active (the families), Archived (hidden from the shop, with
- * Restore) and All. Archiving is a soft delete (lib/actions/inventory
- * archiveProduct): the product leaves every storefront read and its page
- * 404s, while orders, invoices, quotes and its waitlist keep the row.
- *
- * Totals are computed from the drafts, so a stepper click moves the card's
- * total before anything is saved; "Unsaved" marks what has not been written.
- *
- * Writes go through the existing server actions, unchanged:
- *   upsertVariant      price, weight, container, deposit, name — and stock,
- *                      which it hands to updateInventory
- *   updateInventory    stock for products sold per unit (no sizes)
- * Both reach applyInventoryUpdate, the path shared with the CRM webhook: a
- * size taken from 0 to a positive number emails its waitlist, and every
- * write expires the storefront catalog cache (lib/catalogCache).
+ * Every write goes through lib/actions/inventory (zod-validated, permission-
+ * checked, stock through the waitlist-aware path, storefront revalidated).
+ * Nothing is ever deleted: removal is archiveProduct.
  */
 
-export interface InventorySize {
+export interface AdminProduct {
   id: string;
   sku: string;
   name: string;
+  category: string;
+  /** Sold by the kg (cylinders, blends); otherwise per unit. */
+  perKg: boolean;
   containerType: string;
   weightKg: number;
   pricePerKg: number;
+  priceEstimated: boolean;
   cylinderDeposit: number;
   stockQuantity: number;
-  /** Unnotified back-in-stock sign-ups — emailed when this goes 0 → >0. */
-  waitlistCount: number;
-  /** The explicit key, or null when grouped by refrigerant mark. */
+  inStock: boolean;
+  quoteOnly: boolean;
+  leadTimeDays: number | null;
+  gwpClass: string;
+  gwp: number | null;
+  purity: number | null;
   familyKey: string | null;
-  /** True when a CRM pushes this row — its next push overwrites price, weight and stock. */
   crmManaged: boolean;
-}
-
-export interface InventoryFamily {
-  /** resolveFamily() value (or unit:<id>) — stable key. */
-  id: string;
-  label: string;
-  /** Explicit family key, or null when grouped by refrigerant mark. */
-  familyKey: string | null;
-  /** Equipment / recovery cylinders: priced per unit, no sizes, stock only. */
-  perUnit: boolean;
-  imageSrc: string | null;
-  sizes: InventorySize[];
-}
-
-/** A product hidden from the shop (Product.archivedAt), kept with its history. */
-export interface ArchivedSize {
-  id: string;
-  sku: string;
-  name: string;
-  variant: string;
-  archivedAt: string;
-  stockQuantity: number;
-  pricePerKg: number;
-  weightKg: number;
-  perUnit: boolean;
-  /** Order lines / quote lines that reference it. */
+  archivedAt: string | null;
+  waitlistCount: number;
   orders: number;
   quotes: number;
-  waitlistCount: number;
+  /** Derived from the gas, read-only. */
+  mark: string | null;
+  un: string | null;
+  sds: boolean;
+  fgas: boolean;
+  imageSrc: string | null;
+  hasModel: boolean;
 }
 
-interface Draft {
+type Status = "active" | "archived" | "all";
+type Availability = "all" | "cart" | "quote";
+
+/** Row quick-edit draft: strings as typed. */
+interface RowDraft {
+  pricePerKg: string;
+  total: string;
+  stock: string;
+  quoteOnly: boolean;
+}
+
+/** Full editor form. */
+interface Form {
   name: string;
   sku: string;
+  category: string;
   containerType: ContainerType;
   weightKg: string;
   pricePerKg: string;
-  cylinderPrice: string;
+  total: string;
+  onRequest: boolean;
+  priceEstimated: boolean;
   cylinderDeposit: string;
   stockQuantity: string;
+  quoteOnly: boolean;
+  leadTimeDays: string;
+  gwpClass: string;
+  gwp: string;
+  purity: string;
+  familyKey: string;
 }
 
-type Filter = "all" | "out" | "waitlist";
-type Status = "active" | "archived" | "all";
+type EditorState = { mode: "edit"; product: AdminProduct } | { mode: "create"; from: AdminProduct | null };
 
-const CARD =
-  "rounded-[20px] border border-slate-900/[.07] bg-white/70 backdrop-blur-xl backdrop-saturate-150 dark:border-white/[.08] dark:bg-white/[.04]";
+const CARD = "rounded-[18px] border border-slate-900/[.07] bg-white/75 dark:border-white/[.08] dark:bg-white/[.04]";
 const INPUT =
-  "h-9 w-full min-w-0 rounded-[10px] border border-slate-900/[.14] bg-white/80 px-2.5 text-[13px] tabular-nums outline-none focus:border-blue-600 focus:ring-[3px] focus:ring-blue-600/20 disabled:opacity-60 dark:border-white/[.14] dark:bg-white/[.06]";
-const LABEL = "mb-1 block text-[10px] font-semibold tracking-[.06em] text-slate-400 uppercase dark:text-slate-500";
-const PILL = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold tabular-nums whitespace-nowrap";
-// Fixed actions column, so the header row (which has no buttons) lines up with the rows.
-const ROW_GRID = "md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,.95fr)_minmax(0,1.55fr)_minmax(0,1fr)_252px] md:items-start md:gap-3";
+  "h-9 w-full min-w-0 rounded-[10px] border border-slate-900/[.14] bg-white/90 px-2.5 text-[13px] tabular-nums outline-none focus:border-blue-600 focus:ring-[3px] focus:ring-blue-600/20 disabled:cursor-not-allowed disabled:opacity-55 dark:border-white/[.14] dark:bg-white/[.06]";
+const LABEL = "mb-1 block text-[10.5px] font-semibold tracking-[.06em] text-slate-500 uppercase dark:text-slate-400";
+const PILL = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold tabular-nums";
+const SEG = "flex max-w-full overflow-x-auto rounded-[12px] border border-slate-900/[.1] bg-white/70 p-0.5 [scrollbar-width:none] dark:border-white/[.12] dark:bg-white/[.04]";
+const ROW_GRID = "md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.45fr)_minmax(0,.85fr)_minmax(0,1fr)_minmax(0,auto)] md:items-center md:gap-4";
+const ICON_BTN = "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-slate-900/[.12] px-2.5 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-900/[.05] disabled:opacity-40 dark:border-white/[.14] dark:text-slate-200 dark:hover:bg-white/[.07]";
 
 /** Numbers as typed: comma or dot decimals; blank → NaN. */
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(",", ".")));
 const money = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : "");
+const keep = (n: number) => String(Number(n.toFixed(4)));
 
-const draftOf = (row: InventorySize): Draft => ({
-  name: row.name,
-  sku: row.sku,
-  containerType: isContainerType(row.containerType) ? row.containerType : "Cylinder",
-  weightKg: String(row.weightKg),
-  pricePerKg: String(row.pricePerKg),
-  cylinderPrice: money(cylinderGasPrice(row.pricePerKg, row.weightKg)),
-  cylinderDeposit: String(row.cylinderDeposit),
-  stockQuantity: String(row.stockQuantity),
+const rowDraftOf = (p: AdminProduct): RowDraft => ({
+  pricePerKg: keep(p.pricePerKg),
+  total: money(cylinderGasPrice(p.pricePerKg, p.weightKg)),
+  stock: String(p.stockQuantity),
+  quoteOnly: p.quoteOnly,
 });
 
-const blankFor = (family: InventoryFamily): Draft => {
-  const base = family.sizes[0];
-  return {
-    // The family's mark pre-filled: "R-32 " → the admin types the rest.
-    name: base ? `${base.name.split(" ")[0]} ` : "",
-    sku: "",
-    containerType: "Cylinder",
-    weightKg: "",
-    pricePerKg: base ? String(base.pricePerKg) : "",
-    cylinderPrice: "",
-    cylinderDeposit: base ? String(base.cylinderDeposit) : "15",
-    stockQuantity: "0",
-  };
-};
+const formOf = (p: AdminProduct): Form => ({
+  name: p.name,
+  sku: p.sku,
+  category: p.category,
+  containerType: isContainerType(p.containerType) ? p.containerType : "Cylinder",
+  weightKg: keep(p.weightKg),
+  pricePerKg: keep(p.pricePerKg),
+  total: money(cylinderGasPrice(p.pricePerKg, p.weightKg)),
+  onRequest: !(p.pricePerKg > 0),
+  priceEstimated: p.priceEstimated,
+  cylinderDeposit: keep(p.cylinderDeposit),
+  stockQuantity: String(p.stockQuantity),
+  quoteOnly: p.quoteOnly,
+  leadTimeDays: p.leadTimeDays === null ? "" : String(p.leadTimeDays),
+  gwpClass: p.gwpClass,
+  gwp: p.gwp === null ? "" : String(p.gwp),
+  purity: p.purity === null ? "" : keep(p.purity),
+  familyKey: p.familyKey ?? "",
+});
 
-const sameDraft = (a: Draft, b: Draft) =>
-  a.name.trim() === b.name.trim() &&
-  a.sku.trim().toUpperCase() === b.sku.trim().toUpperCase() &&
-  a.containerType === b.containerType &&
-  num(a.weightKg) === num(b.weightKg) &&
-  num(a.pricePerKg) === num(b.pricePerKg) &&
-  num(a.cylinderDeposit) === num(b.cylinderDeposit) &&
-  num(a.stockQuantity) === num(b.stockQuantity);
+/** Duplicate: the gas's data, no SKU and no weight. */
+const duplicateOf = (p: AdminProduct): Form => ({ ...formOf(p), sku: "", weightKg: "", total: "", stockQuantity: "0" });
 
-/** The stock a draft would write, or the saved one while the field is mid-edit. */
-const stockOf = (d: Draft, fallback: number) => {
-  const n = num(d.stockQuantity);
-  return Number.isInteger(n) && n >= 0 ? n : fallback;
-};
+const blankForm = (): Form => ({
+  name: "",
+  sku: "",
+  category: "cylinders",
+  containerType: "Cylinder",
+  weightKg: "",
+  pricePerKg: "",
+  total: "",
+  onRequest: true,
+  priceEstimated: false,
+  cylinderDeposit: "15",
+  stockQuantity: "0",
+  quoteOnly: false,
+  leadTimeDays: "",
+  gwpClass: "A1",
+  gwp: "",
+  purity: "",
+  familyKey: "",
+});
 
-const without = <T,>(record: Record<string, T>, key: string): Record<string, T> => {
-  const next = { ...record };
-  delete next[key];
-  return next;
-};
+/** Can a buyer add it to the cart right now (saved figures)? Mirrors lib/waitlist isPurchasable + a price. */
+const sellsFromCart = (stock: number, pricePerKg: number, quoteOnly: boolean) => stock > 0 && pricePerKg > 0 && !quoteOnly;
 
-/**
- * `canEditCatalog` (lib/rbac inventory.catalog — the owner): sizes can be
- * added, renamed, repriced, regrouped, deleted and restored. Without it
- * (operations ADMIN) only stock and the deposit are editable; the server
- * (upsertVariant) refuses anything else regardless of what this renders.
- */
-export default function AdminInventoryManager({ families, archived = [], canEditCatalog = true }: { families: InventoryFamily[]; archived?: ArchivedSize[]; canEditCatalog?: boolean }) {
+export default function AdminInventoryManager({ products, canEditCatalog = true }: { products: AdminProduct[]; canEditCatalog?: boolean }) {
   const t = useTranslations("AdminInventory");
+  const tPack = useTranslations("Pack");
+  const locale = useLocale();
   const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [adding, setAdding] = useState<Record<string, Draft>>({});
-  const [familyDrafts, setFamilyDrafts] = useState<Record<string, string>>({});
-  const [moreOpen, setMoreOpen] = useState<string | null>(null);
-  const [confirmArchive, setConfirmArchive] = useState<{ id: string; sku: string; name: string } | null>(null);
-  const [status, setStatus] = useState<Status>("active");
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [drafts, setDrafts] = useState<Record<string, RowDraft>>({});
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  // The stock dispatcher's own words ("stock 0 → 10 · 3 emailed"), one line
-  // per row written by the last save — a family save can move several sizes.
-  const [report, setReport] = useState<{ ok: boolean; lines: string[] } | null>(null);
+  const [status, setStatus] = useState<Status>("active");
+  const [availability, setAvailability] = useState<Availability>("all");
+  const [gas, setGas] = useState<string>("all");
+  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [confirmArchive, setConfirmArchive] = useState<AdminProduct | null>(null);
 
   const eur = (n: number) => format.number(n, { style: "currency", currency: "EUR" });
   const kg = (n: number) => format.number(n, { maximumFractionDigits: 2 });
-
-  // ── Draft plumbing ──────────────────────────────────────────────────────
-  const draftFor = (row: InventorySize) => drafts[row.id] ?? draftOf(row);
-  const isDirty = (row: InventorySize) => drafts[row.id] !== undefined && !sameDraft(drafts[row.id], draftOf(row));
-  const setDraft = (row: InventorySize, next: Draft) => setDrafts((all) => ({ ...all, [row.id]: next }));
-
-  /**
-   * One field changed. €/kg is what is stored, so it stays the source of
-   * truth: typing a cylinder price derives €/kg from it (to the cent, as the
-   * catalog stores it), and every other change re-derives the cylinder price.
-   */
-  const edit = (d: Draft, key: keyof Draft, value: string): Draft => {
-    const next = { ...d, [key]: value } as Draft;
-    const weight = num(next.weightKg);
-    if (key === "cylinderPrice") {
-      const cyl = num(value);
-      if (weight > 0 && cyl >= 0) next.pricePerKg = String(perKgFromCylinderPrice(cyl, weight));
-    } else if (key === "pricePerKg" || key === "weightKg") {
-      const perKg = num(next.pricePerKg);
-      next.cylinderPrice = weight > 0 && perKg >= 0 ? money(cylinderGasPrice(perKg, weight)) : "";
-    }
-    return next;
-  };
-
-  const step = (row: InventorySize, delta: number) => {
-    const d = draftFor(row);
-    setDraft(row, { ...d, stockQuantity: String(Math.max(0, stockOf(d, row.stockQuantity) + delta)) });
-  };
-
-  /** Client-side check before a round trip; the server re-validates everything. */
-  const toInput = (d: Draft): { ok: true; value: Omit<VariantInputData, "id" | "familyOf"> } | { ok: false; error: string } => {
-    const weightKg = num(d.weightKg);
-    const pricePerKg = num(d.pricePerKg);
-    const cylinderDeposit = num(d.cylinderDeposit);
-    const stockQuantity = num(d.stockQuantity);
-    if (!(weightKg > 0)) return { ok: false, error: t("errNetKg") };
-    if (!(pricePerKg >= 0)) return { ok: false, error: t("errPrice") };
-    if (!(cylinderDeposit >= 0)) return { ok: false, error: t("errDeposit") };
-    if (!Number.isInteger(stockQuantity) || stockQuantity < 0) return { ok: false, error: t("errStock") };
-    return { ok: true, value: { name: d.name.trim(), sku: d.sku, containerType: d.containerType, weightKg, pricePerKg, cylinderDeposit, stockQuantity } };
-  };
+  const packLabel = (p: Pick<AdminProduct, "perKg" | "weightKg" | "containerType">) =>
+    p.perKg ? `${kg(p.weightKg)} kg · ${tPack(`container_${isContainerType(p.containerType) ? p.containerType : "Cylinder"}`)}` : tPack("unit");
+  const leadOf = (p: Pick<AdminProduct, "leadTimeDays">) => p.leadTimeDays ?? QUOTE_LEAD_TIME_DAYS;
+  const other = t("otherGroup");
+  const groupOf = (p: AdminProduct) => p.mark ?? other;
 
   // ── Writes ──────────────────────────────────────────────────────────────
   const run = (key: string, task: () => Promise<boolean>) => {
@@ -257,94 +203,69 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
     });
   };
 
-  /** Writes one row. `error` set → nothing (or not everything) was saved; `stock` is the dispatcher's report, if stock moved. */
-  const writeRow = async (family: InventoryFamily, row: InventorySize): Promise<{ error: string | null; stock: string | null }> => {
-    const d = draftFor(row);
-    let stock: string | null = null;
-    if (family.perUnit) {
-      // No sizes: stock only, through the waitlist-aware path.
-      const qty = num(d.stockQuantity);
-      if (!Number.isInteger(qty) || qty < 0) return { error: t("errStock"), stock: null };
-      const result = await updateInventory({ productId: row.id, newQuantity: qty });
-      if (!result.ok) return { error: result.message, stock: null };
-      stock = result.message;
+  /** The stored row as an upsert payload (the quick edit overrides a few fields). */
+  const payloadOf = (p: AdminProduct): VariantInputData => ({
+    id: p.id,
+    name: p.name,
+    sku: p.sku,
+    containerType: isContainerType(p.containerType) ? p.containerType : "Cylinder",
+    weightKg: p.weightKg,
+    pricePerKg: p.pricePerKg,
+    cylinderDeposit: p.cylinderDeposit,
+    stockQuantity: p.stockQuantity,
+    quoteOnly: p.quoteOnly,
+  });
+
+  // ── Row quick edit ──────────────────────────────────────────────────────
+  const draftFor = (p: AdminProduct) => drafts[p.id] ?? rowDraftOf(p);
+  const setDraft = (p: AdminProduct, next: RowDraft) => setDrafts((all) => ({ ...all, [p.id]: next }));
+  const clearDraft = (id: string) =>
+    setDrafts((all) => {
+      const next = { ...all };
+      delete next[id];
+      return next;
+    });
+  const isDirty = (p: AdminProduct) => {
+    const d = drafts[p.id];
+    if (!d) return false;
+    const base = rowDraftOf(p);
+    return num(d.pricePerKg) !== num(base.pricePerKg) || num(d.stock) !== num(base.stock) || d.quoteOnly !== base.quoteOnly;
+  };
+  const editPrice = (p: AdminProduct, d: RowDraft, key: "pricePerKg" | "total", value: string) => {
+    const next = { ...d, [key]: value };
+    if (key === "total") {
+      const total = num(value);
+      if (p.weightKg > 0 && total >= 0) next.pricePerKg = String(perKgFromCylinderPrice(total, p.weightKg));
     } else {
-      const parsed = toInput(d);
-      if (!parsed.ok) return { error: `${row.sku}: ${parsed.error}`, stock: null };
-      const result = await upsertVariant({ id: row.id, ...parsed.value });
-      if (!result.ok) return { error: `${row.sku}: ${result.error}`, stock: null };
-      stock = result.stockMessage;
+      const perKg = num(value);
+      next.total = perKg >= 0 ? money(cylinderGasPrice(perKg, p.weightKg)) : "";
     }
-    setDrafts((all) => without(all, row.id));
-    return { error: null, stock };
+    setDraft(p, next);
   };
 
-  /** Saves rows one after another and reports every stock line, not just the last. */
-  const saveRows = (key: string, family: InventoryFamily, rows: InventorySize[]) =>
-    run(key, async () => {
-      const lines: string[] = [];
-      let saved = 0;
-      let failed = false;
-      for (const row of rows) {
-        const { error, stock } = await writeRow(family, row);
-        if (error) {
-          failed = true;
-          lines.push(error);
-          toast.error(error);
-        } else {
-          saved++;
-          if (stock) lines.push(stock);
-        }
-      }
-      if (lines.length) setReport({ ok: !failed, lines });
-      if (saved > 0) toast.success(rows.length === 1 ? t("savedSku", { sku: rows[0].sku }) : t("familySaved", { count: saved }));
-      return saved > 0;
-    });
-
-  const saveRow = (family: InventoryFamily, row: InventorySize) => saveRows(row.id, family, [row]);
-
-  /** "Save changes" for a whole family: every dirty row, one after another. */
-  const saveFamily = (family: InventoryFamily) => saveRows(`family:${family.id}`, family, family.sizes.filter(isDirty));
-
-  const create = (family: InventoryFamily) => {
-    const draft = adding[family.id];
-    if (!draft) return;
-    const parsed = toInput(draft);
-    if (!parsed.ok) return void toast.error(parsed.error);
-    run(`add:${family.id}`, async () => {
-      const result = await upsertVariant({ familyOf: family.sizes[0].id, ...parsed.value });
+  const saveRow = (p: AdminProduct) => {
+    const d = draftFor(p);
+    const pricePerKg = num(d.pricePerKg);
+    const stock = num(d.stock);
+    if (!(pricePerKg >= 0)) return void toast.error(t("errPrice"));
+    if (!Number.isInteger(stock) || stock < 0) return void toast.error(t("errStock"));
+    run(`row:${p.id}`, async () => {
+      const result = await upsertVariant({ ...payloadOf(p), pricePerKg, stockQuantity: stock, quoteOnly: d.quoteOnly });
       if (!result.ok) {
-        toast.error(result.error);
+        toast.error(`${p.sku}: ${result.error}`);
         return false;
       }
-      if (result.stockMessage) setReport({ ok: true, lines: [result.stockMessage] });
-      toast.success(t("addedSku", { sku: result.sku }));
-      setAdding((all) => without(all, family.id));
+      clearDraft(p.id);
+      toast.success(result.stockMessage ? `${t("savedSku", { sku: p.sku })} ${result.stockMessage}` : t("savedSku", { sku: p.sku }));
       return true;
     });
   };
 
-  const moveFamily = (row: InventorySize) => {
-    const next = familyDrafts[row.id];
-    if (next === undefined) return;
-    run(`move:${row.id}`, async () => {
-      const result = await setVariantFamily({ productId: row.id, familyKey: next });
-      if (!result.ok) {
-        toast.error(result.error);
-        return false;
-      }
-      toast.success(result.familyKey ? t("movedTo", { sku: row.sku, key: result.familyKey }) : t("movedBack", { sku: row.sku }));
-      setFamilyDrafts((all) => without(all, row.id));
-      setMoreOpen(null);
-      return true;
-    });
-  };
-
-  /** Confirmed in the dialog: hide the product from the shop (soft delete). */
-  const archive = (target: { id: string; sku: string }) => {
+  // ── Archive / restore ───────────────────────────────────────────────────
+  const archive = (p: AdminProduct) => {
     setConfirmArchive(null);
-    run(`archive:${target.id}`, async () => {
-      const result = await archiveProduct(target.id);
+    run(`archive:${p.id}`, async () => {
+      const result = await archiveProduct(p.id);
       if (!result.ok) {
         toast.error(result.error);
         return false;
@@ -353,18 +274,9 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
       return true;
     });
   };
-
-  // Esc closes the confirmation.
-  useEffect(() => {
-    if (!confirmArchive) return;
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setConfirmArchive(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirmArchive]);
-
-  const restore = (size: ArchivedSize) =>
-    run(`restore:${size.id}`, async () => {
-      const result = await restoreProductSize(size.id);
+  const restore = (p: AdminProduct) =>
+    run(`restore:${p.id}`, async () => {
+      const result = await restoreProductSize(p.id);
       if (!result.ok) {
         toast.error(result.error);
         return false;
@@ -373,713 +285,710 @@ export default function AdminInventoryManager({ families, archived = [], canEdit
       return true;
     });
 
-  // ── Aggregates (live, from drafts) ──────────────────────────────────────
-  const summarize = (family: InventoryFamily) => {
-    const sizes = family.sizes.map((row) => {
-      const d = draftFor(row);
-      const weight = num(d.weightKg) > 0 ? num(d.weightKg) : row.weightKg;
-      const perKg = num(d.pricePerKg) >= 0 ? num(d.pricePerKg) : row.pricePerKg;
-      return { row, stock: stockOf(d, row.stockQuantity), weight, perKg, unitPrice: cylinderGasPrice(perKg, weight), container: d.containerType };
-    });
-    const priced = sizes.filter((s) => s.perKg > 0);
-    const range = (values: number[]) => (values.length ? [Math.min(...values), Math.max(...values)] : null);
-    return {
-      sizes,
-      total: sizes.reduce((n, s) => n + s.stock, 0),
-      kgOnHand: sizes.reduce((n, s) => n + s.stock * s.weight, 0),
-      outSizes: sizes.filter((s) => s.stock === 0).length,
-      waiting: family.sizes.reduce((n, r) => n + r.waitlistCount, 0),
-      unitRange: range(priced.map((s) => s.unitPrice)),
-      perKgRange: range(priced.map((s) => s.perKg)),
-      dirty: family.sizes.filter(isDirty).length,
+  useEffect(() => {
+    if (!confirmArchive && !editor) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (confirmArchive) setConfirmArchive(null);
+      else setEditor(null);
     };
-  };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmArchive, editor]);
 
-  // Filters read the SAVED numbers, so a card doesn't vanish mid-edit.
-  const savedOut = (f: InventoryFamily) => f.sizes.some((s) => s.stockQuantity === 0);
-  const savedWaiting = (f: InventoryFamily) => f.sizes.some((s) => s.waitlistCount > 0);
-  const counts = useMemo(
-    () => ({
-      sizes: families.reduce((n, f) => n + f.sizes.length, 0),
-      outSizes: families.reduce((n, f) => n + f.sizes.filter((s) => s.stockQuantity === 0).length, 0),
-      waiting: families.reduce((n, f) => n + f.sizes.reduce((m, s) => m + s.waitlistCount, 0), 0),
-      outFamilies: families.filter(savedOut).length,
-      waitlistFamilies: families.filter(savedWaiting).length,
-    }),
-    [families]
-  );
-
+  // ── Filters ─────────────────────────────────────────────────────────────
+  const active = products.filter((p) => !p.archivedAt);
+  const archived = products.filter((p) => p.archivedAt);
+  const cartCount = active.filter((p) => sellsFromCart(p.stockQuantity, p.pricePerKg, p.quoteOnly)).length;
+  const marks = [...new Set(products.map(groupOf))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const needle = query.trim().toLowerCase();
-  const visibleArchived = archived.filter((a) => !needle || a.name.toLowerCase().includes(needle) || a.sku.toLowerCase().includes(needle));
-  const visible = (status === "archived" ? [] : families).filter((f) => {
-    if (filter === "out" && !savedOut(f)) return false;
-    if (filter === "waitlist" && !savedWaiting(f)) return false;
+  const visible = products.filter((p) => {
+    if (status === "active" && p.archivedAt) return false;
+    if (status === "archived" && !p.archivedAt) return false;
+    const cart = sellsFromCart(p.stockQuantity, p.pricePerKg, p.quoteOnly);
+    if (availability === "cart" && !cart) return false;
+    if (availability === "quote" && cart) return false;
+    if (gas !== "all" && groupOf(p) !== gas) return false;
     if (!needle) return true;
-    return f.label.toLowerCase().includes(needle) || f.sizes.some((s) => s.name.toLowerCase().includes(needle) || s.sku.toLowerCase().includes(needle));
+    return [p.name, p.sku, p.mark ?? ""].some((s) => s.toLowerCase().includes(needle));
   });
-  const allOpen = visible.length > 0 && visible.every((f) => expanded.has(f.id));
-  const toggle = (id: string) =>
-    setExpanded((set) => {
-      const next = new Set(set);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  // Grouped by gas, in the gas order above; sizes small → large, archived last.
+  const groups = marks
+    .map((m) => ({ mark: m, rows: visible.filter((p) => groupOf(p) === m).sort((a, b) => Number(Boolean(a.archivedAt)) - Number(Boolean(b.archivedAt)) || a.weightKg - b.weightKg) }))
+    .filter((g) => g.rows.length > 0);
 
   // ── Render helpers ──────────────────────────────────────────────────────
-  const stockBadge = (total: number, outSizes: number, sizeCount: number) => {
-    const tone =
-      total === 0
-        ? "border-red-500/30 bg-red-500/[.1] text-red-700 dark:text-red-400"
-        : outSizes > 0
-          ? "border-amber-500/35 bg-amber-500/[.1] text-amber-700 dark:text-amber-400"
-          : "border-emerald-500/30 bg-emerald-500/[.1] text-emerald-700 dark:text-emerald-400";
+  const salePill = (p: AdminProduct, stock: number, pricePerKg: number, quoteOnly: boolean) => {
+    if (p.archivedAt) {
+      return (
+        <span className="rounded-md bg-slate-900/[.08] px-1.5 py-0.5 text-[10.5px] font-semibold tracking-[.04em] text-slate-600 uppercase dark:bg-white/[.1] dark:text-slate-300" data-archived-badge>
+          {t("archivedBadge")}
+        </span>
+      );
+    }
+    const cart = sellsFromCart(stock, pricePerKg, quoteOnly);
     return (
       <span
-        data-family-stock={total}
-        data-stock-tone={total === 0 ? "out" : outSizes > 0 ? "partial" : "in"}
-        title={outSizes > 0 && total > 0 ? t("sizesOut", { count: outSizes, total: sizeCount }) : undefined}
-        className={`${PILL} ${tone}`}
-      >
-        {t("inStock", { count: total })}
-      </span>
-    );
-  };
-
-  const rangeLabel = (range: number[] | null, suffix: string) =>
-    range ? `${range[0] === range[1] ? eur(range[0]) : `${eur(range[0])} – ${eur(range[1])}`} ${suffix}` : null;
-
-  const sizeFields = (draft: Draft, onChange: (d: Draft) => void, disabled: boolean, testId: string) => {
-    const set = (key: keyof Draft, value: string) => onChange(edit(draft, key, value));
-    const unitPrice = cylinderGasPrice(num(draft.pricePerKg), num(draft.weightKg));
-    const deposit = num(draft.cylinderDeposit);
-    return (
-      <>
-        {/* 1. Variant: name + SKU */}
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-          <label>
-            <span className={LABEL}>{t("fieldName")}</span>
-            <input className={INPUT} value={draft.name} disabled={disabled || !canEditCatalog} onChange={(e) => set("name", e.target.value)} data-field={`${testId}:name`} />
-          </label>
-          <label>
-            <span className={LABEL}>{t("fieldSku")}</span>
-            <input className={`${INPUT} font-mono uppercase`} value={draft.sku} disabled={disabled || !canEditCatalog} onChange={(e) => set("sku", e.target.value)} data-field={`${testId}:sku`} />
-          </label>
-        </div>
-        {/* 2. Container + net kg */}
-        <div className="mt-2 grid grid-cols-2 gap-2 md:mt-0 md:grid-cols-1">
-          <label>
-            <span className={LABEL}>{t("fieldContainer")}</span>
-            <select className={INPUT} value={draft.containerType} disabled={disabled || !canEditCatalog} onChange={(e) => set("containerType", e.target.value)} data-field={`${testId}:container`}>
-              {CONTAINER_TYPES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className={LABEL}>{t("fieldNetKg")}</span>
-            <input className={INPUT} inputMode="decimal" value={draft.weightKg} disabled={disabled || !canEditCatalog} onChange={(e) => set("weightKg", e.target.value)} data-field={`${testId}:kg`} />
-          </label>
-        </div>
-        {/* 3. Pricing: €/kg ↔ cylinder €, deposit, and the resulting price */}
-        <div className="mt-2 md:mt-0">
-          <div className="grid grid-cols-3 gap-2">
-            <label>
-              <span className={LABEL}>{t("fieldPerKg")}</span>
-              <input className={INPUT} inputMode="decimal" value={draft.pricePerKg} disabled={disabled || !canEditCatalog} onChange={(e) => set("pricePerKg", e.target.value)} data-field={`${testId}:price`} />
-            </label>
-            <label>
-              <span className={LABEL}>{t("fieldCylinder")}</span>
-              <input className={INPUT} inputMode="decimal" value={draft.cylinderPrice} disabled={disabled || !canEditCatalog} onChange={(e) => set("cylinderPrice", e.target.value)} data-field={`${testId}:cylinder`} />
-            </label>
-            <label>
-              <span className={LABEL}>{t("fieldDeposit")}</span>
-              <input className={INPUT} inputMode="decimal" value={draft.cylinderDeposit} disabled={disabled} onChange={(e) => set("cylinderDeposit", e.target.value)} data-field={`${testId}:deposit`} />
-            </label>
-          </div>
-          <div className="mt-1.5 text-[11.5px] text-slate-500 dark:text-slate-400" data-final-price>
-            {Number.isFinite(unitPrice) && num(draft.weightKg) > 0 ? (
-              unitPrice > 0 ? (
-                <>
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">{t("sellsAt", { price: eur(unitPrice) })}</span>
-                  {deposit > 0 && <> {t("plusDeposit", { deposit: eur(deposit) })}</>}
-                </>
-              ) : (
-                t("priceOnRequest")
-              )
-            ) : (
-              "—"
-            )}
-          </div>
-        </div>
-      </>
-    );
-  };
-
-  const stockStepper = (row: InventorySize, draft: Draft, disabled: boolean) => (
-    <div>
-      <span className={LABEL}>{t("fieldStock")}</span>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => step(row, -1)}
-          disabled={disabled || stockOf(draft, row.stockQuantity) === 0}
-          aria-label={t("decrease", { sku: row.sku })}
-          data-stock-minus={row.sku}
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-slate-900/[.12] hover:bg-slate-900/[.05] disabled:opacity-35 dark:border-white/[.14] dark:hover:bg-white/[.07]"
-        >
-          <Minus size={14} strokeWidth={2.4} />
-        </button>
-        <input
-          className={`${INPUT} w-[64px] text-center font-semibold`}
-          inputMode="numeric"
-          value={draft.stockQuantity}
-          disabled={disabled}
-          onChange={(e) => setDraft(row, { ...draft, stockQuantity: e.target.value.replace(/[^\d]/g, "") })}
-          aria-label={t("stockFor", { sku: row.sku })}
-          data-field={`${row.sku}:stock`}
-        />
-        <button
-          type="button"
-          onClick={() => step(row, 1)}
-          disabled={disabled}
-          aria-label={t("increase", { sku: row.sku })}
-          data-stock-plus={row.sku}
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-slate-900/[.12] hover:bg-slate-900/[.05] disabled:opacity-35 dark:border-white/[.14] dark:hover:bg-white/[.07]"
-        >
-          <Plus size={14} strokeWidth={2.4} />
-        </button>
-      </div>
-      {row.waitlistCount > 0 && (
-        <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-blue-700 dark:text-blue-400" data-size-waitlist={row.sku}>
-          <BellRing size={11} strokeWidth={2.2} />
-          {t("waitlistOnRestock", { count: row.waitlistCount })}
-        </div>
-      )}
-    </div>
-  );
-
-  /** What a buyer can do with this size right now (saved figures): add to cart, or only request a quote. */
-  const salePill = (stock: number, pricePerKg: number, sku: string) => {
-    const cart = stock > 0 && pricePerKg > 0;
-    return (
-      <span
-        data-sale-status={sku}
+        data-sale-status={p.sku}
         data-sale-mode={cart ? "cart" : "quote"}
         className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${cart ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-sky-500/15 text-sky-800 dark:text-sky-300"}`}
       >
-        {cart ? t("rowCart") : t("rowQuote")}
-        {!cart && !(pricePerKg > 0) && ` · ${t("priceOnRequest")}`}
+        {cart ? t("rowCart") : t("rowQuote", { days: leadOf(p) })}
       </span>
     );
   };
 
-  const archiveButton = (row: { id: string; sku: string; name: string }) => {
-    const archiving = pending && busy === `archive:${row.id}`;
-    return (
-      <button
-        type="button"
-        onClick={() => setConfirmArchive({ id: row.id, sku: row.sku, name: row.name })}
-        disabled={archiving}
-        data-archive-product={row.sku}
-        aria-label={t("archiveFor", { sku: row.sku })}
-        title={t("archiveFor", { sku: row.sku })}
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-red-500/30 px-2.5 text-[12px] font-semibold text-red-600 transition-colors hover:bg-red-500/[.08] disabled:opacity-40 dark:text-red-400"
-      >
-        {archiving ? <Loader2 size={13} className="animate-spin" /> : <Archive size={14} strokeWidth={2.1} />}
-        {t("archive")}
-      </button>
-    );
-  };
+  const modeToggle = (value: boolean, onChange: (quoteOnly: boolean) => void, disabled: boolean, testId: string) => (
+    <div role="radiogroup" aria-label={t("modeLabel")} className={`${SEG} w-fit`} data-mode-toggle={testId}>
+      {([false, true] as const).map((q) => (
+        <button
+          key={String(q)}
+          type="button"
+          role="radio"
+          aria-checked={value === q}
+          disabled={disabled}
+          onClick={() => onChange(q)}
+          data-mode={q ? "quote" : "cart"}
+          className={`h-8 rounded-[9px] px-2.5 text-[12px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 ${
+            value === q ? (q ? "bg-sky-600 text-white" : "bg-emerald-600 text-white") : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"
+          }`}
+        >
+          {q ? t("modeQuote") : t("modeCart")}
+        </button>
+      ))}
+    </div>
+  );
+
+  const thumb = (p: AdminProduct) => (
+    <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-[11px] border border-slate-900/[.06] bg-slate-100 dark:border-white/[.06] dark:bg-white/[.05]">
+      {p.imageSrc ? <Image src={p.imageSrc} alt="" width={40} height={40} sizes="40px" className="h-full w-full object-contain p-1" /> : <Package size={16} strokeWidth={1.8} className="text-slate-400" />}
+    </span>
+  );
 
   // ── Render ──────────────────────────────────────────────────────────────
   return (
     <div className="flex-1 bg-slate-50 dark:bg-canvas">
-      <div className="mx-auto w-full max-w-[1240px] px-4 py-8 md:px-8 md:py-12" data-inventory-manager>
-        <header className="mb-6">
-          <p className="m-0 text-[11px] font-semibold tracking-[.09em] text-slate-400 uppercase dark:text-slate-500">{t("eyebrow")}</p>
-          <h1 className="m-0 mt-1.5 text-[26px] font-semibold tracking-[-.04em] md:text-[32px]">{t("title")}</h1>
-          <p className="m-0 mt-2 max-w-[720px] text-[13px] leading-[1.6] text-slate-600 dark:text-slate-400">{t("intro")}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className={`${PILL} border-slate-900/[.1] bg-white/70 dark:border-white/10 dark:bg-white/[.05]`}>
-              <Layers size={13} strokeWidth={2.2} />
-              {t("statFamilies", { families: families.length, sizes: counts.sizes })}
-            </span>
-            <span className={`${PILL} border-amber-500/30 bg-amber-500/[.1] text-amber-700 dark:text-amber-400`}>
-              <PackageX size={13} strokeWidth={2.2} />
-              {t("statOut", { count: counts.outSizes })}
-            </span>
-            <span className={`${PILL} border-blue-500/30 bg-blue-500/[.1] text-blue-700 dark:text-blue-400`}>
-              <BellRing size={13} strokeWidth={2.2} />
-              {t("waiting", { count: counts.waiting })}
-            </span>
-            {archived.length > 0 && (
-              <span className={`${PILL} border-slate-900/[.1] bg-white/70 text-slate-500 dark:border-white/10 dark:bg-white/[.05] dark:text-slate-400`} data-stat-archived={archived.length}>
-                <Archive size={13} strokeWidth={2.2} />
-                {t("statArchived", { count: archived.length })}
-              </span>
-            )}
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 md:px-8 md:py-12" data-inventory-manager>
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="m-0 text-[11px] font-semibold tracking-[.09em] text-slate-400 uppercase dark:text-slate-500">{t("eyebrow")}</p>
+            <h1 className="m-0 mt-1.5 text-[26px] font-semibold tracking-[-.04em] md:text-[32px]">{t("title")}</h1>
+            <p className="m-0 mt-2 max-w-[760px] text-[13px] leading-[1.6] text-slate-600 dark:text-slate-400">{t("intro")}</p>
+            <div className="mt-4 flex flex-wrap gap-2" data-inventory-stats>
+              <span className={`${PILL} border-slate-900/[.1] bg-white/70 dark:border-white/10 dark:bg-white/[.05]`}>{t("statActive", { count: active.length })}</span>
+              <span className={`${PILL} border-emerald-500/30 bg-emerald-500/[.1] text-emerald-700 dark:text-emerald-400`}>{t("statCart", { count: cartCount })}</span>
+              <span className={`${PILL} border-sky-500/30 bg-sky-500/[.1] text-sky-800 dark:text-sky-300`}>{t("statQuote", { count: active.length - cartCount })}</span>
+              <span className={`${PILL} border-slate-900/[.1] bg-white/70 text-slate-500 dark:border-white/10 dark:bg-white/[.05] dark:text-slate-400`}>{t("statArchived", { count: archived.length })}</span>
+            </div>
           </div>
+          {canEditCatalog && (
+            <button type="button" onClick={() => setEditor({ mode: "create", from: null })} data-add-product className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-blue-700 px-4 text-[13px] font-semibold text-white hover:bg-blue-800">
+              <Plus size={15} strokeWidth={2.4} /> {t("addProduct")}
+            </button>
+          )}
         </header>
 
-        {report && (
-          <div
-            data-inventory-report
-            className={`mb-5 flex items-start justify-between gap-3 rounded-[16px] border p-4 text-[12.5px] leading-[1.6] ${
-              report.ok
-                ? "border-emerald-500/30 bg-emerald-500/[.08] text-emerald-900 dark:text-emerald-200"
-                : "border-red-500/30 bg-red-500/[.08] text-red-900 dark:text-red-200"
-            }`}
-          >
-            <ul className="m-0 flex list-none flex-col gap-0.5 p-0 font-semibold">
-              {report.lines.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => setReport(null)} aria-label={t("dismiss")} className="flex-none opacity-60 hover:opacity-100">
-              <X size={14} />
-            </button>
-          </div>
-        )}
-
         {/* ── Toolbar ── */}
-        <div className="sticky top-2 z-20 mb-4 flex flex-col gap-2.5 rounded-[16px] border border-slate-900/[.07] bg-slate-50/90 p-2.5 backdrop-blur-xl md:flex-row md:items-center dark:border-white/[.08] dark:bg-canvas/90" data-inventory-toolbar>
+        <div className="sticky top-2 z-20 mb-4 flex flex-col gap-2.5 rounded-[16px] border border-slate-900/[.07] bg-slate-50/90 p-2.5 backdrop-blur-xl lg:flex-row lg:items-center dark:border-white/[.08] dark:bg-canvas/90" data-inventory-toolbar>
           <label className="relative min-w-0 flex-1">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              aria-label={t("searchPlaceholder")}
-              data-inventory-search
-              className={`${INPUT} h-10 pl-9`}
-            />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} data-inventory-search className={`${INPUT} h-10 pl-9`} />
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            {/* Shop status: what buyers can see (Active), what is hidden (Archived), or both. */}
-            <div role="radiogroup" aria-label={t("statusLabel")} className="flex max-w-full overflow-x-auto rounded-[12px] border border-slate-900/[.1] bg-white/70 p-0.5 [scrollbar-width:none] dark:border-white/[.12] dark:bg-white/[.04]" data-status-tabs>
+            <div role="radiogroup" aria-label={t("statusLabel")} className={SEG} data-status-tabs>
               {(
                 [
-                  ["active", t("statusActive"), counts.sizes],
+                  ["active", t("statusActive"), active.length],
                   ["archived", t("statusArchived"), archived.length],
-                  ["all", t("statusAll"), counts.sizes + archived.length],
+                  ["all", t("statusAll"), products.length],
                 ] as const
               ).map(([value, label, count]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={status === value}
-                  onClick={() => setStatus(value)}
-                  data-status={value}
-                  className={`h-9 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
-                    status === value ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"
-                  }`}
-                >
+                <button key={value} type="button" role="radio" aria-checked={status === value} onClick={() => setStatus(value)} data-status={value} className={`h-9 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${status === value ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"}`}>
                   {label} <span className="opacity-60 tabular-nums">{count}</span>
                 </button>
               ))}
             </div>
-            {status !== "archived" && (
-            /* max-w-full + its own horizontal scroll: three nowrap filters are wider than a phone. */
-            <div role="radiogroup" aria-label={t("filterLabel")} className="flex max-w-full overflow-x-auto rounded-[12px] border border-slate-900/[.1] bg-white/70 p-0.5 [scrollbar-width:none] dark:border-white/[.12] dark:bg-white/[.04]">
+            <div role="radiogroup" aria-label={t("availabilityLabel")} className={SEG} data-availability-tabs>
               {(
                 [
-                  ["all", t("filterAll"), families.length],
-                  ["out", t("filterOut"), counts.outFamilies],
-                  ["waitlist", t("filterWaitlist"), counts.waitlistFamilies],
+                  ["all", t("availabilityAll")],
+                  ["cart", t("availabilityCart")],
+                  ["quote", t("availabilityQuote")],
                 ] as const
-              ).map(([value, label, count]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={filter === value}
-                  onClick={() => setFilter(value)}
-                  data-filter={value}
-                  className={`h-9 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
-                    filter === value ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"
-                  }`}
-                >
-                  {label} <span className="opacity-60 tabular-nums">{count}</span>
+              ).map(([value, label]) => (
+                <button key={value} type="button" role="radio" aria-checked={availability === value} onClick={() => setAvailability(value)} data-availability={value} className={`h-9 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${availability === value ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]"}`}>
+                  {label}
                 </button>
               ))}
             </div>
-            )}
-            {status !== "archived" && (
-            <button
-              type="button"
-              onClick={() => setExpanded(allOpen ? new Set() : new Set(visible.map((f) => f.id)))}
-              data-expand-all
-              className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[12px] border border-slate-900/[.12] bg-white/70 px-3 text-[12.5px] font-semibold whitespace-nowrap hover:bg-white dark:border-white/[.14] dark:bg-white/[.04] dark:hover:bg-white/[.08]"
-            >
-              {allOpen ? <ChevronsDownUp size={14} /> : <ChevronsUpDown size={14} />}
-              {allOpen ? t("collapseAll") : t("expandAll")}
-            </button>
-            )}
+            <select value={gas} onChange={(e) => setGas(e.target.value)} aria-label={t("gasLabel")} data-gas-filter className={`${INPUT} h-10 w-auto min-w-[140px]`}>
+              <option value="all">{t("gasAll")}</option>
+              {marks.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* ── Families ── */}
-        <div className="flex flex-col gap-3">
-          {status !== "archived" && visible.length === 0 && <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{t("noResults")}</div>}
-          {visible.map((family) => {
-            const s = summarize(family);
-            const open = expanded.has(family.id);
-            const panelId = `family-panel-${family.id.replace(/[^a-z0-9]/gi, "-")}`;
-            const addDraft = adding[family.id];
-            const addBusy = pending && busy === `add:${family.id}`;
-            const familyBusy = pending && busy === `family:${family.id}`;
-            // "/ cyl" only when every size is a cylinder — an isotank is not one.
-            const allCylinders = s.sizes.every((x) => x.container === "Cylinder");
-            const unitPrices = rangeLabel(s.unitRange, family.perUnit ? t("perUnit") : allCylinders ? t("perCylinder") : t("perContainer"));
-            const breakdown = s.sizes.map((x) => t("breakdownItem", { count: x.stock, size: `${kg(x.weight)} kg${x.container === "Cylinder" ? "" : ` ${x.container.toLowerCase()}`}` }));
-            return (
-              <section key={family.id} className={`${CARD} overflow-hidden`} data-family={family.label} data-family-open={open}>
-                {/* Header: the whole bar toggles. */}
-                <button
-                  type="button"
-                  onClick={() => toggle(family.id)}
-                  aria-expanded={open}
-                  aria-controls={panelId}
-                  data-family-toggle={family.label}
-                  className="flex w-full items-center gap-3.5 p-3.5 text-left transition-colors hover:bg-slate-900/[.025] md:gap-4 md:p-4 dark:hover:bg-white/[.03]"
-                >
-                  <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-[13px] border border-slate-900/[.06] bg-slate-100 dark:border-white/[.06] dark:bg-white/[.05]">
-                    {family.imageSrc ? (
-                      <Image src={family.imageSrc} alt="" width={48} height={48} sizes="48px" className="h-full w-full object-contain p-1" />
-                    ) : (
-                      <Package size={18} strokeWidth={1.8} className="text-slate-400 dark:text-slate-500" />
-                    )}
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-[15px] font-semibold tracking-[-.02em]">{family.label}</span>
-                      {family.familyKey && <span className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-[10.5px] text-slate-500 dark:bg-white/[.08] dark:text-slate-400">{family.familyKey}</span>}
-                      {family.perUnit && <span className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-500 dark:bg-white/[.08] dark:text-slate-400">{t("soldPerUnit")}</span>}
-                      {s.dirty > 0 && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">{t("unsavedCount", { count: s.dirty })}</span>}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-slate-500 tabular-nums dark:text-slate-400" data-family-breakdown>
-                      {family.perUnit ? family.sizes[0].sku : breakdown.length > 3 ? `${t("sizesCount", { count: breakdown.length })} · ${breakdown.join(" · ")}` : breakdown.join(" · ")}
-                    </span>
-                  </span>
-
-                  <span className="hidden flex-none flex-col items-end gap-1 md:flex">
-                    <span className="flex items-center gap-1.5">
-                      {s.waiting > 0 && (
-                        <span className={`${PILL} border-blue-500/30 bg-blue-500/[.1] text-blue-700 dark:text-blue-400`} data-family-waiting={s.waiting}>
-                          <BellRing size={12} strokeWidth={2.2} />
-                          {t("waiting", { count: s.waiting })}
-                        </span>
-                      )}
-                      {stockBadge(s.total, s.outSizes, family.sizes.length)}
-                    </span>
-                    <span className="text-[11.5px] text-slate-500 tabular-nums dark:text-slate-400">
-                      {[
-                        family.perUnit ? null : <span key="kg" data-family-kg>{t("kgTotal", { kg: kg(s.kgOnHand) })}</span>,
-                        unitPrices ? <span key="price" data-family-price>{unitPrices}</span> : null,
-                      ]
-                        .filter(Boolean)
-                        .flatMap((node, i) => (i === 0 ? [node] : [" · ", node]))}
-                    </span>
-                    {!family.perUnit && s.perKgRange && <span className="text-[11px] text-slate-400 tabular-nums dark:text-slate-500">{rangeLabel(s.perKgRange, t("perKg"))}</span>}
-                  </span>
-
-                  {/* Phone: the essentials only. */}
-                  <span className="flex flex-none flex-col items-end gap-1 md:hidden">
-                    {stockBadge(s.total, s.outSizes, family.sizes.length)}
-                    {s.waiting > 0 && <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">{t("waiting", { count: s.waiting })}</span>}
-                  </span>
-
-                  <ChevronDown size={18} strokeWidth={2} className={`flex-none text-slate-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      id={panelId}
-                      key="panel"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                      className="overflow-hidden"
-                      data-family-panel={family.label}
-                    >
-                      <div className="border-t border-slate-900/[.07] dark:border-white/[.07]">
-                        {!family.perUnit && (
-                          <div className={`hidden border-b border-slate-900/[.06] px-4 py-2 text-[10.5px] font-semibold tracking-[.07em] text-slate-400 uppercase dark:border-white/[.06] dark:text-slate-500 ${ROW_GRID}`} aria-hidden>
-                            <span>{t("colVariant")}</span>
-                            <span>{t("colSize")}</span>
-                            <span>{t("colPricing")}</span>
-                            <span>{t("colStock")}</span>
-                            <span />
+        {/* ── Table ── */}
+        <div className="flex flex-col gap-4">
+          {groups.length === 0 && <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{t("noResults")}</div>}
+          {groups.map((group) => (
+            <section key={group.mark} className={`${CARD} overflow-hidden`} data-gas-group={group.mark}>
+              <div className="flex items-center justify-between gap-3 border-b border-slate-900/[.06] bg-slate-900/[.02] px-4 py-2.5 dark:border-white/[.06] dark:bg-white/[.02]">
+                <span className="text-[14px] font-semibold tracking-[-.02em]">{group.mark}</span>
+                <span className="text-[11.5px] text-slate-500 dark:text-slate-400">{t("rowsCount", { count: group.rows.length })}</span>
+              </div>
+              <div className={`hidden border-b border-slate-900/[.06] px-4 py-2 text-[10.5px] font-semibold tracking-[.07em] text-slate-400 uppercase dark:border-white/[.06] dark:text-slate-500 ${ROW_GRID}`} aria-hidden>
+                <span>{t("colProduct")}</span>
+                <span>{t("colPrice")}</span>
+                <span>{t("colStock")}</span>
+                <span>{t("colMode")}</span>
+                <span />
+              </div>
+              {group.rows.map((p) => {
+                const d = draftFor(p);
+                const dirty = isDirty(p);
+                const isArchived = Boolean(p.archivedAt);
+                const rowBusy = pending && busy === `row:${p.id}`;
+                const lockPrice = !canEditCatalog || isArchived;
+                const lockRow = isArchived;
+                const stockNow = Number.isInteger(num(d.stock)) ? num(d.stock) : p.stockQuantity;
+                const priceNow = num(d.pricePerKg) >= 0 ? num(d.pricePerKg) : p.pricePerKg;
+                const needsStock = !d.quoteOnly && !sellsFromCart(stockNow, priceNow, false);
+                return (
+                  <div key={p.id} className={`border-b border-slate-900/[.06] px-4 py-3.5 last:border-b-0 dark:border-white/[.06] ${isArchived ? "bg-slate-900/[.02] text-slate-500 dark:bg-white/[.02] dark:text-slate-400" : ""}`} data-product-row={p.sku} data-archived={isArchived ? "true" : undefined} data-dirty={dirty}>
+                    <div className={ROW_GRID}>
+                      {/* Product */}
+                      <div className={`flex min-w-0 items-center gap-3 ${isArchived ? "opacity-75" : ""}`}>
+                        {thumb(p)}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="truncate text-[13.5px] font-semibold text-slate-900 dark:text-slate-100">{p.name}</span>
+                            {salePill(p, stockNow, priceNow, d.quoteOnly)}
+                            {p.priceEstimated && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">{t("estimatedBadge")}</span>}
                           </div>
-                        )}
-
-                        {family.sizes.map((row) => {
-                          const draft = draftFor(row);
-                          const dirty = isDirty(row);
-                          const rowBusy = pending && (busy === row.id || familyBusy);
-                          const moveBusy = pending && busy === `move:${row.id}`;
-                          const showMore = moreOpen === row.id;
-                          return (
-                            <div key={row.id} className="border-b border-slate-900/[.06] px-4 py-3.5 last:border-b-0 dark:border-white/[.06]" data-variant-row={row.sku} data-dirty={dirty}>
-                              {family.perUnit ? (
-                                // Sold per unit: no sizes and no price editor here — stock only.
-                                <div className="flex flex-wrap items-end gap-4">
-                                  <div className="min-w-0 flex-1">
-                                    <div className="text-[13.5px] font-semibold">{row.name}</div>
-                                    <div className="mt-0.5 font-mono text-[11.5px] text-slate-500">{row.sku}</div>
-                                    <div className="mt-1 text-[11.5px] text-slate-500 dark:text-slate-400">
-                                      {t("unitPriceNote", { price: eur(cylinderGasPrice(row.pricePerKg, row.weightKg)) })}
-                                    </div>
-                                    <div className="mt-1.5">{salePill(row.stockQuantity, row.pricePerKg, row.sku)}</div>
-                                  </div>
-                                  {stockStepper(row, draft, rowBusy)}
-                                  <div className="flex items-center gap-2 self-end">
-                                    {dirty && (
-                                      <button type="button" onClick={() => setDrafts((all) => without(all, row.id))} disabled={rowBusy} className="h-9 rounded-[10px] px-3 text-[12px] font-semibold text-slate-500 hover:bg-slate-900/[.05] dark:hover:bg-white/[.06]">
-                                        {t("reset")}
-                                      </button>
-                                    )}
-                                    <button type="button" onClick={() => saveRow(family, row)} disabled={!dirty || rowBusy} data-save-variant={row.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-blue-700 px-4 text-[12.5px] font-semibold text-white hover:bg-blue-800 disabled:opacity-40">
-                                      {pending && busy === row.id && <Loader2 size={13} className="animate-spin" />}
-                                      {t("save")}
-                                    </button>
-                                    {canEditCatalog && archiveButton(row)}
-                                  </div>
-                                </div>
-                              ) : (
-                                <>
-                                  <div className={ROW_GRID}>
-                                    {sizeFields(draft, (d) => setDraft(row, d), rowBusy, row.sku)}
-                                    <div className="mt-2 md:mt-0">{stockStepper(row, draft, rowBusy)}</div>
-                                    {/* Row actions */}
-                                    <div className="mt-3 flex items-center justify-end gap-1.5 md:mt-[18px]">
-                                      {dirty && (
-                                        <button type="button" onClick={() => setDrafts((all) => without(all, row.id))} disabled={rowBusy} title={t("reset")} className="h-9 rounded-[10px] px-2.5 text-[12px] font-semibold text-slate-500 hover:bg-slate-900/[.05] dark:hover:bg-white/[.06]">
-                                          {t("reset")}
-                                        </button>
-                                      )}
-                                      <button type="button" onClick={() => saveRow(family, row)} disabled={!dirty || rowBusy} data-save-variant={row.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-blue-700 px-3.5 text-[12.5px] font-semibold text-white hover:bg-blue-800 disabled:opacity-40">
-                                        {pending && busy === row.id && <Loader2 size={13} className="animate-spin" />}
-                                        {t("save")}
-                                      </button>
-                                      {canEditCatalog && (<>
-                                      <button
-                                        type="button"
-                                        onClick={() => setMoreOpen(showMore ? null : row.id)}
-                                        aria-expanded={showMore}
-                                        aria-label={t("moreFor", { sku: row.sku })}
-                                        title={t("moreFor", { sku: row.sku })}
-                                        data-more={row.sku}
-                                        className={`flex h-9 w-9 items-center justify-center rounded-[10px] border transition-colors ${showMore ? "border-slate-900/30 bg-slate-900/[.06] dark:border-white/30 dark:bg-white/[.08]" : "border-slate-900/[.12] hover:bg-slate-900/[.05] dark:border-white/[.14] dark:hover:bg-white/[.07]"}`}
-                                      >
-                                        <MoreHorizontal size={15} />
-                                      </button>
-                                      {archiveButton(row)}
-                                      </>)}
-                                    </div>
-                                  </div>
-
-                                  {(
-                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                      {salePill(row.stockQuantity, row.pricePerKg, row.sku)}
-                                      {dirty && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300" data-unsaved>{t("unsaved")}</span>}
-                                      {row.crmManaged && <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">{t("crmManaged")}</span>}
-                                    </div>
-                                  )}
-
-                                  {/* Secondary: family key / move — out of the main inputs. */}
-                                  {showMore && (
-                                    <div className="mt-3 flex flex-wrap items-end gap-2 rounded-[12px] bg-slate-900/[.035] p-3 dark:bg-white/[.04]" data-more-panel={row.sku}>
-                                      <label className="min-w-[200px] flex-1">
-                                        <span className={LABEL}>{t("familyKeyLabel")}</span>
-                                        <input
-                                          className={`${INPUT} font-mono text-[12px]`}
-                                          placeholder={row.familyKey ?? t("familyKeyPlaceholder")}
-                                          value={familyDrafts[row.id] ?? ""}
-                                          onChange={(e) => setFamilyDrafts((f) => ({ ...f, [row.id]: e.target.value }))}
-                                          disabled={moveBusy}
-                                          data-family-input={row.sku}
-                                        />
-                                      </label>
-                                      <button
-                                        type="button"
-                                        onClick={() => moveFamily(row)}
-                                        disabled={familyDrafts[row.id] === undefined || moveBusy}
-                                        data-move-family={row.sku}
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-900/[.14] bg-white/80 px-3.5 text-[12.5px] font-semibold disabled:opacity-40 dark:border-white/[.14] dark:bg-white/[.06]"
-                                      >
-                                        {moveBusy && <Loader2 size={13} className="animate-spin" />}
-                                        {t("move")}
-                                      </button>
-                                      <p className="m-0 w-full text-[11px] leading-[1.5] text-slate-500 dark:text-slate-400">{t("familyKeyHint")}</p>
-                                    </div>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                        {/* New size (gas families only) */}
-                        {addDraft && (
-                          <div className="border-t border-dashed border-blue-600/40 bg-blue-600/[.04] px-4 py-3.5" data-new-size={family.label}>
-                            <div className={ROW_GRID}>
-                              {sizeFields(addDraft, (d) => setAdding((a) => ({ ...a, [family.id]: d })), addBusy, `new:${family.label}`)}
-                              <div className="mt-2 md:mt-0">
-                                <span className={LABEL}>{t("fieldStock")}</span>
-                                <input
-                                  className={`${INPUT} w-[64px] text-center font-semibold`}
-                                  inputMode="numeric"
-                                  value={addDraft.stockQuantity}
-                                  disabled={addBusy}
-                                  onChange={(e) => setAdding((a) => ({ ...a, [family.id]: { ...addDraft, stockQuantity: e.target.value.replace(/[^\d]/g, "") } }))}
-                                  data-field={`new:${family.label}:stock`}
-                                />
-                              </div>
-                              <div className="mt-3 flex items-center justify-end gap-1.5 md:mt-[18px]">
-                                <button type="button" onClick={() => setAdding((all) => without(all, family.id))} disabled={addBusy} className="inline-flex h-9 items-center gap-1 rounded-[10px] px-3 text-[12px] font-semibold text-slate-500 hover:bg-slate-900/[.05] dark:hover:bg-white/[.06]">
-                                  <X size={13} /> {t("cancel")}
-                                </button>
-                                <button type="button" onClick={() => create(family)} disabled={addBusy} data-create-size={family.label} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-blue-700 px-3.5 text-[12.5px] font-semibold text-white hover:bg-blue-800 disabled:opacity-45">
-                                  {addBusy && <Loader2 size={13} className="animate-spin" />}
-                                  {t("addSize")}
-                                </button>
-                              </div>
-                            </div>
-                            <p className="m-0 mt-2 text-[11px] text-slate-500 dark:text-slate-400">{t("addSizeHint")}</p>
-                          </div>
-                        )}
-
-                        {/* Footer: add a size · save the family's changes */}
-                        {(!family.perUnit || s.dirty > 0) && (
-                          <div className="flex flex-wrap items-center gap-2 border-t border-slate-900/[.07] bg-slate-900/[.015] px-4 py-3 dark:border-white/[.07] dark:bg-white/[.015]">
-                            {canEditCatalog && !family.perUnit && !addDraft && (
-                              <button
-                                type="button"
-                                onClick={() => setAdding((a) => ({ ...a, [family.id]: blankFor(family) }))}
-                                data-add-size={family.label}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-900/[.12] px-3 text-[12.5px] font-semibold hover:bg-slate-900/[.04] dark:border-white/[.14] dark:hover:bg-white/[.06]"
-                              >
-                                <Plus size={14} strokeWidth={2.2} /> {t("addSize")}
-                              </button>
+                          <div className="mt-0.5 truncate text-[11.5px] text-slate-500 dark:text-slate-400">
+                            <span className="font-mono">{p.sku}</span> · {packLabel(p)}
+                            {p.waitlistCount > 0 && (
+                              <span className="ml-1.5 inline-flex items-center gap-1 text-blue-700 dark:text-blue-400">
+                                <BellRing size={11} strokeWidth={2.2} />
+                                {t("waiting", { count: p.waitlistCount })}
+                              </span>
                             )}
-                            <span className="flex-1" />
-                            {s.dirty > 0 && (
+                          </div>
+                          {p.crmManaged && <div className="mt-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">{t("crmManaged")}</div>}
+                          {isArchived && <div className="mt-0.5 text-[11px]">{t("historyCounts", { orders: p.orders, quotes: p.quotes })}</div>}
+                        </div>
+                      </div>
+
+                      {/* Price */}
+                      <div className="mt-3 md:mt-0">
+                        {p.perKg ? (
+                          <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-1.5">
+                            <label>
+                              <span className={`${LABEL} md:sr-only`}>{t("fieldPerKg")}</span>
+                              <input className={INPUT} inputMode="decimal" value={d.pricePerKg} disabled={lockPrice || rowBusy} onChange={(e) => editPrice(p, d, "pricePerKg", e.target.value)} aria-label={`${t("fieldPerKg")} · ${p.sku}`} data-field={`${p.sku}:perKg`} />
+                            </label>
+                            <label>
+                              <span className={`${LABEL} md:sr-only`}>{t("fieldTotal")}</span>
+                              <input className={INPUT} inputMode="decimal" value={d.total} disabled={lockPrice || rowBusy} onChange={(e) => editPrice(p, d, "total", e.target.value)} aria-label={`${t("fieldTotal")} · ${p.sku}`} data-field={`${p.sku}:total`} />
+                            </label>
+                            <button type="button" onClick={() => setDraft(p, { ...d, pricePerKg: "0", total: "0.00" })} disabled={lockPrice || rowBusy || num(d.pricePerKg) === 0} title={t("setOnRequest")} data-on-request={p.sku} className={`${ICON_BTN} h-9 px-2 text-[11px]`}>
+                              {t("onRequestShort")}
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="block max-w-[160px]">
+                            <span className={`${LABEL} md:sr-only`}>{t("fieldUnitPrice")}</span>
+                            <input className={INPUT} inputMode="decimal" value={d.pricePerKg} disabled={lockPrice || rowBusy} onChange={(e) => setDraft(p, { ...d, pricePerKg: e.target.value, total: e.target.value })} aria-label={`${t("fieldUnitPrice")} · ${p.sku}`} data-field={`${p.sku}:perKg`} />
+                          </label>
+                        )}
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400" data-row-price-note={p.sku}>
+                          {num(d.pricePerKg) > 0 ? (p.perKg ? t("netPriceLine", { total: eur(cylinderGasPrice(num(d.pricePerKg), p.weightKg)), perKg: eur(num(d.pricePerKg)) }) : eur(num(d.pricePerKg))) : t("priceOnRequest")}
+                          {p.cylinderDeposit > 0 && ` · ${t("plusDeposit", { deposit: eur(p.cylinderDeposit) })}`}
+                        </div>
+                      </div>
+
+                      {/* Stock */}
+                      <div className="mt-3 md:mt-0">
+                        <span className={`${LABEL} md:sr-only`}>{t("fieldStock")}</span>
+                        <div className="flex items-center gap-1">
+                          <button type="button" onClick={() => setDraft(p, { ...d, stock: String(Math.max(0, stockNow - 1)) })} disabled={lockRow || rowBusy || stockNow === 0} aria-label={t("decrease", { sku: p.sku })} data-stock-minus={p.sku} className="flex h-9 w-8 flex-none items-center justify-center rounded-[10px] border border-slate-900/[.12] hover:bg-slate-900/[.05] disabled:opacity-35 dark:border-white/[.14]">
+                            <Minus size={13} strokeWidth={2.4} />
+                          </button>
+                          <input className={`${INPUT} w-[60px] text-center font-semibold`} inputMode="numeric" value={d.stock} disabled={lockRow || rowBusy} onChange={(e) => setDraft(p, { ...d, stock: e.target.value.replace(/[^\d]/g, "") })} aria-label={t("stockFor", { sku: p.sku })} data-field={`${p.sku}:stock`} />
+                          <button type="button" onClick={() => setDraft(p, { ...d, stock: String(stockNow + 1) })} disabled={lockRow || rowBusy} aria-label={t("increase", { sku: p.sku })} data-stock-plus={p.sku} className="flex h-9 w-8 flex-none items-center justify-center rounded-[10px] border border-slate-900/[.12] hover:bg-slate-900/[.05] disabled:opacity-35 dark:border-white/[.14]">
+                            <Plus size={13} strokeWidth={2.4} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Purchase mode */}
+                      <div className="mt-3 md:mt-0">
+                        <span className={`${LABEL} md:sr-only`}>{t("modeLabel")}</span>
+                        {modeToggle(d.quoteOnly, (q) => setDraft(p, { ...d, quoteOnly: q }), lockRow || rowBusy, p.sku)}
+                        {/* Only while editing: a saved quote-only row already says so in its pill. */}
+                        {!isArchived && dirty && needsStock && <div className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-400" data-cart-needs={p.sku}>{t("cartNeeds")}</div>}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5 md:mt-0">
+                        {dirty ? (
+                          <>
+                            <button type="button" onClick={() => clearDraft(p.id)} disabled={rowBusy} className="h-9 rounded-[10px] px-2.5 text-[12px] font-semibold text-slate-500 hover:bg-slate-900/[.05] dark:hover:bg-white/[.06]" data-row-cancel={p.sku}>
+                              {t("cancel")}
+                            </button>
+                            <button type="button" onClick={() => saveRow(p)} disabled={rowBusy} data-row-save={p.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-blue-700 px-3.5 text-[12.5px] font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                              {rowBusy && <Loader2 size={13} className="animate-spin" />}
+                              {t("save")}
+                            </button>
+                          </>
+                        ) : isArchived ? (
+                          canEditCatalog && (
+                            <button type="button" onClick={() => restore(p)} disabled={pending && busy === `restore:${p.id}`} data-restore-size={p.sku} className={ICON_BTN}>
+                              {pending && busy === `restore:${p.id}` ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} strokeWidth={2.1} />}
+                              {t("restore")}
+                            </button>
+                          )
+                        ) : (
+                          <>
+                            <button type="button" onClick={() => setEditor({ mode: "edit", product: p })} data-edit-product={p.sku} className={ICON_BTN} title={t("editFor", { sku: p.sku })}>
+                              <Pencil size={13} strokeWidth={2.1} /> {t("edit")}
+                            </button>
+                            {canEditCatalog && (
                               <>
-                                <button type="button" onClick={() => setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !family.sizes.some((r) => r.id === id))))} disabled={familyBusy} className="h-9 rounded-[10px] px-3 text-[12px] font-semibold text-slate-500 hover:bg-slate-900/[.05] dark:hover:bg-white/[.06]">
-                                  {t("discard")}
+                                <button type="button" onClick={() => setEditor({ mode: "create", from: p })} data-duplicate-product={p.sku} className={`${ICON_BTN} w-9 px-0`} title={t("duplicateFor", { sku: p.sku })} aria-label={t("duplicateFor", { sku: p.sku })}>
+                                  <Copy size={13} strokeWidth={2.1} />
                                 </button>
-                                <button type="button" onClick={() => saveFamily(family)} disabled={familyBusy} data-save-family={family.label} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-blue-700 px-4 text-[12.5px] font-semibold text-white hover:bg-blue-800 disabled:opacity-45">
-                                  {familyBusy && <Loader2 size={13} className="animate-spin" />}
-                                  {t("saveFamily", { count: s.dirty })}
+                                <button type="button" onClick={() => setConfirmArchive(p)} disabled={pending && busy === `archive:${p.id}`} data-archive-product={p.sku} className={`${ICON_BTN} w-9 border-red-500/30 px-0 text-red-600 hover:bg-red-500/[.08] dark:text-red-400`} title={t("archiveFor", { sku: p.sku })} aria-label={t("archiveFor", { sku: p.sku })}>
+                                  {pending && busy === `archive:${p.id}` ? <Loader2 size={13} className="animate-spin" /> : <Archive size={13} strokeWidth={2.1} />}
                                 </button>
                               </>
                             )}
-                          </div>
+                          </>
                         )}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </section>
-            );
-          })}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+      </div>
+
+      {editor && (
+        <ProductEditor
+          key={editor.mode === "edit" ? editor.product.id : `new:${editor.from?.id ?? ""}`}
+          state={editor}
+          canEditCatalog={canEditCatalog}
+          locale={locale}
+          onClose={() => setEditor(null)}
+          onSaved={() => {
+            setEditor(null);
+            router.refresh();
+          }}
+          onArchive={(p) => setConfirmArchive(p)}
+        />
+      )}
+
+      {/* ── Archive confirmation ── */}
+      {confirmArchive && (
+        <div className="fixed inset-0 z-[140] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm md:items-center" onClick={() => setConfirmArchive(null)} data-archive-dialog-backdrop>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="archive-dialog-title" aria-describedby="archive-dialog-body" onClick={(e) => e.stopPropagation()} className="w-full max-w-[460px] rounded-[20px] bg-white p-5 shadow-[0_40px_100px_-30px_rgba(2,4,10,.6)] dark:bg-[#141518]" data-archive-dialog={confirmArchive.sku}>
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[12px] bg-red-500/[.1] text-red-600 dark:text-red-400">
+                <Archive size={18} strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <h2 id="archive-dialog-title" className="m-0 text-[16px] font-semibold tracking-[-.02em]">
+                  {t("archiveDialogTitle", { name: confirmArchive.name, sku: confirmArchive.sku })}
+                </h2>
+                <p id="archive-dialog-body" className="m-0 mt-1.5 text-[13px] leading-[1.55] text-slate-600 dark:text-slate-300">
+                  {t("archiveDialogBody")}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirmArchive(null)} autoFocus className="h-10 rounded-[11px] px-4 text-[13px] font-semibold text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]" data-archive-cancel>
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const p = confirmArchive;
+                  setEditor(null);
+                  archive(p);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[11px] bg-red-600 px-4 text-[13px] font-semibold text-white hover:bg-red-700"
+                data-archive-confirm
+              >
+                <Archive size={14} strokeWidth={2.2} />
+                {t("archiveDialogConfirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Full editor (slide-over) ────────────────────────────────────────────────
+
+function ProductEditor({
+  state,
+  canEditCatalog,
+  locale,
+  onClose,
+  onSaved,
+  onArchive,
+}: {
+  state: EditorState;
+  canEditCatalog: boolean;
+  locale: string;
+  onClose: () => void;
+  onSaved: () => void;
+  onArchive: (p: AdminProduct) => void;
+}) {
+  const t = useTranslations("AdminInventory");
+  const tPack = useTranslations("Pack");
+  const tProducts = useTranslations("Products");
+  const format = useFormatter();
+  const product = state.mode === "edit" ? state.product : null;
+  const [form, setForm] = useState<Form>(() => (state.mode === "edit" ? formOf(state.product) : state.from ? duplicateOf(state.from) : blankForm()));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, startSaving] = useTransition();
+  const eur = (n: number) => format.number(n, { style: "currency", currency: "EUR" });
+
+  const perKg = form.category === "cylinders" || form.category === "blends";
+  const lockCatalog = !canEditCatalog;
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setForm((f) => {
+      const next = { ...f, [key]: value };
+      const weight = num(next.weightKg);
+      if (key === "total") {
+        const total = num(value as string);
+        if (weight > 0 && total >= 0) next.pricePerKg = String(perKgFromCylinderPrice(total, weight));
+        next.priceEstimated = false;
+      } else if (key === "pricePerKg") {
+        const p = num(value as string);
+        next.total = weight > 0 && p >= 0 ? money(cylinderGasPrice(p, weight)) : "";
+        next.priceEstimated = false;
+      } else if (key === "weightKg") {
+        const p = num(next.pricePerKg);
+        next.total = weight > 0 && p >= 0 ? money(cylinderGasPrice(p, weight)) : "";
+      } else if (key === "onRequest") {
+        next.pricePerKg = value === true ? "0" : "";
+        next.total = value === true ? "0.00" : "";
+        next.priceEstimated = false;
+      }
+      return next;
+    });
+    setErrors((e) => {
+      const next = { ...e };
+      delete next[key as string];
+      if (key === "total") delete next.pricePerKg;
+      return next;
+    });
+  };
+
+  const save = () => {
+    const local: Record<string, string> = {};
+    const weightKg = perKg ? num(form.weightKg) : 1;
+    const pricePerKg = form.onRequest ? 0 : num(form.pricePerKg);
+    const deposit = num(form.cylinderDeposit);
+    const stock = num(form.stockQuantity);
+    const gwp = form.gwp.trim() === "" ? null : num(form.gwp);
+    const purity = form.purity.trim() === "" ? null : num(form.purity);
+    const lead = form.leadTimeDays.trim() === "" ? null : num(form.leadTimeDays);
+    if (form.name.trim().length < 2) local.name = t("errName");
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{1,47}$/.test(form.sku.trim())) local.sku = t("errSku");
+    if (!(weightKg > 0)) local.weightKg = t("errNetKg");
+    if (!(pricePerKg >= 0)) local.pricePerKg = t("errPrice");
+    if (!(deposit >= 0)) local.cylinderDeposit = t("errDeposit");
+    if (!Number.isInteger(stock) || stock < 0) local.stockQuantity = t("errStock");
+    if (gwp !== null && !(Number.isInteger(gwp) && gwp >= 0)) local.gwp = t("errGwp");
+    if (purity !== null && !(purity >= 0 && purity <= 100)) local.purity = t("errPurity");
+    if (lead !== null && !(Number.isInteger(lead) && lead >= 1 && lead <= 365)) local.leadTimeDays = t("errLead");
+    setErrors(local);
+    if (Object.keys(local).length) return;
+
+    startSaving(async () => {
+      const result = await upsertVariant({
+        ...(product ? { id: product.id } : {}),
+        name: form.name.trim(),
+        sku: form.sku.trim(),
+        category: form.category as (typeof PRODUCT_CATEGORIES)[number],
+        containerType: form.containerType,
+        weightKg,
+        pricePerKg,
+        priceEstimated: pricePerKg > 0 && form.priceEstimated,
+        cylinderDeposit: deposit,
+        stockQuantity: stock,
+        quoteOnly: form.quoteOnly,
+        leadTimeDays: lead,
+        gwpClass: form.gwpClass as (typeof SAFETY_CLASSES)[number],
+        gwp,
+        purity,
+      }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : String(e), field: undefined }));
+      if (!result.ok) {
+        // A field error is shown under its field; a toast would sit on top of
+        // the drawer's Save button (bottom-right) until it timed out.
+        if (result.field && result.field in form) setErrors({ [result.field]: result.error });
+        else toast.error(result.error);
+        return;
+      }
+      // The family key has its own action (it regroups the size selector).
+      if (canEditCatalog && (product ? (product.familyKey ?? "") !== form.familyKey.trim() : form.familyKey.trim() !== "")) {
+        const moved = await setVariantFamily({ productId: result.id, familyKey: form.familyKey.trim() });
+        if (!moved.ok) toast.error(moved.error);
+      }
+      toast.success(result.created ? t("addedSku", { sku: result.sku }) : t("savedSku", { sku: result.sku }));
+      onSaved();
+    });
+  };
+
+  const err = (key: string) =>
+    errors[key] ? (
+      <span className="mt-1 block text-[11px] font-medium text-red-600 dark:text-red-400" data-field-error={key}>
+        {errors[key]}
+      </span>
+    ) : null;
+  const tone = (key: string) => (errors[key] ? "border-red-500 dark:border-red-400" : "");
+  const section = "border-t border-slate-900/[.07] pt-5 dark:border-white/[.08]";
+  const h3 = "m-0 mb-3 text-[12px] font-semibold tracking-[.08em] text-slate-500 uppercase dark:text-slate-400";
+  const fact = (label: string, value: string, testId: string) => (
+    <div className="rounded-[10px] bg-slate-900/[.035] px-3 py-2 dark:bg-white/[.04]" data-fact={testId}>
+      <div className="text-[10.5px] font-semibold tracking-[.05em] text-slate-500 uppercase dark:text-slate-400">{label}</div>
+      <div className="mt-0.5 text-[12.5px] font-semibold">{value}</div>
+    </div>
+  );
+  const total = num(form.total);
+  const url = product ? `/${locale}/products/${product.id}` : null;
+
+  return (
+    <div className="fixed inset-0 z-[130] flex justify-end bg-slate-950/40 backdrop-blur-[2px]" onClick={onClose} data-editor-backdrop>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-editor-title"
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-full w-full max-w-[620px] flex-col bg-white shadow-[-30px_0_80px_-30px_rgba(2,4,10,.5)] dark:bg-[#141518]"
+        data-product-editor={product ? product.sku : "new"}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-slate-900/[.07] px-5 py-4 dark:border-white/[.08]">
+          <div className="min-w-0">
+            <p className="m-0 text-[11px] font-semibold tracking-[.08em] text-slate-400 uppercase">{product ? t("editorEdit") : state.mode === "create" && state.from ? t("editorDuplicate", { sku: state.from.sku }) : t("editorNew")}</p>
+            <h2 id="product-editor-title" className="m-0 mt-1 truncate text-[19px] font-semibold tracking-[-.03em]">
+              {form.name.trim() || t("untitled")}
+              {product && <span className="ml-2 font-mono text-[12px] font-normal text-slate-500">{product.sku}</span>}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t("close")} className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-slate-900/5 text-slate-600 hover:bg-slate-900/10 dark:bg-white/5 dark:text-slate-300" data-editor-close>
+            <X size={16} />
+          </button>
         </div>
 
-        {/* ── Archived (hidden from the shop) ── */}
-        {status !== "active" && (
-          <div className={status === "all" ? "mt-8" : ""} data-archived-sizes>
-            <div className="mb-1 flex items-center gap-2 text-[14px] font-semibold tracking-[-.02em]">
-              <Archive size={15} strokeWidth={2} /> {t("archivedTitle")}
-            </div>
-            <p className="m-0 mb-3 text-[12px] leading-[1.55] text-slate-500 dark:text-slate-400">{t("archivedBody")}</p>
-            {visibleArchived.length === 0 ? (
-              <div className={`${CARD} p-8 text-center text-[13px] text-slate-500`}>{archived.length === 0 ? t("archivedEmpty") : t("noResults")}</div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {visibleArchived.map((size) => {
-                  const restoring = pending && busy === `restore:${size.id}`;
-                  const price = size.pricePerKg > 0 ? (size.perUnit ? eur(size.pricePerKg) : `${eur(cylinderGasPrice(size.pricePerKg, size.weightKg))} · ${eur(size.pricePerKg)}/kg`) : t("priceOnRequest");
-                  return (
-                    <div
-                      key={size.id}
-                      className="flex flex-wrap items-center gap-3 rounded-[14px] border border-dashed border-slate-900/[.14] bg-slate-900/[.02] px-3.5 py-3 text-slate-500 dark:border-white/[.12] dark:bg-white/[.02] dark:text-slate-400"
-                      data-archived-row={size.sku}
-                    >
-                      <div className="min-w-0 flex-1 opacity-80">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-[13px] font-semibold text-slate-700 dark:text-slate-300">{size.name}</span>
-                          <span className="rounded-md bg-slate-900/[.08] px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-slate-600 uppercase dark:bg-white/[.1] dark:text-slate-300" data-archived-badge>
-                            {t("archivedBadge")}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 truncate font-mono text-[11px]">
-                          {size.sku} · {size.variant} · {t("archivedOn", { date: format.dateTime(new Date(size.archivedAt), { dateStyle: "medium" }) })}
-                        </div>
-                        <div className="mt-0.5 text-[11.5px] tabular-nums" data-archived-facts>
-                          {[t("inStock", { count: size.stockQuantity }), price, t("historyCounts", { orders: size.orders, quotes: size.quotes }), size.waitlistCount > 0 ? t("waiting", { count: size.waitlistCount }) : null].filter(Boolean).join(" · ")}
-                        </div>
-                      </div>
-                      {canEditCatalog && (
-                        <button type="button" onClick={() => restore(size)} disabled={restoring} data-restore-size={size.sku} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-900/[.14] bg-white/80 px-3 text-[12px] font-semibold text-slate-800 hover:bg-white disabled:opacity-40 dark:border-white/[.14] dark:bg-white/[.06] dark:text-slate-100">
-                          {restoring ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} strokeWidth={2.1} />}
-                          {t("restore")}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
+        <div className="flex-1 overflow-y-auto px-5 py-5">
+          {/* General */}
+          <section>
+            <h3 className={h3}>{t("secGeneral")}</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="col-span-2">
+                <span className={LABEL}>{t("fieldName")}</span>
+                <input className={`${INPUT} ${tone("name")}`} value={form.name} disabled={lockCatalog} onChange={(e) => set("name", e.target.value)} data-editor-field="name" />
+                <span className="mt-1 block text-[11px] text-slate-500">{t("nameHint")}</span>
+                {err("name")}
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldSku")}</span>
+                <input className={`${INPUT} font-mono uppercase ${tone("sku")}`} value={form.sku} disabled={lockCatalog} onChange={(e) => set("sku", e.target.value)} data-editor-field="sku" />
+                {err("sku")}
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldCategory")}</span>
+                <select className={INPUT} value={form.category} disabled={lockCatalog} onChange={(e) => set("category", e.target.value)} data-editor-field="category">
+                  {PRODUCT_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {tProducts(`cat${c[0].toUpperCase()}${c.slice(1)}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldContainer")}</span>
+                <select className={INPUT} value={form.containerType} disabled={lockCatalog || !perKg} onChange={(e) => set("containerType", e.target.value as ContainerType)} data-editor-field="containerType">
+                  {CONTAINER_TYPES.map((c) => (
+                    <option key={c} value={c}>
+                      {tPack(`container_${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldNetKg")}</span>
+                <input className={`${INPUT} ${tone("weightKg")}`} inputMode="decimal" value={perKg ? form.weightKg : "1"} disabled={lockCatalog || !perKg} onChange={(e) => set("weightKg", e.target.value)} placeholder="0.8 · 1.7 · 10 · 950" data-editor-field="weightKg" />
+                {!perKg && <span className="mt-1 block text-[11px] text-slate-500">{t("perUnitHint")}</span>}
+                {err("weightKg")}
+              </label>
+              <div className="col-span-2 rounded-[12px] border border-slate-900/[.08] p-3 dark:border-white/[.1]" data-editor-url>
+                <span className={LABEL}>{t("fieldUrl")}</span>
+                {url ? (
+                  <div className="flex items-center gap-2">
+                    <code className="min-w-0 flex-1 truncate text-[12px]">{url}</code>
+                    <a href={url} target="_blank" rel="noreferrer" className={`${ICON_BTN} h-8`}>
+                      <ExternalLink size={12} /> {t("open")}
+                    </a>
+                  </div>
+                ) : (
+                  <div className="text-[12px] text-slate-500">{t("urlOnCreate")}</div>
+                )}
+                <p className="m-0 mt-1.5 text-[11px] leading-[1.5] text-slate-500">{t("urlHint")}</p>
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          </section>
 
-        {/* ── Archive confirmation ── */}
-        {confirmArchive && (
-          <div className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm md:items-center" onClick={() => setConfirmArchive(null)} data-archive-dialog-backdrop>
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="archive-dialog-title"
-              aria-describedby="archive-dialog-body"
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[460px] rounded-[20px] bg-white p-5 shadow-[0_40px_100px_-30px_rgba(2,4,10,.6)] dark:bg-[#141518]"
-              data-archive-dialog={confirmArchive.sku}
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[12px] bg-red-500/[.1] text-red-600 dark:text-red-400">
-                  <Archive size={18} strokeWidth={2} />
-                </span>
-                <div className="min-w-0">
-                  <h2 id="archive-dialog-title" className="m-0 text-[16px] font-semibold tracking-[-.02em]">
-                    {t("archiveDialogTitle", { name: confirmArchive.name, sku: confirmArchive.sku })}
-                  </h2>
-                  <p id="archive-dialog-body" className="m-0 mt-1.5 text-[13px] leading-[1.55] text-slate-600 dark:text-slate-300">
-                    {t("archiveDialogBody")}
-                  </p>
+          {/* Pricing, stock & availability */}
+          <section className={`${section} mt-5`}>
+            <h3 className={h3}>{t("secPricing")}</h3>
+            <label className="mb-3 flex items-center gap-2 text-[13px] font-medium">
+              <input type="checkbox" checked={form.onRequest} disabled={lockCatalog} onChange={(e) => set("onRequest", e.target.checked)} data-editor-field="onRequest" className="h-4 w-4 accent-blue-700" />
+              {t("onRequestToggle")}
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label>
+                <span className={LABEL}>{perKg ? t("fieldPerKg") : t("fieldUnitPrice")}</span>
+                <input className={`${INPUT} ${tone("pricePerKg")}`} inputMode="decimal" value={form.onRequest ? "" : form.pricePerKg} placeholder={form.onRequest ? t("priceOnRequest") : ""} disabled={lockCatalog || form.onRequest} onChange={(e) => set("pricePerKg", e.target.value)} data-editor-field="pricePerKg" />
+                {err("pricePerKg")}
+              </label>
+              {perKg && (
+                <label>
+                  <span className={LABEL}>{t("fieldTotal")}</span>
+                  <input className={INPUT} inputMode="decimal" value={form.onRequest ? "" : form.total} placeholder={form.onRequest ? t("priceOnRequest") : ""} disabled={lockCatalog || form.onRequest} onChange={(e) => set("total", e.target.value)} data-editor-field="total" />
+                </label>
+              )}
+              <div className="col-span-2 text-[12px] text-slate-500" data-editor-price-line>
+                {!form.onRequest && total > 0 ? (perKg ? t("netPriceLine", { total: eur(total), perKg: eur(num(form.pricePerKg)) }) : eur(num(form.pricePerKg))) : t("onRequestNote")}
+              </div>
+              {!form.onRequest && (
+                <label className="col-span-2 flex items-center gap-2 text-[12.5px]">
+                  <input type="checkbox" checked={form.priceEstimated} disabled={lockCatalog} onChange={(e) => set("priceEstimated", e.target.checked)} data-editor-field="priceEstimated" className="h-4 w-4 accent-amber-600" />
+                  {t("estimatedToggle")}
+                </label>
+              )}
+              <label>
+                <span className={LABEL}>{t("fieldDeposit")}</span>
+                <input className={`${INPUT} ${tone("cylinderDeposit")}`} inputMode="decimal" value={form.cylinderDeposit} onChange={(e) => set("cylinderDeposit", e.target.value)} data-editor-field="cylinderDeposit" />
+                <span className="mt-1 block text-[11px] text-slate-500">{t("depositHint")}</span>
+                {err("cylinderDeposit")}
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldStock")}</span>
+                <input className={`${INPUT} ${tone("stockQuantity")}`} inputMode="numeric" value={form.stockQuantity} onChange={(e) => set("stockQuantity", e.target.value.replace(/[^\d]/g, ""))} data-editor-field="stockQuantity" />
+                {err("stockQuantity")}
+              </label>
+              <div>
+                <span className={LABEL}>{t("modeLabel")}</span>
+                <div role="radiogroup" aria-label={t("modeLabel")} className={`${SEG} w-fit`} data-editor-mode>
+                  {([false, true] as const).map((q) => (
+                    <button key={String(q)} type="button" role="radio" aria-checked={form.quoteOnly === q} onClick={() => set("quoteOnly", q)} data-mode={q ? "quote" : "cart"} className={`h-8 rounded-[9px] px-2.5 text-[12px] font-semibold whitespace-nowrap ${form.quoteOnly === q ? (q ? "bg-sky-600 text-white" : "bg-emerald-600 text-white") : "text-slate-600 dark:text-slate-300"}`}>
+                      {q ? t("modeQuote") : t("modeCart")}
+                    </button>
+                  ))}
                 </div>
+                <span className="mt-1 block text-[11px] leading-[1.45] text-slate-500">{form.quoteOnly ? t("modeQuoteHint") : t("modeCartHint")}</span>
               </div>
-              <div className="mt-5 flex justify-end gap-2">
-                <button type="button" onClick={() => setConfirmArchive(null)} autoFocus className="h-10 rounded-[11px] px-4 text-[13px] font-semibold text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.06]" data-archive-cancel>
-                  {t("cancel")}
-                </button>
-                <button type="button" onClick={() => archive(confirmArchive)} className="inline-flex h-10 items-center gap-1.5 rounded-[11px] bg-red-600 px-4 text-[13px] font-semibold text-white hover:bg-red-700" data-archive-confirm>
-                  <Archive size={14} strokeWidth={2.2} />
-                  {t("archiveDialogConfirm")}
-                </button>
-              </div>
+              <label>
+                <span className={LABEL}>{t("fieldLead")}</span>
+                <input className={`${INPUT} ${tone("leadTimeDays")}`} inputMode="numeric" value={form.leadTimeDays} placeholder={String(QUOTE_LEAD_TIME_DAYS)} onChange={(e) => set("leadTimeDays", e.target.value.replace(/[^\d]/g, ""))} data-editor-field="leadTimeDays" />
+                <span className="mt-1 block text-[11px] text-slate-500">{t("leadHint", { days: num(form.leadTimeDays) > 0 ? num(form.leadTimeDays) : QUOTE_LEAD_TIME_DAYS })}</span>
+                {err("leadTimeDays")}
+              </label>
             </div>
-          </div>
-        )}
-      </div>
+            <p className="m-0 mt-3 text-[11px] leading-[1.5] text-slate-500">{t("noTiersHint")}</p>
+          </section>
+
+          {/* Technical & compliance */}
+          <section className={`${section} mt-5`}>
+            <h3 className={h3}>{t("secTechnical")}</h3>
+            <div className="grid grid-cols-3 gap-3">
+              <label>
+                <span className={LABEL}>{t("fieldSafety")}</span>
+                <select className={INPUT} value={form.gwpClass} disabled={lockCatalog} onChange={(e) => set("gwpClass", e.target.value)} data-editor-field="gwpClass">
+                  {SAFETY_CLASSES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldGwp")}</span>
+                <input className={`${INPUT} ${tone("gwp")}`} inputMode="numeric" value={form.gwp} disabled={lockCatalog} onChange={(e) => set("gwp", e.target.value)} data-editor-field="gwp" />
+                {err("gwp")}
+              </label>
+              <label>
+                <span className={LABEL}>{t("fieldPurity")}</span>
+                <input className={`${INPUT} ${tone("purity")}`} inputMode="decimal" value={form.purity} placeholder="99.9" disabled={lockCatalog} onChange={(e) => set("purity", e.target.value)} data-editor-field="purity" />
+                {err("purity")}
+              </label>
+            </div>
+            <p className="m-0 mb-2 mt-4 text-[11.5px] leading-[1.5] text-slate-500">{t("derivedHint")}</p>
+            {product ? (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {fact(t("factGas"), product.mark ?? "—", "gas")}
+                {fact(t("factUn"), product.un ? `UN ${product.un}` : "—", "un")}
+                {fact(t("factSds"), product.sds ? t("factSdsFile") : t("factOnRequest"), "sds")}
+                {fact(t("factFgas"), product.fgas ? t("factFgasYes") : t("factFgasNo"), "fgas")}
+                {fact(t("factModel"), product.hasModel ? t("factYes") : t("factPlaceholder"), "model")}
+                {fact(t("factImage"), product.imageSrc ? t("factYes") : t("factPlaceholder"), "image")}
+              </div>
+            ) : (
+              <div className="text-[12px] text-slate-500">{t("derivedAfterSave")}</div>
+            )}
+          </section>
+
+          {/* Visibility */}
+          <section className={`${section} mt-5`}>
+            <h3 className={h3}>{t("secVisibility")}</h3>
+            {product ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-slate-900/[.08] p-3 dark:border-white/[.1]">
+                <div className="text-[12.5px]">
+                  <div className="font-semibold">{t("visibleActive")}</div>
+                  <div className="text-slate-500">{t("historyCounts", { orders: product.orders, quotes: product.quotes })}</div>
+                </div>
+                {canEditCatalog && (
+                  <button type="button" onClick={() => onArchive(product)} className={`${ICON_BTN} border-red-500/30 text-red-600 hover:bg-red-500/[.08] dark:text-red-400`} data-editor-archive>
+                    <Archive size={13} /> {t("archive")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="text-[12px] text-slate-500">{t("visibleNew")}</div>
+            )}
+            <label className="mt-3 block">
+              <span className={LABEL}>{t("familyKeyLabel")}</span>
+              <input className={`${INPUT} font-mono text-[12px]`} value={form.familyKey} disabled={lockCatalog} placeholder={t("familyKeyPlaceholder")} onChange={(e) => set("familyKey", e.target.value)} data-editor-field="familyKey" />
+              <span className="mt-1 block text-[11px] leading-[1.5] text-slate-500">{t("familyKeyHint")}</span>
+            </label>
+            <p className="m-0 mt-3 text-[11px] leading-[1.5] text-slate-500">{t("orderingHint")}</p>
+          </section>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 border-t border-slate-900/[.07] px-5 py-3.5 dark:border-white/[.08]">
+          <button type="button" onClick={onClose} className="h-10 rounded-[11px] px-4 text-[13px] font-semibold text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300" data-editor-cancel>
+            {t("cancel")}
+          </button>
+          <button type="button" onClick={save} disabled={saving} className="inline-flex h-10 items-center gap-1.5 rounded-[11px] bg-blue-700 px-5 text-[13px] font-semibold text-white hover:bg-blue-800 disabled:opacity-50" data-editor-save>
+            {saving && <Loader2 size={14} className="animate-spin" />}
+            {product ? t("save") : t("create")}
+          </button>
+        </div>
+      </aside>
     </div>
   );
 }

@@ -643,6 +643,12 @@ model Product {
   /// price"; any real price pushed by the CRM or saved in the admin
   /// inventory editor clears it (lib/inventory applyInventoryUpdate).
   priceEstimated Boolean @default(false)
+  /// Request a quote even with stock on hand (admin "On order" mode). Off:
+  /// the shelf decides (stock > 0 → Add to cart). Survives CRM stock pushes.
+  quoteOnly      Boolean @default(false)
+  /// Lead time shown for this size while it is on order, in days ("14+ days").
+  /// Null → the shop default (lib/waitlist QUOTE_LEAD_TIME_DAYS).
+  leadTimeDays   Int?
 
   // Absolute on-hand count. Owned by the CRM (app/api/webhooks/crm-inventory
   // sets it outright on every push) and mirrored into inStock/stock by

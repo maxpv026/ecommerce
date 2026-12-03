@@ -22,6 +22,8 @@ export interface QuoteRequestProduct {
   /** The container's gas price, net of VAT and deposit (pricePerKg × weightKg). */
   cylinderPrice: number;
   priceEstimated: boolean;
+  /** Days while on order (Product.leadTimeDays); null → the shop default. */
+  leadTimeDays: number | null;
 }
 
 export interface OpenQuoteDetail {
@@ -44,6 +46,7 @@ export function openQuoteRequest(product: QuoteRequestProduct, qty = 1): void {
     pricePerKg: product.pricePerKg,
     cylinderPrice: product.cylinderPrice,
     priceEstimated: product.priceEstimated,
+    leadTimeDays: product.leadTimeDays ?? null,
   };
   window.dispatchEvent(new CustomEvent<OpenQuoteDetail>(OPEN_QUOTE_EVENT, { detail: { product: p, qty: Math.min(MAX_QUOTE_QTY, Math.max(1, Math.trunc(qty) || 1)) } }));
 }

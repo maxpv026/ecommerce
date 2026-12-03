@@ -57,12 +57,12 @@ export interface GasIndex {
 
 export const labelForMark = (mark: string) => mark.replace(/^R(?=\d)/, "R-");
 
-type PriceRow = { id: string; name: string; sku: string; pricePerKg: number; weightKg: number; inStock: boolean; stockQuantity: number; gwp: number | null; containerType: string; cylinderDeposit: unknown };
+type PriceRow = { id: string; name: string; sku: string; pricePerKg: number; weightKg: number; inStock: boolean; stockQuantity: number; quoteOnly: boolean; gwp: number | null; containerType: string; cylinderDeposit: unknown };
 
 const gasRows = async (ids?: string[]): Promise<Array<PriceRow & { mark: string }>> => {
   const rows = await prisma.product.findMany({
     where: { ...LISTED, pricePerKg: { gt: 0 }, category: { in: ["cylinders", "blends"] }, ...(ids ? { id: { in: ids } } : {}) },
-    select: { id: true, name: true, sku: true, pricePerKg: true, weightKg: true, inStock: true, stockQuantity: true, gwp: true, containerType: true, cylinderDeposit: true },
+    select: { id: true, name: true, sku: true, pricePerKg: true, weightKg: true, inStock: true, stockQuantity: true, quoteOnly: true, gwp: true, containerType: true, cylinderDeposit: true },
   });
   // Only rows that are one refrigerant: a custom blend has no market price to follow.
   return rows.flatMap((r) => {

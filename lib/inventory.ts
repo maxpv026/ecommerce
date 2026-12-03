@@ -108,8 +108,9 @@ export async function applyInventoryUpdate(db: ProductDb, input: InventoryUpdate
 
   // Purchasability needs both flags, so a row left at inStock:true with a
   // zero count still counts as "was unavailable".
-  const wasPurchasable = product.inStock && product.stockQuantity > 0;
-  const isPurchasable = updated.inStock && updated.stockQuantity > 0;
+  // A size in admin "On order" mode (quoteOnly) is never "back in stock".
+  const wasPurchasable = product.inStock && product.stockQuantity > 0 && !product.quoteOnly;
+  const isPurchasable = updated.inStock && updated.stockQuantity > 0 && !product.quoteOnly;
 
   return {
     status: "updated",

@@ -29,6 +29,7 @@ export type SmartOrderResponse =
   | { ok: false; code: SmartOrderErrorCode };
 
 const SOLVER_SELECT = {
+  quoteOnly: true,
   id: true,
   sku: true,
   name: true,

@@ -9,7 +9,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import { MicroBadge, ROW_ACTION_DONE, ROW_ACTION_GHOST, ROW_ACTION_PRIMARY, Stepper, safetyTone, stockBadge } from "@/components/home/ui";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import type { StoreProduct } from "@/lib/data";
 import { usePackLabel } from "@/lib/hooks/usePackLabel";
@@ -76,7 +76,7 @@ function Badges({ p, purity = true }: { p: StoreProduct; purity?: boolean }) {
       {p.gwpClass && p.gwpClass !== "n/a" && <MicroBadge tone={safetyTone(p.gwpClass)}>{p.gwpClass}</MicroBadge>}
       {p.gwp !== null && <MicroBadge>GWP {format.number(p.gwp)}</MicroBadge>}
       {purity && p.purity !== null && <MicroBadge>{t("purityBadge", { value: format.number(p.purity, { maximumFractionDigits: 2 }) })}</MicroBadge>}
-      <MicroBadge tone={stock.tone}>{t(stock.key)}</MicroBadge>
+      <MicroBadge tone={stock.tone}>{t(stock.key, { days: leadTimeOf(p) })}</MicroBadge>
     </div>
   );
 }
@@ -194,7 +194,7 @@ export function CatalogCard({ p, onNotify }: { p: StoreProduct; onNotify: (p: St
           </span>
           <span className="mt-1 flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-ink-muted" data-item-stock={stock.key}>
             <span aria-hidden className={`h-1.5 w-1.5 flex-none rounded-full ${DOT[stock.tone] ?? DOT.muted}`} />
-            {t(stock.key)}
+            {t(stock.key, { days: leadTimeOf(p) })}
           </span>
         </span>
       </Link>

@@ -16,6 +16,7 @@ import { CATEGORY_LABEL_KEY } from "./ProductCard";
 import { ICON_TILE, PILL, SURFACE } from "./home/ui";
 import { sortProducts } from "@/lib/productSort";
 import { productHasGasMark } from "@/lib/gasMarks";
+import { QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
 import { smartMatch } from "@/lib/actions/smartMatch";
 import {
   CATEGORIES,
@@ -152,7 +153,7 @@ export default function ProductBrowser({ products, searchTerm }: ProductBrowserP
               ? t(`safety_${value}`)
               : group === "gwp"
                 ? t(`gwp_${value}`)
-                : t(STOCK_KEY[value] ?? "stockIn");
+                : t(STOCK_KEY[value] ?? "stockIn", { days: QUOTE_LEAD_TIME_DAYS });
 
   const runMatch = (text = query) => {
     const q = text.trim();

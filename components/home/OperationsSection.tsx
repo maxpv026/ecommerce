@@ -10,7 +10,7 @@ import SmartOrderButton from "@/components/smartOrder/SmartOrderButton";
 import { buildOrderTracking } from "@/lib/tracking";
 import { STAGE_SEQUENCE } from "@/lib/shipping/carriers";
 import { cartLineFromOrderItem, useCartStore } from "@/lib/store/cart";
-import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import { cylinderGasPrice } from "@/lib/pricing";
 import type { MarketAlertData, StoreProduct, UserOrder } from "@/lib/data";
@@ -237,7 +237,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {reorderProduct.gwpClass !== "n/a" && <MicroBadge tone={safetyTone(reorderProduct.gwpClass)}>{reorderProduct.gwpClass}</MicroBadge>}
                       {reorderProduct.gwp !== null && <MicroBadge>GWP {reorderProduct.gwp}</MicroBadge>}
-                      <MicroBadge tone={stockBadge(reorderProduct).tone}>{t(stockBadge(reorderProduct).key)}</MicroBadge>
+                      <MicroBadge tone={stockBadge(reorderProduct).tone}>{t(stockBadge(reorderProduct).key, { days: leadTimeOf(reorderProduct) })}</MicroBadge>
                     </div>
                   )}
                 </>
@@ -383,7 +383,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                         {p.gwpClass !== "n/a" && <MicroBadge tone={safetyTone(p.gwpClass)}>{p.gwpClass}</MicroBadge>}
                       </span>
                       <span className="flex flex-none items-center gap-2">
-                        <MicroBadge tone={stock.tone}>{t(stock.key)}</MicroBadge>
+                        <MicroBadge tone={stock.tone}>{t(stock.key, { days: leadTimeOf(p) })}</MicroBadge>
                         <span className="w-[64px] text-right text-[13.5px] font-semibold tabular-nums">{p.pricePerKg > 0 ? format.number(p.pricePerKg, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</span>
                       </span>
                     </Link>

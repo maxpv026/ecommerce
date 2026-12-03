@@ -220,7 +220,7 @@ export async function requestQuote(input: unknown): Promise<RequestQuoteResult> 
     auth(),
     prisma.product.findFirst({
       where: { ...LISTED, id: data.productId },
-      select: { id: true, sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, priceEstimated: true },
+      select: { id: true, sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, priceEstimated: true, leadTimeDays: true },
     }),
     prisma.quoteRequest.count({ where: { email, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } }),
   ]);
@@ -246,7 +246,7 @@ export async function requestQuote(input: unknown): Promise<RequestQuoteResult> 
           weightKg: product.weightKg,
           priceEstimated: priced && product.priceEstimated,
           estimatedTotal,
-          leadTimeDays: QUOTE_LEAD_TIME_DAYS,
+          leadTimeDays: product.leadTimeDays ?? QUOTE_LEAD_TIME_DAYS,
           companyName: data.companyName,
           email,
           phone: data.phone,

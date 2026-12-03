@@ -8,7 +8,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { BellRing, Check, FileText, Plus, ShoppingCart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatKg } from "@/lib/pricing";
-import { isPurchasable, isQuoteOnly } from "@/lib/waitlist";
+import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
 import ProductThumbnail from "./ProductThumbnail";
 import FavoriteButton from "./FavoriteButton";
@@ -155,7 +155,7 @@ export default function ProductCard({
             className="h-1.5 w-1.5 flex-none rounded-full"
             style={{ background: tone.dot }}
           />
-          <span className="truncate">{badgeLabel ?? t(tone.labelKey)}</span>
+          <span className="truncate">{badgeLabel ?? t(tone.labelKey, { days: leadTimeOf(product) })}</span>
         </span>
         {isAiMatch && (
           <span

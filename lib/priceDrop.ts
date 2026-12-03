@@ -83,7 +83,7 @@ export async function notifyPriceDrop(productId: string, before: PriceSnapshot, 
   // An email urging a purchase of something we can't sell is worse than none.
   const product = await prisma.product.findUnique({
     where: { id: productId, ...LISTED },
-    select: { inStock: true, stockQuantity: true, pricePerKg: true, weightKg: true },
+    select: { inStock: true, stockQuantity: true, quoteOnly: true, pricePerKg: true, weightKg: true },
   });
   if (!product || !isPurchasable(product)) return result;
   // Re-read: if the price moved again since this change was scheduled, the

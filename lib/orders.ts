@@ -308,7 +308,8 @@ export async function commitOrder(
       const order = await prisma.$transaction(async (tx) => {
         for (const { product, qty } of draft.lines) {
           const reserved = await tx.product.updateMany({
-            where: { id: product.id, inStock: true, stockQuantity: { gte: qty } },
+            // quoteOnly: an admin may have switched the size to "On order" since prepareOrder.
+            where: { id: product.id, inStock: true, quoteOnly: false, stockQuantity: { gte: qty } },
             data: { stockQuantity: { decrement: qty } },
           });
           if (reserved.count === 0) throw new OutOfStockError(product.sku);

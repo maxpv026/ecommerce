@@ -11,6 +11,7 @@ import { CATALOG_COUNTS_TAG } from "@/lib/cacheTags";
 import { CONTAINER_TYPES, LISTED, normalizeFamilyKey, sizeLabel } from "@/lib/productFamily";
 import { updateInventory } from "@/lib/actions/adminInventory";
 import { isPricedPerKg } from "@/lib/pricing";
+import { PRODUCT_CATEGORIES, SAFETY_CLASSES } from "@/lib/productEditor";
 import { after } from "next/server";
 import { isPriceDrop, notifyPriceDrop, type PriceSnapshot } from "@/lib/priceDrop";
 import { onPriceChange } from "@/lib/priceHistory";
@@ -29,16 +30,16 @@ import { onPriceChange } from "@/lib/priceHistory";
  * from 0 to a positive number still emails its waitlist.
  */
 
-type Failure = { ok: false; error: string };
+type Failure = { ok: false; error: string; field?: string };
 
 export type VariantResult =
   | { ok: true; id: string; sku: string; created: boolean; stockMessage: string | null }
   | Failure;
 
 /**
- * Catalog structure — create, rename, reprice, regroup, delete — is the
- * owner's (inventory.catalog). Stock counts and deposits on an existing row
- * are operations (inventory.stock): see upsertVariant.
+ * Catalog structure — create, rename, reprice, regroup, archive — is the
+ * owner's (inventory.catalog). Stock counts, deposits and the availability
+ * mode on an existing row are operations (inventory.stock): see upsertVariant.
  */
 async function admin(permission: "inventory.catalog" | "inventory.stock" = "inventory.catalog"): Promise<Failure | null> {
   const session = await auth();
@@ -52,18 +53,28 @@ const Sku = z
   .transform((v) => v.toUpperCase())
   .refine((v) => /^[A-Z0-9][A-Z0-9._-]{1,47}$/.test(v), "SKU: 2-48 letters, digits, dots, dashes or underscores.");
 
+
 const VariantInput = z.object({
-  /** The row to edit. Absent → a new size. */
+  /** The row to edit. Absent → a new product. */
   id: z.string().trim().min(1).max(64).optional(),
-  /** New size only: an existing row whose family it joins and whose gas data it copies. */
+  /** New size only (legacy "Add size"): an existing row whose family it joins and whose gas data it copies. */
   familyOf: z.string().trim().min(1).max(64).optional(),
   name: z.string().trim().min(2, "Name is required.").max(120),
   sku: Sku,
   containerType: z.enum(CONTAINER_TYPES),
   weightKg: z.number().gt(0, "Net weight must be above 0 kg.").max(30_000, "Net weight is in kg — 30 000 max."),
+  /** 0 = "Price on request" (never sold through the cart). */
   pricePerKg: z.number().min(0, "Price can't be negative.").max(100_000),
   cylinderDeposit: z.number().min(0, "Deposit can't be negative.").max(10_000),
   stockQuantity: z.number().int("Stock is a whole number.").min(0, "Stock can't be negative.").max(1_000_000),
+  // ── Full editor (optional: the quick row edit leaves them as stored) ──
+  category: z.enum(PRODUCT_CATEGORIES).optional(),
+  gwpClass: z.enum(SAFETY_CLASSES).optional(),
+  gwp: z.number().int("GWP is a whole number.").min(0, "GWP can't be negative.").max(30_000).nullable().optional(),
+  purity: z.number().min(0, "Purity is a percentage.").max(100, "Purity is a percentage — 100 max.").nullable().optional(),
+  priceEstimated: z.boolean().optional(),
+  quoteOnly: z.boolean().optional(),
+  leadTimeDays: z.number().int("Lead time is whole days.").min(1, "Lead time: at least 1 day.").max(365, "Lead time: 365 days max.").nullable().optional(),
 });
 
 export type VariantInputData = z.input<typeof VariantInput>;
@@ -82,91 +93,115 @@ function refresh() {
 const isUniqueViolation = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 
+const near = (a: number | null | undefined, b: number | null | undefined) => (a ?? null) === (b ?? null) || (a != null && b != null && Math.abs(a - b) < 1e-9);
+
 /**
- * Creates or edits one size. Price, net weight, container, deposit and name
- * are written to the row; stock is handed to updateInventory afterwards.
+ * Creates or saves one product — the quick row edit and the full editor both
+ * come through here. Every figure is validated (zod); the SKU must be unique;
+ * stock is handed to updateInventory afterwards, the path shared with the CRM
+ * webhook, so a size taken from 0 to a positive number still emails its
+ * waitlist. Nothing is ever deleted here (archive is archiveProduct).
  */
 export async function upsertVariant(raw: VariantInputData): Promise<VariantResult> {
   // The owner may change anything. Operations (ADMIN) may save an EXISTING
-  // size whose catalog fields — name, SKU, container, net weight, price —
-  // arrive exactly as stored: only stock and the deposit can differ. Checked
-  // here against the row, so a hand-built request can't slip a price in.
+  // product whose catalog fields arrive exactly as stored: only stock, the
+  // deposit and the availability mode (quoteOnly, lead time) can differ.
+  // Checked here against the row, so a hand-built request can't slip a price in.
   const session = await auth();
   const owner = await requirePermission(session?.user?.id, "inventory.catalog");
+  const parsedFirst = VariantInput.safeParse(raw);
   if (!owner.ok) {
     if (owner.code !== "FORBIDDEN") return { ok: false, error: "Admins only." };
     const ops = await requirePermission(session?.user?.id, "inventory.stock");
     if (!ops.ok) return { ok: false, error: ops.code === "FORBIDDEN" ? "FORBIDDEN" : "Admins only." };
-    const attempt = VariantInput.safeParse(raw);
-    if (!attempt.success || !attempt.data.id) return { ok: false, error: "FORBIDDEN" };
+    if (!parsedFirst.success || !parsedFirst.data.id) return { ok: false, error: "FORBIDDEN" };
     const stored = await prisma.product.findUnique({
-      where: { id: attempt.data.id, ...LISTED },
-      select: { name: true, sku: true, containerType: true, weightKg: true, pricePerKg: true },
+      where: { id: parsedFirst.data.id, ...LISTED },
+      select: { name: true, sku: true, containerType: true, weightKg: true, pricePerKg: true, category: true, gwpClass: true, gwp: true, purity: true, priceEstimated: true },
     });
-    if (!stored) return { ok: false, error: "That size no longer exists — refresh the page." };
-    const d = attempt.data;
+    if (!stored) return { ok: false, error: "That product no longer exists — refresh the page." };
+    const d = parsedFirst.data;
     const unchanged =
       stored.name === d.name &&
       stored.sku === d.sku &&
       stored.containerType === d.containerType &&
-      Math.abs(stored.weightKg - d.weightKg) < 1e-9 &&
-      Math.abs(stored.pricePerKg - d.pricePerKg) < 1e-9;
+      near(stored.weightKg, d.weightKg) &&
+      near(stored.pricePerKg, d.pricePerKg) &&
+      (d.category === undefined || d.category === stored.category) &&
+      (d.gwpClass === undefined || d.gwpClass === stored.gwpClass) &&
+      (d.gwp === undefined || near(d.gwp, stored.gwp)) &&
+      (d.purity === undefined || near(d.purity, stored.purity === null ? null : Number(stored.purity))) &&
+      (d.priceEstimated === undefined || d.priceEstimated === stored.priceEstimated);
     if (!unchanged) return { ok: false, error: "FORBIDDEN" };
   }
 
-  const parsed = VariantInput.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the fields." };
-  const input = parsed.data;
-
-  const fields = {
-    name: input.name,
-    sku: input.sku,
-    containerType: input.containerType,
-    weightKg: input.weightKg,
-    pricePerKg: input.pricePerKg,
-    cylinderDeposit: input.cylinderDeposit,
-    // The free-text label the cart and emails still read — kept in step
-    // with the numbers so "50 lb cylinder" can't survive a change to 800 kg.
-    weight: sizeLabel(input.weightKg, input.containerType),
-  };
+  if (!parsedFirst.success) {
+    const issue = parsedFirst.error.issues[0];
+    return { ok: false, error: issue?.message ?? "Check the fields.", field: issue ? String(issue.path[0] ?? "") : undefined };
+  }
+  const input = parsedFirst.data;
 
   let id: string;
   let created = false;
   // The price before this save, for the price-drop check below.
   let before: PriceSnapshot | null = null;
   try {
-    if (input.id) {
-      const existing = await prisma.product.findUnique({
-        where: { id: input.id, ...LISTED },
-        select: { id: true, category: true, pricePerKg: true, weightKg: true },
-      });
-      if (!existing) return { ok: false, error: "That size no longer exists — refresh the page." };
-      // Per-unit products (equipment, empty recovery cylinders: weightKg 1,
-      // lib/pricing) have no sizes, and a weight here would change their price.
-      if (!isPricedPerKg(existing.category)) return { ok: false, error: "This product is sold per unit and has no sizes." };
-      await prisma.product.update({ where: { id: input.id }, data: fields });
-      before = { pricePerKg: existing.pricePerKg, weightKg: existing.weightKg };
-      id = input.id;
-    } else {
-      if (!input.familyOf) return { ok: false, error: "Pick the product this size belongs to." };
-      const base = await prisma.product.findUnique({
-        where: { id: input.familyOf, ...LISTED },
-        select: { category: true, gwpClass: true, gwp: true, purity: true, familyKey: true },
-      });
-      if (!base) return { ok: false, error: "That product no longer exists — refresh the page." };
-      if (!isPricedPerKg(base.category)) return { ok: false, error: "This product is sold per unit and has no sizes." };
+    const existing = input.id
+      ? await prisma.product.findUnique({
+          where: { id: input.id, ...LISTED },
+          select: { id: true, category: true, pricePerKg: true, weightKg: true, priceEstimated: true },
+        })
+      : null;
+    if (input.id && !existing) return { ok: false, error: "That product no longer exists — refresh the page." };
+    const base = !input.id && input.familyOf
+      ? await prisma.product.findUnique({ where: { id: input.familyOf, ...LISTED }, select: { category: true, gwpClass: true, gwp: true, purity: true, familyKey: true } })
+      : null;
+    if (input.familyOf && !input.id && !base) return { ok: false, error: "That product no longer exists — refresh the page." };
 
-      // The gas facts are the gas's, not the container's: copied from the
-      // product it's a size of. A new size starts empty (and so unlisted as
-      // purchasable) — stock arrives through updateInventory below.
+    const category = input.category ?? existing?.category ?? base?.category ?? "cylinders";
+    const perKg = isPricedPerKg(category);
+    // Per-unit products (equipment, empty recovery cylinders) are priced per
+    // piece: weightKg 1 and pricePerKg = the unit price (lib/pricing).
+    const weightKg = perKg ? input.weightKg : 1;
+    // A price set here is our own: it replaces an estimated market price
+    // unless the editor explicitly keeps the flag; "on request" (0) is never estimated.
+    const priceChanged = !existing || !near(existing.pricePerKg, input.pricePerKg);
+    const priceEstimated = input.pricePerKg > 0 && (input.priceEstimated ?? (priceChanged ? false : existing?.priceEstimated ?? false));
+
+    const fields = {
+      name: input.name,
+      sku: input.sku,
+      containerType: input.containerType,
+      weightKg,
+      pricePerKg: input.pricePerKg,
+      priceEstimated,
+      cylinderDeposit: input.cylinderDeposit,
+      // The free-text label the cart and emails still read — kept in step
+      // with the numbers so "50 lb cylinder" can't survive a change to 800 kg.
+      weight: perKg ? sizeLabel(weightKg, input.containerType) : "Unit",
+      category,
+      ...(input.gwpClass !== undefined ? { gwpClass: input.gwpClass } : {}),
+      ...(input.gwp !== undefined ? { gwp: input.gwp } : {}),
+      ...(input.purity !== undefined ? { purity: input.purity } : {}),
+      ...(input.quoteOnly !== undefined ? { quoteOnly: input.quoteOnly } : {}),
+      ...(input.leadTimeDays !== undefined ? { leadTimeDays: input.leadTimeDays } : {}),
+    };
+
+    if (existing) {
+      await prisma.product.update({ where: { id: existing.id }, data: fields });
+      before = { pricePerKg: existing.pricePerKg, weightKg: existing.weightKg };
+      id = existing.id;
+    } else {
+      // A new product starts empty (so quote-only until stock arrives through
+      // updateInventory below). Gas facts come from the form, else from the
+      // family it was added to.
       const row = await prisma.product.create({
         data: {
           ...fields,
-          category: base.category,
-          gwpClass: base.gwpClass,
-          gwp: base.gwp,
-          purity: base.purity,
-          familyKey: base.familyKey,
+          gwpClass: input.gwpClass ?? base?.gwpClass ?? "n/a",
+          gwp: input.gwp !== undefined ? input.gwp : (base?.gwp ?? null),
+          purity: input.purity !== undefined ? input.purity : (base?.purity ?? null),
+          familyKey: base?.familyKey ?? null,
           ...stockStateForQuantity(0),
         },
         select: { id: true },
@@ -175,9 +210,9 @@ export async function upsertVariant(raw: VariantInputData): Promise<VariantResul
       created = true;
     }
   } catch (error) {
-    if (isUniqueViolation(error)) return { ok: false, error: `SKU ${input.sku} is already in use.` };
+    if (isUniqueViolation(error)) return { ok: false, error: `SKU ${input.sku} is already in use.`, field: "sku" };
     console.error("[inventory] upsertVariant failed:", error);
-    return { ok: false, error: "Saving the size failed. See the server log." };
+    return { ok: false, error: "Saving the product failed. See the server log." };
   }
 
   // Stock last, through the waitlist-aware path. A no-op change is skipped
@@ -189,7 +224,7 @@ export async function upsertVariant(raw: VariantInputData): Promise<VariantResul
     stockMessage = report.message;
     if (!report.ok) {
       refresh();
-      return { ok: false, error: `Size saved, but the stock update failed: ${report.message}` };
+      return { ok: false, error: `Saved, but the stock update failed: ${report.message}`, field: "stockQuantity" };
     }
   }
 
@@ -207,7 +242,7 @@ export async function upsertVariant(raw: VariantInputData): Promise<VariantResul
     );
   }
 
-  // Any price change (or a new size) goes into the market hub's price record
+  // Any price change (or a new product) goes into the market hub's price record
   // and is checked against buyers' target alerts — after the response.
   if (!before || before.pricePerKg !== input.pricePerKg) {
     const productId = id;

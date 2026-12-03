@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { guardAdmin } from "@/lib/admin/guardAdmin";
-import { imagePathForProduct } from "@/lib/productMedia";
+import { gasMarkForProduct, imagePathForProduct, modelPathForProduct } from "@/lib/productMedia";
+import { productDocument } from "@/lib/productDocuments";
+import { GAS_SAFETY } from "@/lib/sdsLibrary";
+import { normalizeMark } from "@/lib/gasMarks";
+import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import { can } from "@/lib/rbac";
-import AdminInventoryManager, { type InventoryFamily, type ArchivedSize } from "@/components/admin/AdminInventoryManager";
-import { refrigerantTypeOf, resolveFamily } from "@/lib/productFamily";
 import { isPricedPerKg } from "@/lib/pricing";
+import AdminInventoryManager, { type AdminProduct } from "@/components/admin/AdminInventoryManager";
 
 export const metadata: Metadata = {
   title: "Inventory — My Energy Admin",
-  description: "Product families, sizes, prices and stock — with back-in-stock notifications.",
+  description: "Every product: price, stock, availability, compliance data and visibility — with back-in-stock notifications.",
   robots: { index: false, follow: false },
 };
 
@@ -20,116 +23,63 @@ interface AdminInventoryPageProps {
   params: Promise<{ locale: string }>;
 }
 
-/** A refrigerant mark ("R-32", "R404A") — anything else is a product name, not a family label. */
-const looksLikeMark = (s: string) => /^R-?\d/i.test(s);
-
+/**
+ * /admin/inventory — one row per product (every size is its own Product row),
+ * listed and archived alike, with the facts the editor shows read-only next
+ * to the editable columns: the gas mark, UN number, SDS file, F-Gas gate and
+ * artwork are derived from the gas (lib/sdsLibrary, lib/productDocuments,
+ * lib/fgasSubstances, lib/productMedia), not stored per row.
+ */
 export default async function AdminInventoryPage({ params }: AdminInventoryPageProps) {
   // One shared gate for every admin route — see lib/admin/guardAdmin.
   const admin = await guardAdmin(params, "inventory.view");
 
   const [all, waiting, orderRefs, quoteRefs] = await Promise.all([
-    prisma.product.findMany({
-      select: {
-        id: true,
-        sku: true,
-        name: true,
-        weight: true,
-        category: true,
-        stockQuantity: true,
-        containerType: true,
-        weightKg: true,
-        pricePerKg: true,
-        cylinderDeposit: true,
-        familyKey: true,
-        externalId: true,
-        archivedAt: true,
-      },
-      orderBy: { name: "asc" },
-    }),
-    // One grouped query rather than a count per product.
+    prisma.product.findMany({ orderBy: [{ name: "asc" }, { weightKg: "asc" }] }),
+    // Grouped queries rather than a count per product.
     prisma.stockSubscription.groupBy({ by: ["productId"], where: { notified: false }, _count: { _all: true } }),
-    // History behind each archived row: why it was kept, and what a restore brings back.
-    prisma.orderItem.groupBy({ by: ["productId"], where: { product: { archivedAt: { not: null } } }, _count: { _all: true } }),
-    prisma.quoteItem.groupBy({ by: ["productId"], where: { product: { archivedAt: { not: null } } }, _count: { _all: true } }),
+    prisma.orderItem.groupBy({ by: ["productId"], _count: { _all: true } }),
+    prisma.quoteItem.groupBy({ by: ["productId"], _count: { _all: true } }),
   ]);
-  const waitingFor = new Map(waiting.map((row) => [row.productId, row._count._all]));
+  const waitingFor = new Map(waiting.map((r) => [r.productId, r._count._all]));
   const ordersFor = new Map(orderRefs.map((r) => [r.productId, r._count._all]));
   const quotesFor = new Map(quoteRefs.map((r) => [r.productId, r._count._all]));
 
-  // Archived products (hidden from the shop, kept for their history) are off
-  // the families; they get their own list with a Restore button.
-  const products = all.filter((p) => p.archivedAt === null);
-  const archived: ArchivedSize[] = all
-    .filter((p) => p.archivedAt !== null)
-    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }) || a.weightKg - b.weightKg)
-    .map((p) => ({
+  const products: AdminProduct[] = all.map((p) => {
+    const mark = gasMarkForProduct(p);
+    const safety = mark ? (GAS_SAFETY.find((g) => normalizeMark(g.key) === normalizeMark(mark)) ?? null) : null;
+    return {
       id: p.id,
       sku: p.sku,
       name: p.name,
-      variant: p.weight,
-      archivedAt: p.archivedAt!.toISOString(),
-      stockQuantity: p.stockQuantity,
-      pricePerKg: p.pricePerKg,
+      category: p.category,
+      perKg: isPricedPerKg(p.category),
+      containerType: p.containerType,
       weightKg: p.weightKg,
-      perUnit: !isPricedPerKg(p.category),
+      pricePerKg: p.pricePerKg,
+      priceEstimated: p.priceEstimated,
+      cylinderDeposit: Number(p.cylinderDeposit),
+      stockQuantity: p.stockQuantity,
+      inStock: p.inStock,
+      quoteOnly: p.quoteOnly,
+      leadTimeDays: p.leadTimeDays,
+      gwpClass: p.gwpClass,
+      gwp: p.gwp,
+      purity: p.purity === null ? null : Number(p.purity),
+      familyKey: p.familyKey,
+      crmManaged: p.externalId !== null,
+      archivedAt: p.archivedAt?.toISOString() ?? null,
+      waitlistCount: waitingFor.get(p.id) ?? 0,
       orders: ordersFor.get(p.id) ?? 0,
       quotes: quotesFor.get(p.id) ?? 0,
-      waitlistCount: waitingFor.get(p.id) ?? 0,
-    }));
-
-  // Every listed product lands in exactly one family card — this page is the
-  // single stock screen, so nothing may fall outside it.
-  //
-  // Gas sold by weight is grouped exactly as the product page's size selector
-  // groups it (resolveFamily, shared with lib/data.ts), so a card here IS the
-  // storefront's family: an explicit familyKey (e.g. reclaimed kept apart from
-  // virgin) or else the refrigerant mark.
-  //
-  // Products sold per unit (equipment, empty recovery cylinders) have no
-  // sizes: each is its own one-row card with stock only.
-  const families = new Map<string, InventoryFamily>();
-  for (const product of products) {
-    const perUnit = !isPricedPerKg(product.category);
-    const mark = refrigerantTypeOf(product.name);
-    const id = perUnit ? `unit:${product.id}` : resolveFamily(product.familyKey, mark);
-    const family = families.get(id) ?? {
-      id,
-      label: perUnit ? product.name : mark,
-      familyKey: perUnit ? null : product.familyKey,
-      perUnit,
-      imageSrc: imagePathForProduct(product),
-      sizes: [],
+      mark: safety?.label ?? (mark ? mark.replace(/^R(?=\d)/, "R-") : null),
+      un: safety?.un ?? null,
+      sds: productDocument("sds", p) !== null,
+      fgas: requiresFgasCertificate(p),
+      imageSrc: imagePathForProduct(p),
+      hasModel: modelPathForProduct(p) !== null,
     };
-    family.sizes.push({
-      id: product.id,
-      sku: product.sku,
-      name: product.name,
-      containerType: product.containerType,
-      weightKg: product.weightKg,
-      pricePerKg: product.pricePerKg,
-      cylinderDeposit: Number(product.cylinderDeposit),
-      stockQuantity: product.stockQuantity,
-      waitlistCount: waitingFor.get(product.id) ?? 0,
-      familyKey: product.familyKey,
-      crmManaged: product.externalId !== null,
-    });
-    family.imageSrc ??= imagePathForProduct(product);
-    families.set(id, family);
-  }
+  });
 
-  const familyList = [...families.values()]
-    .map((f) => {
-      const sizes = f.sizes.sort((a, b) => a.weightKg - b.weightKg);
-      // An explicit family ("r404a-reclaimed") or a non-gas mark ("Custom")
-      // reads better as its shortest product name: "R-404A Reclaimed".
-      const label =
-        f.perUnit || (!f.familyKey && looksLikeMark(f.label))
-          ? f.label
-          : sizes.map((s) => s.name).sort((a, b) => a.length - b.length)[0];
-      return { ...f, label, sizes };
-    })
-    // Gas families first, A–Z (R-32 before R-404A by natural order), then the per-unit products.
-    .sort((a, b) => Number(a.perUnit) - Number(b.perUnit) || a.label.localeCompare(b.label, "en", { numeric: true }));
-
-  return <AdminInventoryManager families={familyList} archived={archived} canEditCatalog={can(admin.role, "inventory.catalog")} />;
+  return <AdminInventoryManager products={products} canEditCatalog={can(admin.role, "inventory.catalog")} />;
 }
