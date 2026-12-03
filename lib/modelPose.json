@@ -1,5 +1,5 @@
 {
-  "_about": "Studio pose of each cylinder model, [x, y, z] Euler radians. Read by components/3d/ProductModelViewer (product page, home hero) and scripts/render-model-images.mjs (catalogue stills), so the stage and the thumbnail show the same side. Key = the .glb file name without extension. r1234yf is turned so the studio light's highlight doesn't wash out its label.",
+  "_about": "Studio pose of each cylinder model, [x, y, z] Euler radians. Read by components/3d/ProductModelViewer (product page, home hero) and scripts/render-model-images.mjs (catalogue stills), so the stage and the thumbnail show the same side. Key = the .glb file name without extension. r1234yf and r448a (built from it) are turned so the studio light's highlight doesn't wash out its label.",
   "default": [
     0,
     0.4,
@@ -7,6 +7,11 @@
   ],
   "models": {
     "r1234yf": [
+      0,
+      -0.4,
+      -0.2
+    ],
+    "r448a": [
       0,
       -0.4,
       -0.2

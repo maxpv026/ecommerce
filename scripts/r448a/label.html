@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!--
+  R-448A 10 kg label for public/r448a.glb — same layout as the R-1234yf label
+  (scripts/r448a/build-model.mjs renders this at 2048×1232 and flips it for glTF).
+  Facts: ASHRAE 34 composition; GWP 1387 (AR4, EU 2024/573); UN 3163 LIQUEFIED
+  GAS, N.O.S. with the two main components as technical names; A1 → ADR 2.2.
+  No tare / water capacity / test pressure: we hold no data for this cylinder.
+-->
+<style>
+  /* Drawn 3.5 % wider and squeezed back by the canvas: the 10 kg body's label
+     band is 1.60 : 1, the texture 1.66 : 1, so type keeps its proportions. */
+  html, body { margin: 0; background: #f4f5f2; }
+  #label { width: 2120px; height: 1232px; transform: scaleX(0.966); transform-origin: 0 0; position: relative; overflow: hidden;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #15181b; background: #f4f5f2; }
+  .band-top { position: absolute; left: 0; right: 0; top: 0; height: 110px; background: #1d2126; color: #f4f5f2; font-weight: 700;
+    font-size: 54px; letter-spacing: 1px; white-space: nowrap; line-height: 110px; padding-left: 10px; }
+  .band-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: #5c7462; }
+  .col-left { position: absolute; left: 70px; top: 225px; width: 360px; }
+  .col-right { position: absolute; right: 60px; top: 235px; width: 400px; }
+  .center { position: absolute; left: 450px; right: 490px; top: 165px; text-align: center; }
+  .brand { color: #b3261e; font-weight: 700; font-size: 92px; letter-spacing: -1px; margin-top: 18px; }
+  .gas { font-weight: 800; font-size: 250px; letter-spacing: -8px; line-height: 1; margin-top: 0; }
+  .comp { font-size: 31px; color: #3b4148; margin-top: 18px; white-space: nowrap; }
+  .chips { display: flex; justify-content: center; gap: 22px; margin-top: 28px; }
+  .chip { font-weight: 800; font-size: 44px; color: #fff; background: #1d2126; border-radius: 12px; padding: 10px 26px; }
+  .chip.a1 { background: #3f7d4d; }
+  hr { border: 0; border-top: 4px solid #c9ccc6; margin: 34px 40px 0; }
+  .net { display: flex; align-items: center; justify-content: center; gap: 56px; margin-top: 22px; }
+  .netw { text-align: left; }
+  .netw small { display: block; font-weight: 700; font-size: 44px; letter-spacing: 1px; }
+  .netw b { font-size: 140px; font-weight: 800; letter-spacing: -4px; line-height: 0.95; }
+  .safety { font-size: 34px; color: #3b4148; margin-top: 14px; }
+  .word { font-weight: 800; font-size: 50px; color: #1d2126; margin: 24px 0 14px; letter-spacing: 1px; }
+  .small { font-size: 31px; line-height: 1.35; color: #2a2f35; }
+  .un { font-weight: 800; font-size: 98px; letter-spacing: -2px; line-height: 1; white-space: nowrap; }
+  .psn { font-weight: 800; font-size: 31px; line-height: 1.25; margin-top: 16px; }
+  .fgas { font-size: 29px; line-height: 1.35; margin-top: 18px; }
+  .lot { font-size: 31px; margin-top: 30px; font-family: Menlo, monospace; }
+  .barcode { margin-top: 10px; height: 110px; display: flex; align-items: stretch; gap: 0; }
+  .ean { font-family: Menlo, monospace; font-size: 30px; letter-spacing: 3px; margin-top: 6px; }
+</style></head>
+<body><div id="label">
+  <div class="band-top">MY ENERGY · COMMERCIAL REFRIGERATION · HFC / HFO BLEND · R-448A · LOW-GWP R-404A REPLACEMENT · MY ENERGY · COMMERCIAL REFRIGERATION</div>
+
+  <div class="col-left">
+    <!-- ADR 2.2: non-flammable, non-toxic gas — green diamond, cylinder symbol, class number -->
+    <svg width="270" height="270" viewBox="0 0 300 300">
+      <rect x="44" y="44" width="212" height="212" rx="10" transform="rotate(45 150 150)" fill="#169b45"/>
+      <rect x="56" y="56" width="188" height="188" rx="6" transform="rotate(45 150 150)" fill="none" stroke="#fff" stroke-width="5"/>
+      <g fill="#fff"><rect x="106" y="98" width="88" height="40" rx="18" transform="rotate(-30 150 118)"/><rect x="178" y="82" width="18" height="16" rx="3" transform="rotate(-30 150 118)"/></g>
+      <text x="150" y="232" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="800" font-size="44" fill="#fff">2</text>
+    </svg>
+    <div class="word">WARNING</div>
+    <div class="small">H280 Contains gas under pressure; may explode if heated.<br><br>P410+P403 Protect from sunlight. Store in a well-ventilated place.<br><br>Contact with the liquid may cause frostbite.</div>
+  </div>
+
+  <div class="center">
+    <div class="brand">MyEnergy</div>
+    <div class="gas">R-448A</div>
+    <div class="comp">R-32 / R-125 / R-1234yf / R-134a / R-1234ze(E) · 26 / 26 / 20 / 21 / 7 %</div>
+    <div class="chips"><span class="chip a1">A1</span><span class="chip">GWP 1387</span><span class="chip">HFC / HFO</span></div>
+    <hr>
+    <div class="net">
+      <!-- GHS04: gas under pressure -->
+      <svg width="200" height="200" viewBox="0 0 250 250">
+        <rect x="42" y="42" width="166" height="166" rx="8" transform="rotate(45 125 125)" fill="#fff" stroke="#d1201b" stroke-width="16"/>
+        <g fill="#15181b"><rect x="70" y="104" width="110" height="44" rx="20" transform="rotate(-30 125 126)"/><rect x="164" y="88" width="20" height="18" rx="4" transform="rotate(-30 125 126)"/></g>
+      </svg>
+      <div class="netw"><small>NET</small><b>10 kg</b></div>
+    </div>
+    <div class="safety">A1 · Non-flammable gas · ADR 2.2</div>
+  </div>
+
+  <div class="col-right">
+    <div class="un">UN 3163</div>
+    <div class="psn">LIQUEFIED GAS, N.O.S.<br>(DIFLUOROMETHANE, PENTAFLUOROETHANE)</div>
+    <div class="fgas">Contains fluorinated greenhouse gases · (EU) 2024/573 · 10 kg · 13.87 t CO₂e</div>
+    <div class="small" style="margin-top:22px">Returnable cylinder. Do not refill without authorisation.</div>
+    <div class="lot">LOT 26-1203</div>
+    <div class="barcode" id="bars"></div>
+    <div class="ean">4 260 772 834 523</div>
+  </div>
+
+  <div class="band-bottom"></div>
+</div>
+<script>
+  // Decorative EAN-style bars, fixed pattern so rebuilds are identical.
+  const widths = [3,1,1,2,4,1,2,1,1,3,2,2,1,1,4,1,3,1,2,2,1,1,3,1,2,4,1,1,2,1,3,2,1,1,2,3,1,2,1,1,4,2,1,3,1,1,2,2,3,1,1,2,1,3];
+  const bars = document.getElementById("bars");
+  widths.forEach((w, i) => { const d = document.createElement("div"); d.style.width = w * 4 + "px"; d.style.background = i % 2 ? "transparent" : "#15181b"; bars.appendChild(d); });
+</script>
+</body></html>

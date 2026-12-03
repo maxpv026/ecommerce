@@ -27,12 +27,13 @@ import { GAS_MARKS, productHasGasMark, type GasMark } from "./gasMarks";
 const MARKS_BY_SPECIFICITY: readonly GasMark[] = [...GAS_MARKS].sort((a, b) => b.length - a.length);
 
 /**
- * Marks with a model and a still in public/ (r448a has none yet): the rest
- * get the stage's poster and the grid's outline instead of a 404.
+ * Marks with a model and a still in public/ (every catalog gas since
+ * r448a, built by scripts/r448a/build-model.mjs); a mark missing here gets
+ * the stage's poster and the grid's outline instead of a 404.
  * A new model: compress it (scripts/compress-models.mjs), render its still
  * (scripts/render-model-images.mjs), then list the mark here.
  */
-const HAS_ARTWORK: ReadonlySet<GasMark> = new Set<GasMark>(["R32", "R410A", "R134a", "R404A", "R407C", "R422D", "R449A", "R452A", "R1234yf"]);
+const HAS_ARTWORK: ReadonlySet<GasMark> = new Set<GasMark>(["R32", "R410A", "R134a", "R404A", "R407C", "R422D", "R448A", "R449A", "R452A", "R1234yf"]);
 
 export interface ProductIdentity {
   name?: string;
