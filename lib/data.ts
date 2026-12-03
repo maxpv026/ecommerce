@@ -55,10 +55,10 @@ export interface StoreProduct {
   /** GWP figure (null where not applicable). */
   gwp: number | null;
   /**
-   * Stock badge. Not on the shelf but priced → "order" ("Available on
-   * order · 14+ days": a quote request, never a cart line — lib/waitlist
-   * isQuoteOnly); "out" for an unpriced row off the shelf. Else the facet
-   * column.
+   * Stock badge. Not on the shelf → "order" ("Available on order · 14+
+   * days": a quote request, never a cart line — lib/waitlist isQuoteOnly).
+   * On the shelf → "in" / "low" from the facet column. ("out" is no longer
+   * produced: every listed size can at least be quoted.)
    */
   stockLevel: "in" | "low" | "order" | "out";
   /** pricePerKg is an estimated EU B2B market price, not our own (Product.priceEstimated). */
@@ -263,10 +263,10 @@ export const getFeaturedProducts = unstable_cache(
 
 /**
  * The gases the home hero can show, in dock order. Each has a 3D model in
- * public/ and at least one catalog row; a gas we neither model nor stock is
- * not offered (no R-290 today: no product, no model).
+ * public/ and at least one catalog row (R-448A and R-1234yf are sold but
+ * have no model yet, so they are not in the dock).
  */
-export const HOME_SHOWCASE_MARKS = ["R32", "R134a", "R410A", "R404A", "R407C", "R125A"] as const;
+export const HOME_SHOWCASE_MARKS = ["R32", "R134a", "R410A", "R404A", "R407C", "R449A"] as const;
 export type HomeShowcaseMark = (typeof HOME_SHOWCASE_MARKS)[number];
 
 /** Heavier than this is a drum or tank, not a cylinder a buyer adds from the home page. */

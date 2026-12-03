@@ -50,10 +50,10 @@ const USE_BY_MARK: Record<string, UseCase[]> = {
 };
 
 /** Marks the parser and the quick chips know, most specific first ("R1234yf" before "R123…"). */
-export const KNOWN_MARKS = ["R1234yf", "R410A", "R404A", "R407C", "R407F", "R422D", "R449A", "R452A", "R454B", "R513A", "R125A", "R134a", "R507", "R290", "R32"] as const;
+export const KNOWN_MARKS = ["R1234yf", "R410A", "R404A", "R407C", "R422D", "R448A", "R449A", "R452A", "R134a", "R32"] as const;
 
 /** The quick chips under the header, in order. */
-export const QUICK_GASES = ["R32", "R134a", "R410A", "R404A", "R290", "R1234yf"] as const;
+export const QUICK_GASES = ["R32", "R134a", "R410A", "R404A", "R1234yf"] as const;
 
 export const markOf = (p: Pick<FacetProduct, "name" | "sku">): string | null => KNOWN_MARKS.find((m) => productHasGasMark(p, m)) ?? null;
 

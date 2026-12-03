@@ -49,13 +49,18 @@ const MENU: ReplyKeyboard = {
 const LOCKED = "🔒 Доступ закрито. Цей бот керує магазином і доступний лише адміністраторам.";
 const GUARD_TEXT = { UNAUTHENTICATED: "Акаунт не знайдено — підключіть бота заново в /admin.", FORBIDDEN: "⛔ Недостатньо прав для цієї дії.", TWO_FACTOR_REQUIRED: "🔐 Увімкніть двофакторну автентифікацію в профілі на сайті — без неї дії адміністратора вимкнені." } as const;
 const CANCEL_ROW = [{ text: "✖️ Скасувати", callback_data: "x" }];
+// Every gas the shop offers (lib/gasMarks GAS_MARKS), then equipment.
 const GAS_GROUPS = [
   { key: "R32", label: "R-32" },
   { key: "R134A", label: "R-134a" },
   { key: "R410A", label: "R-410A" },
   { key: "R404A", label: "R-404A" },
+  { key: "R407C", label: "R-407C" },
+  { key: "R422D", label: "R-422D" },
+  { key: "R448A", label: "R-448A" },
+  { key: "R449A", label: "R-449A" },
+  { key: "R452A", label: "R-452A" },
   { key: "R1234YF", label: "R-1234yf" },
-  { key: "R290", label: "R-290" },
   { key: "EQ", label: "Обладнання" },
 ] as const;
 
@@ -613,7 +618,7 @@ async function inventoryScreen(actor: BotActor): Promise<Reply> {
   if (denied) return { text: denied };
   return {
     text: "🧪 <b>Склад та Ціни</b>\nОберіть газ або обладнання:",
-    keyboard: [GAS_GROUPS.slice(0, 4), GAS_GROUPS.slice(4)].map((row) => row.map((g) => ({ text: g.label, callback_data: `pg:${g.key}` }))),
+    keyboard: [GAS_GROUPS.slice(0, 4), GAS_GROUPS.slice(4, 8), GAS_GROUPS.slice(8)].map((row) => row.map((g) => ({ text: g.label, callback_data: `pg:${g.key}` }))),
   };
 }
 

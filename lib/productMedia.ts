@@ -26,6 +26,12 @@ import { GAS_MARKS, productHasGasMark, type GasMark } from "./gasMarks";
  */
 const MARKS_BY_SPECIFICITY: readonly GasMark[] = [...GAS_MARKS].sort((a, b) => b.length - a.length);
 
+/**
+ * Marks with a model and a still in public/ (r448a / r1234yf have none yet):
+ * the rest get the stage's poster and the grid's outline instead of a 404.
+ */
+const HAS_ARTWORK: ReadonlySet<GasMark> = new Set<GasMark>(["R32", "R410A", "R134a", "R404A", "R407C", "R422D", "R449A", "R452A"]);
+
 export interface ProductIdentity {
   name?: string;
   sku?: string;
@@ -46,7 +52,7 @@ export function gasMarkForProduct(product: ProductIdentity): GasMark | null {
  */
 export function modelPathForProduct(product: ProductIdentity): string | null {
   const mark = gasMarkForProduct(product);
-  return mark ? `/${mark.toLowerCase()}.glb` : null;
+  return mark && HAS_ARTWORK.has(mark) ? `/${mark.toLowerCase()}.glb` : null;
 }
 
 /**
@@ -57,5 +63,5 @@ export function modelPathForProduct(product: ProductIdentity): string | null {
  */
 export function imagePathForProduct(product: ProductIdentity): string | null {
   const mark = gasMarkForProduct(product);
-  return mark ? `/images/products/${mark.toLowerCase()}.webp` : null;
+  return mark && HAS_ARTWORK.has(mark) ? `/images/products/${mark.toLowerCase()}.webp` : null;
 }

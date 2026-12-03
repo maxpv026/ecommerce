@@ -12,8 +12,8 @@ import type { StoreProduct } from "@/lib/data";
  * sector, so a product appears in one gas sector at most — the heat-pump
  * sector is the one deliberate overlap (R-32 serves both).
  *
- * Gases the catalog doesn't stock (R-290, R-1234yf) are shown as such, never
- * linked or priced.
+ * Only the gases the shop offers (lib/gasMarks GAS_MARKS) appear here; a
+ * gas with no listed size is shown as such, never linked or priced.
  */
 
 export const SECTORS = ["ac", "auto", "heatpump", "commercial", "bulk", "equipment"] as const;
@@ -34,12 +34,12 @@ interface SectorDef {
 export const SECTOR_DEFS: Record<Sector, SectorDef> = {
   ac: { gases: ["R32", "R410A"], marks: ["R32", "R410A"], href: { gasType: "R32,R410A" } },
   auto: { gases: ["R134a", "R1234yf"], marks: ["R134a", "R1234yf"], href: { gasType: "R134a,R1234yf" } },
-  heatpump: { gases: ["R290", "R32"], marks: ["R290", "R32"], href: { gasType: "R32,R290" } },
-  // R-404A and its lower-GWP service alternatives, R-407C, and R-513A (the R-134a chiller route).
+  heatpump: { gases: ["R32", "R410A"], marks: ["R32", "R410A"], href: { gasType: "R32,R410A" } },
+  // R-404A and its lower-GWP service alternatives (R-448A, R-449A, R-452A, R-422D), and R-407C.
   commercial: {
     gases: ["R404A", "R407C"],
-    marks: ["R404A", "R407C", "R449A", "R452A", "R407F", "R422D", "R507", "R513A", "R125A"],
-    href: { gasType: "R404A,R407C,R449A,R452A,R407F,R422D,R507,R513A" },
+    marks: ["R404A", "R407C", "R448A", "R449A", "R452A", "R422D"],
+    href: { gasType: "R404A,R407C,R448A,R449A,R452A,R422D" },
   },
   bulk: { gases: [], marks: [], href: { kg: "over30" } },
   equipment: { gases: [], marks: [], href: { category: "equipment,recovery" } },

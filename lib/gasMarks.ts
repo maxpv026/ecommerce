@@ -15,19 +15,18 @@ import type { Prisma } from "./generated/prisma/client";
 // non-gas rows (blends, manifold, recovery cylinder) resolve to none.
 
 /** Every mark the CRM stocks or lists, in the order the sidebar shows them. */
+/** The refrigerants the shop offers (catalog since 2026-12-03, prisma/sql/2026-12-03_refrigerant_catalog.sql). */
 export const GAS_MARKS = [
   "R32",
   "R410A",
   "R134a",
   "R404A",
   "R407C",
-  "R407F",
   "R422D",
-  "R125A",
+  "R448A",
   "R449A",
   "R452A",
-  "R507",
-  "R513A",
+  "R1234yf",
 ] as const;
 
 export type GasMark = (typeof GAS_MARKS)[number];
