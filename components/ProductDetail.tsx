@@ -200,6 +200,12 @@ export default function ProductDetail({ product: initialProduct, related, varian
   // pointer — see onStageMove.
   const modelPath = useMemo(() => modelPathForProduct(product), [product]);
   const has3dModel = modelPath !== null;
+  // Every size's model (some sizes have their own, e.g. R-134a 2–950 kg), so
+  // the stage can preload them and a size switch is a swap, not a download.
+  const variantModelPaths = useMemo(
+    () => [...new Set(variants.map((v) => modelPathForProduct(v)).filter((p): p is string => p !== null))],
+    [variants]
+  );
 
   // "SDS & CoA included" only when this product really has both files.
   const docsIncluded = Boolean(productDocument("sds", product) && productDocument("coa", product));
@@ -405,6 +411,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 name={product.name}
                 sku={product.sku}
                 modelPath={modelPath}
+                preloadPaths={variantModelPaths}
                 badgeLabel={t("stageTag")}
                 badgeClassName="bottom-[18px] left-5 max-md:bottom-2.5 max-md:left-2.5 max-md:py-1 max-md:text-[10px]"
                 className="absolute inset-0"

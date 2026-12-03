@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { Canvas, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
 import { DRACOLoader, GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import MODEL_POSE from "@/lib/modelPose.json";
@@ -23,7 +23,7 @@ function poseFor(src: string): [number, number, number] {
   const pose = (MODEL_POSE.models as Record<string, number[]>)[name] ?? MODEL_POSE.default;
   return [pose[0] ?? 0, pose[1] ?? 0, pose[2] ?? 0];
 }
-import { Box3, Vector3 } from "three";
+import { Box3, Euler, Matrix4, Quaternion, Vector3, type Group, type Mesh, type PerspectiveCamera } from "three";
 import CanvasErrorBoundary from "./CanvasErrorBoundary";
 import { modelPathForProduct } from "@/lib/productMedia";
 import { clearModelProgress, reportModelProgress, useModelProgress } from "./modelProgress";
@@ -82,12 +82,87 @@ export function configureLoader(loader: GLTFLoader) {
    Scene
    ──────────────────────────────────────────────────────────────────────── */
 
-interface FittedModelProps {
-  src: string;
-  onReady: () => void;
+/**
+ * Where the fitted, posed model sits in world space: its lowest and highest
+ * points, and its widest reach from the turntable axis. The stage grounds
+ * the contact shadow on `base` and backs the camera off until `top`, `base`
+ * and `radius` all fit — a 40 kg cylinder and a 950 kg ton drum both fit the
+ * same FIT_SIZE, but the drum is that wide, and the turntable swings it.
+ */
+export interface ModelFrame {
+  base: number;
+  top: number;
+  radius: number;
 }
 
-export function FittedModel({ src, onReady }: FittedModelProps) {
+/** Exact extents of `object` under the stage transform (pose ∘ fit scale ∘ centring offset). */
+function measureFrame(object: Group, offset: Vector3, scale: number, pose: [number, number, number]): ModelFrame {
+  const stage = new Matrix4()
+    .compose(new Vector3(), new Quaternion().setFromEuler(new Euler(...pose)), new Vector3(scale, scale, scale))
+    .multiply(new Matrix4().makeTranslation(offset.x, offset.y, offset.z));
+  const v = new Vector3();
+  const m = new Matrix4();
+  let base = Infinity;
+  let top = -Infinity;
+  let radius = 0;
+  object.traverse((child) => {
+    const mesh = child as Mesh;
+    const position = mesh.isMesh ? mesh.geometry.getAttribute("position") : undefined;
+    if (!position) return;
+    m.multiplyMatrices(stage, mesh.matrixWorld);
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(m);
+      base = Math.min(base, v.y);
+      top = Math.max(top, v.y);
+      radius = Math.max(radius, Math.hypot(v.x, v.z));
+    }
+  });
+  return Number.isFinite(base) ? { base, top, radius } : { base: -FIT_SIZE / 2, top: FIT_SIZE / 2, radius: FIT_SIZE / 2 };
+}
+
+/** Length of the default camera position [0, 0.15, 5.2] — the framing every cylinder was tuned at. */
+const BASE_DISTANCE = Math.hypot(0.15, 5.2);
+/** Breathing room around a model the camera had to back off for. */
+const FRAME_MARGIN = 1.08;
+
+/**
+ * Keeps the posed model fully in frame at the stage's current aspect ratio,
+ * through a full turn of the turntable: never closer than BASE_DISTANCE (so
+ * the cylinders keep their tuned framing), further when the model needs it.
+ * The first model snaps; later ones ease, so a size switch glides.
+ */
+function AutoFrame({ frame }: { frame: ModelFrame | null }) {
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+  const placed = useRef(false);
+
+  const target = useMemo(() => {
+    if (!frame) return null;
+    const tan = Math.tan(((camera.fov ?? 32) * Math.PI) / 360);
+    const vertical = Math.max(Math.abs(frame.base), Math.abs(frame.top)) / tan;
+    const horizontal = frame.radius / (tan * aspect);
+    return Math.max(BASE_DISTANCE, Math.max(vertical, horizontal) * FRAME_MARGIN + frame.radius);
+  }, [frame, aspect, camera]);
+
+  useFrame((_, delta) => {
+    if (target === null) return;
+    const distance = camera.position.length();
+    if (Math.abs(distance - target) < 1e-3) return;
+    camera.position.setLength(placed.current ? distance + (target - distance) * Math.min(1, delta * 6) : target);
+    placed.current = true;
+  });
+  return null;
+}
+
+interface FittedModelProps {
+  src: string;
+  /** Called once the model is on stage, with where it sits (see ModelFrame). */
+  onReady: (frame: ModelFrame) => void;
+  /** Ease in (a short scale-up) when mounted — used when one model replaces another. */
+  appear?: boolean;
+}
+
+export function FittedModel({ src, onReady, appear = false }: FittedModelProps) {
   const handleProgress = useCallback(
     (event: ProgressEvent<EventTarget>) => {
       if (event.lengthComputable) reportModelProgress(src, event.loaded, event.total);
@@ -101,7 +176,8 @@ export function FittedModel({ src, onReady }: FittedModelProps) {
   // cached model with any `useGLTF(src)` elsewhere in the app.
   const { scene } = useLoader(GLTFLoader, src, configureLoader, handleProgress);
 
-  const { object, offset, scale } = useMemo(() => {
+  const pose = useMemo(() => poseFor(src), [src]);
+  const { object, offset, scale, frame } = useMemo(() => {
     // useGLTF hands every caller the *same* scene object, and an Object3D can
     // only have one parent — clone so two viewers of one model can coexist.
     // Geometry and material buffers stay shared; only the nodes duplicate.
@@ -113,19 +189,17 @@ export function FittedModel({ src, onReady }: FittedModelProps) {
     const center = box.getCenter(new Vector3());
     const longest = Math.max(size.x, size.y, size.z);
 
-    return {
-      object,
-      offset: center.negate(),
-      scale: longest > 0 ? FIT_SIZE / longest : 1,
-    };
-  }, [scene]);
+    const offset = center.negate();
+    const scale = longest > 0 ? FIT_SIZE / longest : 1;
+    return { object, offset, scale, frame: measureFrame(object, offset, scale, pose) };
+  }, [scene, pose]);
 
   const invalidate = useThree((state) => state.invalidate);
 
   // Runs once the suspense has resolved, which is the stage's cue to drop the
   // loading overlay and show the orbit hint.
   useEffect(() => {
-    onReady();
+    onReady(frame);
 
     // In grid mode the canvas is frameloop="demand": it draws once and stops.
     // The model lands after that first frame and the HDRI that lights it
@@ -136,13 +210,24 @@ export function FittedModel({ src, onReady }: FittedModelProps) {
       window.setTimeout(() => invalidate(), delay)
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [onReady, invalidate]);
+  }, [onReady, invalidate, frame]);
+
+  // Decided at mount: a model that replaces another grows in over ~0.3 s.
+  const [animate] = useState(appear);
+  const groupRef = useRef<Group>(null);
+  const grown = useRef(animate ? 0 : 1);
+  useFrame((_, delta) => {
+    if (grown.current >= 1 || !groupRef.current) return;
+    grown.current = Math.min(1, grown.current + delta / 0.3);
+    const ease = 1 - (1 - grown.current) ** 3;
+    groupRef.current.scale.setScalar(scale * (0.9 + 0.1 * ease));
+  });
 
   return (
     // A slight lean off vertical reads as a deliberately posed studio shot
     // rather than a perfectly upright render. Per-model pose: lib/modelPose
     // (shared with the catalogue stills, scripts/render-model-images.mjs).
-    <group scale={scale} rotation={poseFor(src)}>
+    <group ref={groupRef} scale={animate ? scale * 0.9 : scale} rotation={pose}>
       <primitive object={object} position={offset} />
     </group>
   );
@@ -209,6 +294,8 @@ export function usePrefersReducedMotion() {
 
 interface ModelStageProps {
   src: string;
+  /** Other models this stage may be switched to (sibling sizes) — fetched once the first is up. */
+  preload?: readonly string[];
   poster: ReactNode;
   badgeLabel?: string;
   badgeClassName: string;
@@ -217,26 +304,52 @@ interface ModelStageProps {
 }
 
 /**
- * Mounted under `key={src}`, so switching products resets load state by
- * remounting rather than by reaching back in with an effect.
+ * One canvas for the life of the page: switching `src` (a size chip on the
+ * PDP) keeps the WebGL context, holds the model already on stage while the
+ * next one downloads (the Suspense fallback), then swaps it in, re-grounds
+ * the shadow and re-frames the camera. Load / failure state is tracked per
+ * src, so a failed size doesn't poison its siblings.
  */
-function ModelStage({ src, poster, badgeLabel, badgeClassName, className, onFail }: ModelStageProps) {
+function ModelStage({ src, preload, poster, badgeLabel, badgeClassName, className, onFail }: ModelStageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(false);
+  // The model actually on stage (the last one that finished loading) and where it sits.
+  const [shown, setShown] = useState<{ src: string; frame: ModelFrame } | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === src;
+  const ready = shown?.src === src;
   // Deferred until the stage is near the viewport: no WebGL context and, more
   // importantly, no multi-megabyte fetch for a stage the user never reaches.
   const [inView, setInView] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
 
   const handleError = useCallback(() => {
-    setFailed(true);
+    setFailedSrc(src);
     onFail();
-  }, [onFail]);
-  const handleReady = useCallback(() => {
-    clearModelProgress(src);
-    setReady(true);
-  }, [src]);
+  }, [onFail, src]);
+  const handleReady = useCallback(
+    (frame: ModelFrame) => {
+      clearModelProgress(src);
+      setShown({ src, frame });
+    },
+    [src]
+  );
+  const noop = useCallback(() => undefined, []);
+
+  // Warm the cache with the sibling sizes once something is on screen, so a
+  // size switch is a swap rather than a download.
+  const anyShown = shown !== null;
+  const preloadKey = preload?.join("|") ?? "";
+  useEffect(() => {
+    if (!anyShown || !preloadKey) return;
+    const run = () =>
+      preloadKey.split("|").forEach((path) => useLoader.preload(GLTFLoader, path, configureLoader));
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 800);
+    return () => window.clearTimeout(id);
+  }, [anyShown, preloadKey]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -270,6 +383,7 @@ function ModelStage({ src, poster, badgeLabel, badgeClassName, className, onFail
       data-model-mode={failed ? "poster" : "model"}
       data-model-src={src}
       data-model-status={failed ? "failed" : ready ? "ready" : "loading"}
+      data-model-shown={shown?.src ?? ""}
       data-model-mounted={inView ? "true" : "false"}
     >
       {/* The poster is the floor, not just the failure case: it holds the
@@ -278,7 +392,7 @@ function ModelStage({ src, poster, badgeLabel, badgeClassName, className, onFail
           box and the grid layout never shifts. The canvas paints over it
           (transparently) and it is dropped only once the model is actually
           rendering. */}
-      {(failed || !ready || !inView) && (
+      {(failed || !shown || !inView) && (
         <span className="absolute inset-0 block" data-model-poster>
           {poster}
         </span>
@@ -311,20 +425,27 @@ function ModelStage({ src, poster, badgeLabel, badgeClassName, className, onFail
                 </Suspense>
               </CanvasErrorBoundary>
 
-              <CanvasErrorBoundary onError={handleError}>
+              {/* Keyed by src: a model that failed must not leave the
+                  boundary tripped for the next size. */}
+              <CanvasErrorBoundary key={src} onError={handleError}>
                 {/* The visible loading state is DOM (see StageLoader) rather
                     than a 3D suspense fallback: it can render before the
-                    WebGL context exists, and it can show real byte progress. */}
-                <Suspense fallback={null}>
-                  <FittedModel src={src} onReady={handleReady} />
+                    WebGL context exists, and it can show real byte progress.
+                    The 3D fallback is only ever the model already on stage,
+                    held while the next one downloads. */}
+                <Suspense
+                  fallback={shown && shown.src !== src ? <FittedModel src={shown.src} onReady={noop} /> : null}
+                >
+                  <FittedModel key={src} src={src} onReady={handleReady} appear={anyShown && !reducedMotion} />
                 </Suspense>
               </CanvasErrorBoundary>
 
-              {/* Grounds the model. Sits at the fitted model's base: a
-                  cylinder's longest axis is its height, so after the fit the
-                  base lands exactly at -FIT_SIZE / 2. */}
+              <AutoFrame frame={shown?.frame ?? null} />
+
+              {/* Grounds the model at its measured lowest point (a tall
+                  cylinder's base, a ton drum's rolling hoops). */}
               <ContactShadows
-                position={[0, -FIT_SIZE / 2, 0]}
+                position={[0, shown?.frame.base ?? -FIT_SIZE / 2, 0]}
                 resolution={1024}
                 scale={10}
                 blur={2}
@@ -398,6 +519,11 @@ export interface ProductModelViewerProps {
   className?: string;
   /** Notified when a resolved model turns out not to be loadable. */
   onFallback?: () => void;
+  /**
+   * Models this stage may switch to next (e.g. the product's other sizes),
+   * preloaded once the first is up. Keep it referentially stable.
+   */
+  preloadPaths?: readonly string[];
 }
 
 function ProductModelViewer({
@@ -411,6 +537,7 @@ function ProductModelViewer({
   badgeClassName = "bottom-[18px] left-5",
   className = "absolute inset-0",
   onFallback,
+  preloadPaths,
 }: ProductModelViewerProps) {
   // `undefined` means "resolve it"; an explicit `null` means "no model".
   const src = useMemo(
@@ -453,8 +580,8 @@ function ProductModelViewer({
 
   return (
     <ModelStage
-      key={src}
       src={src}
+      preload={preloadPaths}
       poster={fallback}
       badgeLabel={badgeLabel}
       badgeClassName={badgeClassName}

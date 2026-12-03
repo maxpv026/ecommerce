@@ -5,7 +5,9 @@ import { GAS_MARKS, productHasGasMark, type GasMark } from "./gasMarks";
  * page, and the still render used in the catalog grid.
  *
  * Both are named after the refrigerant mark, lower-cased, with the
- * punctuation dropped: R-410A → `/r410a.glb` and `/images/products/r410a.webp`.
+ * punctuation dropped: R-410A → `/r410a.glb` and `/images/products/r410a.webp`
+ * — unless the size has artwork of its own (VARIANT_ARTWORK, by SKU), which
+ * wins: R134A-950 → `/r134a-950.glb`.
  *
  * Naively lower-casing the product name would not work — the catalog stores
  * "R-410A Premium" and SKUs like "HC-R410A-25", neither of which reduces to
@@ -35,9 +37,31 @@ const MARKS_BY_SPECIFICITY: readonly GasMark[] = [...GAS_MARKS].sort((a, b) => b
  */
 const HAS_ARTWORK: ReadonlySet<GasMark> = new Set<GasMark>(["R32", "R410A", "R134a", "R404A", "R407C", "R422D", "R448A", "R449A", "R452A", "R1234yf"]);
 
+/**
+ * Per-size artwork, looked up by SKU before the gas-level file: SKU →
+ * artwork name, i.e. `/<name>.glb` and `/images/products/<name>.webp`.
+ * Built by scripts/models/build-all.mjs (variants in scripts/models/variants.mjs);
+ * every other size of a gas keeps the gas-level model.
+ */
+const VARIANT_ARTWORK: Readonly<Record<string, string>> = {
+  "R134A-2": "r134a-2",
+  "R134A-5": "r134a-5",
+  "R134A-12": "r134a-12",
+  "R134A-40": "r134a-40",
+  "R134A-950": "r134a-950",
+};
+
 export interface ProductIdentity {
   name?: string;
   sku?: string;
+}
+
+/** Artwork file name (no extension) for this product: its size's own, else its gas's, else null. */
+function artworkName(product: ProductIdentity): string | null {
+  const variant = product.sku ? VARIANT_ARTWORK[product.sku.trim().toUpperCase()] : undefined;
+  if (variant) return variant;
+  const mark = gasMarkForProduct(product);
+  return mark && HAS_ARTWORK.has(mark) ? mark.toLowerCase() : null;
 }
 
 /** The refrigerant this product is, or null if it isn't a gas. */
@@ -54,8 +78,8 @@ export function gasMarkForProduct(product: ProductIdentity): GasMark | null {
  * is on disk — the viewer still degrades to its poster if the fetch fails.
  */
 export function modelPathForProduct(product: ProductIdentity): string | null {
-  const mark = gasMarkForProduct(product);
-  return mark && HAS_ARTWORK.has(mark) ? `/${mark.toLowerCase()}.glb` : null;
+  const name = artworkName(product);
+  return name ? `/${name}.glb` : null;
 }
 
 /**
@@ -65,6 +89,6 @@ export function modelPathForProduct(product: ProductIdentity): string | null {
  * angle.
  */
 export function imagePathForProduct(product: ProductIdentity): string | null {
-  const mark = gasMarkForProduct(product);
-  return mark && HAS_ARTWORK.has(mark) ? `/images/products/${mark.toLowerCase()}.webp` : null;
+  const name = artworkName(product);
+  return name ? `/images/products/${name}.webp` : null;
 }
