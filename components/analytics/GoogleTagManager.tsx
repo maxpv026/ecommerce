@@ -2,6 +2,7 @@ import Script from "next/script";
 // The key the cookie banner (components/analytics/CookieConsent) writes: "granted" | "denied".
 import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { ADS_TAG_ID } from "@/lib/adsConversions";
+import { GA4_ID } from "@/lib/analytics";
 
 /**
  * Google Tag Manager container GTM-T6377ZDK, loaded once from the locale
@@ -20,9 +21,12 @@ import { ADS_TAG_ID } from "@/lib/adsConversions";
  * them from the cookieless pings — but nothing is stored on the device
  * without consent.
  *
- * E-commerce events are pushed to the dataLayer in the GA4 object format
- * (lib/analytics trackEvent), which is what GTM's "Custom Event" triggers and
- * GA4 event tags read.
+ * GA4 (NEXT_PUBLIC_GA4_ID, e.g. G-T67H03PE10) is configured on the same
+ * Google tag, in INIT right after the Ads config — so the Consent Mode
+ * defaults and the restored choice always precede it. GTM-T6377ZDK holds no
+ * GA4 tag, so this is the property's only source (no duplicate hits).
+ * Events go to it with gtag('event', …, { send_to: GA4_ID }) — lib/analytics —
+ * which keeps them out of Google Ads. Unset id → no GA4 at all.
  *
  * Google Ads conversions (lib/adsConversions) do NOT go through the
  * container: GTM-T6377ZDK has no AW-18597677644 Google tag, so a
@@ -63,7 +67,8 @@ try {
   }
 } catch (e) {}
 gtag('js', new Date());
-gtag('config', '${ADS_TAG_ID}');
+gtag('config', '${ADS_TAG_ID}');${GA4_ID ? `
+gtag('config', '${GA4_ID}');` : ""}
 window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 `.trim();
 

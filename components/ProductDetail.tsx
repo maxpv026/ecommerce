@@ -41,6 +41,7 @@ import { keepUnits } from "@/lib/keepUnits";
 import AuthModal from "./AuthModal";
 import { Link } from "@/i18n/navigation";
 import { useCartStore } from "@/lib/store/cart";
+import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import { checkCompatibility, type CompatibilityResult } from "@/lib/actions/compatibility";
 import { modelPathForProduct } from "@/lib/productMedia";
 import ProductThumbnail from "./ProductThumbnail";
@@ -192,6 +193,21 @@ export default function ProductDetail({ product: initialProduct, related, varian
   // the cart showed a discount the order then didn't give.
   const unitPerKg = product.pricePerKg;
   const unitPrice = cylinderGasPrice(unitPerKg, product.weightKg);
+
+  // GA4 view_item: on load, and for each pack size the buyer switches to —
+  // once per SKU per page (a Set, not an effect re-run, decides), so
+  // re-renders and switching back don't count the same view twice.
+  // Price on request → price and value 0.
+  const viewedSkus = useRef(new Set<string>());
+  useEffect(() => {
+    if (viewedSkus.current.has(product.sku)) return;
+    viewedSkus.current.add(product.sku);
+    const item = cartItem(
+      { sku: product.sku, name: product.name, variant: product.weightLabel, pricePerKg: priced ? unitPerKg : 0, weightKg: product.weightKg },
+      1
+    );
+    trackEvent("view_item", { currency: "EUR", value: itemsValue([item]), items: [item] });
+  }, [product.sku, product.name, product.weightLabel, product.weightKg, priced, unitPerKg]);
 
   // Which .glb this product gets, resolved from its refrigerant mark. Null
   // for equipment/services, which fall back to the design's stylized

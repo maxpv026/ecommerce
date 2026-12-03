@@ -8,7 +8,7 @@
  * without changing what Smart Bidding chases. Keep them Secondary in
  * Google Ads → Goals → Conversions.
  */
-import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
+import { cartItem, itemsValue, sendGa4Event, trackEvent } from "@/lib/analytics";
 
 /** The Google tag (gtag.js) for the Ads account; loaded by components/analytics/GoogleTagManager. */
 export const ADS_TAG_ID = "AW-18597677644";
@@ -48,32 +48,14 @@ export function sendAdsConversion(sendTo: string, { value, transactionId }: { va
 
 /**
  * Secondary Ads conversions for B2B micro-interactions. No matching actions
- * exist in Google Ads yet, so these are null and the helpers below only push
- * their GA4 events. Once a Secondary action is created, put its
+ * exist in Google Ads yet, so these are null and the helpers below only send
+ * their GA4 events (lib/analytics sendGa4Event, GA4 only). Once a Secondary action is created, put its
  * "AW-18597677644/<label>" here — keep it Secondary (observation only).
  */
 export const ADS_MICRO_SEND_TO: { contactClick: string | null; sdsDownload: string | null } = {
   contactClick: null,
   sdsDownload: null,
 };
-
-type DataLayerWindow = Window & { dataLayer?: unknown[] };
-
-/**
- * A GA4 event in the dataLayer object format the GTM container's triggers
- * read (see lib/analytics). No-op on the server or before the dataLayer
- * bootstrap exists; never throws.
- */
-function pushGa4Event(event: string, params: Record<string, string>): void {
-  if (typeof window === "undefined") return;
-  const dataLayer = (window as DataLayerWindow).dataLayer;
-  if (!Array.isArray(dataLayer)) return;
-  try {
-    dataLayer.push({ event, ...params });
-  } catch {
-    // Analytics must never break the shop.
-  }
-}
 
 /** Short, stable key (djb2) — keeps sessionStorage keys small. */
 function hashKey(text: string): string {
@@ -119,7 +101,7 @@ export type ContactMethod = "whatsapp" | "email" | "phone";
 
 /** GA4 `b2b_contact_click` (+ the Ads action once ADS_MICRO_SEND_TO.contactClick is set). */
 export function trackContactClick(contactMethod: ContactMethod, location: string): void {
-  pushGa4Event("b2b_contact_click", { contact_method: contactMethod, location });
+  sendGa4Event("b2b_contact_click", { contact_method: contactMethod, location });
   if (ADS_MICRO_SEND_TO.contactClick) sendAdsConversion(ADS_MICRO_SEND_TO.contactClick, { value: 0 });
 }
 
@@ -127,6 +109,6 @@ export type ComplianceDocumentType = "sds" | "coa";
 
 /** GA4 `sds_download` for a Safety Data Sheet or Certificate of Analysis (+ the Ads action once set). */
 export function trackSdsDownload({ sku, documentType }: { sku?: string; documentType: ComplianceDocumentType }): void {
-  pushGa4Event("sds_download", { document_type: documentType, ...(sku ? { sku } : {}) });
+  sendGa4Event("sds_download", { document_type: documentType, ...(sku ? { sku } : {}) });
   if (ADS_MICRO_SEND_TO.sdsDownload) sendAdsConversion(ADS_MICRO_SEND_TO.sdsDownload, { value: 0 });
 }

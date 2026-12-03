@@ -66,7 +66,8 @@ interface CartState {
   /**
    * Several lines in ONE state update: subscribers never see half a batch.
    * `restored`: the lines come back from the server-stored basket (sign-in
-   * restore), not from a fresh "add" click — no Ads add-to-cart conversion.
+   * restore), not from a fresh "add" click — no GA4 add_to_cart and no Ads
+   * add-to-cart conversion.
    */
   addItems: (entries: Array<{ line: Omit<CartLine, "qty">; qty: number }>, options?: { restored?: boolean }) => void;
   increment: (sku: string) => void;
@@ -82,9 +83,15 @@ interface CartState {
 
 const MAX_QTY = 99;
 
+/** GA4 remove_from_cart for `qty` cylinders of a line (the removed delta), net value. */
+function trackRemoval(line: CartLine, qty: number): void {
+  const item = cartItem(line, qty);
+  trackEvent("remove_from_cart", { currency: "EUR", value: itemsValue([item]), items: [item] });
+}
+
 export const useCartStore = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       items: [],
       fgasVerification: null,
       quote: null,
@@ -113,9 +120,9 @@ export const useCartStore = create<CartState>()(
 
       addItems: (entries, options) => {
         const added = entries.filter((e) => e.qty > 0).map((e) => cartItem(e.line, e.qty));
-        if (added.length > 0) {
+        if (added.length > 0 && !options?.restored) {
           trackEvent("add_to_cart", { currency: "EUR", value: itemsValue(added), items: added });
-          if (!options?.restored) sendAdsConversion(ADS_SEND_TO.addToCart, { value: itemsValue(added) });
+          sendAdsConversion(ADS_SEND_TO.addToCart, { value: itemsValue(added) });
         }
         set((state) => {
           if (entries.length === 0) return state;
@@ -139,19 +146,26 @@ export const useCartStore = create<CartState>()(
         })),
 
       // Floor of 1 — removing a line is an explicit action, not qty 0.
-      decrement: (sku) =>
+      decrement: (sku) => {
+        const current = get().items.find((i) => i.sku === sku);
+        if (current && current.qty > 1) trackRemoval(current, 1);
         set((state) => {
           const line = state.items.find((i) => i.sku === sku);
           // At the floor nothing changes, so the quote still matches the basket.
           if (!line || line.qty <= 1) return state;
           return { quote: null, items: state.items.map((i) => (i.sku === sku ? { ...i, qty: i.qty - 1 } : i)) };
-        }),
+        });
+      },
 
-      removeItem: (sku) =>
-        set((state) => ({ quote: null, items: state.items.filter((i) => i.sku !== sku) })),
+      removeItem: (sku) => {
+        const current = get().items.find((i) => i.sku === sku);
+        if (current) trackRemoval(current, current.qty);
+        set((state) => ({ quote: null, items: state.items.filter((i) => i.sku !== sku) }));
+      },
 
       // Clearing lines deliberately keeps the certificate: it belongs to the
-      // buyer, not to a particular basket.
+      // buyer, not to a particular basket. Not a remove_from_cart: it runs
+      // after an order is placed (or a quote replaces the basket).
       clear: () => set({ items: [], quote: null }),
 
       setFgasVerification: (verification) => set({ fgasVerification: verification }),

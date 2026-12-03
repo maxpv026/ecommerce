@@ -8,6 +8,8 @@ import CheckoutSuccessPage, { type PlacedOrderSummary } from "@/components/Check
 import PurchaseTracker from "@/components/analytics/PurchaseTracker";
 import { bankTransferDetails } from "@/lib/bankTransfer";
 import { orderBreakdown } from "@/lib/orderTotals";
+import { isPricedPerKg } from "@/lib/pricing";
+import { sizeLabel } from "@/lib/productFamily";
 import { epcPayload, epcQrSvg } from "@/lib/epcQr";
 
 export const metadata: Metadata = {
@@ -68,7 +70,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
           priceAtPurchase: true,
           depositAtPurchase: true,
           weightKgAtPurchase: true,
-          product: { select: { sku: true, name: true, gwpClass: true, containerType: true, category: true } },
+          product: { select: { sku: true, name: true, weight: true, gwpClass: true, containerType: true, category: true } },
         },
       },
     },
@@ -107,16 +109,25 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
   };
 
   // GA4 purchase (components/analytics/PurchaseTracker): the invoice number
-  // is the transaction id; value is what the order totals (VAT, ADR freight
-  // and the refundable deposit included), with tax and shipping alongside.
-  // Item prices are the gas price per cylinder, net of VAT.
+  // is the transaction id; value is the items' net subtotal (gas, ex VAT —
+  // the same basis as view_item / add_to_cart / begin_checkout), with tax and
+  // shipping as their own parameters; the refundable deposit is not revenue.
+  // item_variant is the pack label the cart used (StoreProduct.weightLabel).
   const purchase = {
     transaction_id: order.invoice?.invoiceNumber ?? order.orderNumber,
     currency: "EUR" as const,
-    value: breakdown.total,
+    value: breakdown.subtotal,
     tax: breakdown.vat,
     shipping: breakdown.shipping,
-    items: order.items.map((i) => ({ item_id: i.product.sku, item_name: i.product.name, price: Number(i.priceAtPurchase), quantity: i.quantity })),
+    items: order.items.map((i) => ({
+      item_id: i.product.sku,
+      item_name: i.product.name,
+      item_variant: isPricedPerKg(i.product.category)
+        ? sizeLabel(Number(i.weightKgAtPurchase), i.product.containerType)
+        : i.product.weight,
+      price: Number(i.priceAtPurchase),
+      quantity: i.quantity,
+    })),
   };
 
   // Google Ads conversion: the order's NET amount — what the invoice totals

@@ -11,6 +11,7 @@ import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { keepUnits } from "@/lib/keepUnits";
 import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
 import { trackEvent } from "@/lib/analytics";
+import { sizeLabel } from "@/lib/productFamily";
 
 /**
  * The B2B quote request for a product that isn't on the shelf ("Available
@@ -188,7 +189,16 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
         trackEvent("generate_lead", {
           currency: "EUR",
           value: estimate ?? 0,
-          items: [{ item_id: product.sku, item_name: product.name, price: priced ? product.cylinderPrice : 0, quantity: qty }],
+          items: [
+            {
+              item_id: product.sku,
+              item_name: product.name,
+              // Same pack label as view_item / add_to_cart (StoreProduct.weightLabel).
+              ...(product.pricedPerKg ? { item_variant: sizeLabel(product.weightKg, product.containerType) } : {}),
+              price: priced ? product.cylinderPrice : 0,
+              quantity: qty,
+            },
+          ],
         });
         // Google Ads "Quote Request 14+ Days (Secondary)". Skipped when the
         // honeypot field is filled: the server answers bots with a fake success.
