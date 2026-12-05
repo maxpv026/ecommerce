@@ -6,9 +6,9 @@ import prisma from "@/lib/prisma";
 import { createOtp, otpRecentlySent } from "@/lib/otp";
 import { checkPassword } from "@/lib/loginThrottle";
 import { withinActionLimit } from "@/lib/actionRateLimit";
-import { getLocale } from "next-intl/server";
 import { sendOtpEmail } from "@/lib/mail";
 import { ADMIN_LEGAL_NAME, isFounderEmail } from "@/lib/rbac";
+import { resolveNewUserLocale } from "@/lib/userLocale";
 
 const RequestOtpInput = z.object({
   mode: z.enum(["signin", "register"]),
@@ -16,6 +16,8 @@ const RequestOtpInput = z.object({
   // bcrypt reads only the first 72 bytes; the ceiling just refuses
   // megabyte-sized bodies before they are hashed.
   password: z.string().min(8).max(256),
+  /** The storefront language the form is shown in (useLocale()); validated in resolveNewUserLocale. */
+  locale: z.string().max(8).optional(),
 });
 
 export type RequestOtpErrorCode =
@@ -48,13 +50,14 @@ export async function requestEmailOtp(rawInput: {
   mode: "signin" | "register";
   email: string;
   password: string;
+  locale?: string;
 }): Promise<RequestOtpResult> {
   const parsed = RequestOtpInput.safeParse(rawInput);
   if (!parsed.success) {
     const tooShort = parsed.error.issues.some((issue) => issue.path[0] === "password");
     return { ok: false, code: tooShort ? "PASSWORD_TOO_SHORT" : "INVALID_EMAIL" };
   }
-  const { mode, email, password } = parsed.data;
+  const { mode, email, password, locale: activeLocale } = parsed.data;
 
   // A Server Action is a POST to the page, so proxy.ts's /api/auth limiter
   // never sees it — and this action checks passwords and sends email. Per
@@ -79,15 +82,21 @@ export async function requestEmailOtp(rawInput: {
     // The ADMIN_EMAIL account is created as SUPER_ADMIN with the founder's legal
     // name attached; everyone else gets the schema default (USER).
     const founder = isFounderEmail(email);
+    // The language they are signing up in — NOT the schema default "en":
+    // the sign-in flow sends a user to their saved locale, so a default
+    // here switched every non-English signup to English (lib/userLocale).
+    const locale = await resolveNewUserLocale(activeLocale);
     if (existing) {
       // Abandoned signup (password set, code never verified) — overwrite
-      // with the freshly submitted password and resend a code.
-      await prisma.user.update({ where: { id: existing.id }, data: { password: hashed } });
+      // with the freshly submitted password and resend a code. The row was
+      // never used, so it takes this attempt's language too.
+      await prisma.user.update({ where: { id: existing.id }, data: { password: hashed, locale } });
     } else {
       await prisma.user.create({
         data: {
           email,
           password: hashed,
+          locale,
           ...(founder ? { role: "SUPER_ADMIN" as const, name: ADMIN_LEGAL_NAME } : {}),
         },
       });
@@ -116,8 +125,8 @@ export async function requestEmailOtp(rawInput: {
   if (await otpRecentlySent(email)) return { ok: true, factor: "email" };
 
   const code = await createOtp(email);
-  // The account's language; for a brand-new signup, the page they signed up on.
-  const locale = existing?.locale ?? (await getLocale().catch(() => null));
+  // The account's language; for a signup, the one just saved on the row.
+  const locale = mode === "register" ? await resolveNewUserLocale(activeLocale) : existing?.locale;
   try {
     await sendOtpEmail(email, code, { purpose: "signIn", locale });
   } catch (error) {

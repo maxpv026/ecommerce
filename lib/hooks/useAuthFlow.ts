@@ -207,7 +207,9 @@ export function useAuthFlow(callbackUrl: string | null, options: AuthFlowOptions
     }
 
     setSubmitting(true);
-    const result = await requestEmailOtp({ mode, email: parsed.data.email, password: parsed.data.password });
+    // The page's language goes with it: a new account is saved in it
+    // (lib/userLocale), so its first session doesn't switch them to English.
+    const result = await requestEmailOtp({ mode, email: parsed.data.email, password: parsed.data.password, locale: activeLocale });
     setSubmitting(false);
 
     if (!result.ok) {
@@ -438,8 +440,11 @@ export function useAuthFlow(callbackUrl: string | null, options: AuthFlowOptions
     // A brand-new account: offer Face ID / Touch ID and the authenticator
     // before leaving — the modal stays open on the "secure" step and the
     // usual completion runs when they continue or skip.
+    // A brand-new account was saved in the language they signed up in, so
+    // there is nowhere to send them: stay on this locale whatever the
+    // session says (a row from before that fix may still read "en").
     if (mode === "register") {
-      pendingLocale.current = session?.user?.locale ?? null;
+      pendingLocale.current = null;
       setStep("secure");
       return;
     }

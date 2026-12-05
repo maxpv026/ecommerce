@@ -15,6 +15,7 @@ import EngineeringWorkbench from "./home/EngineeringWorkbench";
 import type { GreetingKey } from "@/lib/greeting";
 import { useGreeting } from "@/lib/hooks/useGreeting";
 import type { MarketAlertData, ProfileDashboardData, StoreProduct, UserOrder } from "@/lib/data";
+import { greetingName } from "@/lib/greetingName";
 
 /**
  * The desktop home, in the Cart / Settings design language (components/home/ui):
@@ -53,7 +54,8 @@ export default function DesktopHome({ products, showcase, alerts, dashboard, lat
   const [notifyFor, setNotifyFor] = useState<StoreProduct | null>(null);
 
   const isAuthenticated = status === "authenticated";
-  const heroName = session?.user?.name?.split(" ")[0] || session?.user?.email || null;
+  // First name, else the email's local part — never a raw address (lib/greetingName).
+  const heroName = greetingName(session?.user?.name, session?.user?.email);
   const greeting = td(useGreeting(greetingKey));
   const ownDataLoading = isAuthenticated && accountLoading;
   const items: ShowcaseItem[] = showcase.flatMap((s) => (s.product ? [{ mark: s.mark, product: s.product }] : []));
@@ -82,12 +84,17 @@ export default function DesktopHome({ products, showcase, alerts, dashboard, lat
                 ) : null}
               </div>
 
-              <h1 className="text-[40px] font-semibold leading-none tracking-[-0.048em] text-balance sm:text-5xl md:text-[60px]">
+              {/* min-w-0 / max-w-full / overflow-wrap:anywhere: no name, company or
+                  address can widen the phone's layout viewport (lib/greetingName). */}
+              <h1 className="min-w-0 max-w-full break-words text-3xl font-semibold leading-none tracking-[-0.048em] text-balance [overflow-wrap:anywhere] sm:text-4xl md:text-[60px]" data-hero-greeting>
                 {isAuthenticated && heroName ? (
                   <>
                     {greeting},
-                    <br />
-                    <span className="text-slate-400 dark:text-ink-muted">{heroName}.</span>
+                    {/* One line, ellipsised if it still doesn't fit; no "." after a capped "…". */}
+                    <span className="block max-w-full truncate pb-[.08em] text-slate-400 dark:text-ink-muted" data-hero-name>
+                      {heroName}
+                      {heroName.endsWith("…") ? "" : "."}
+                    </span>
                   </>
                 ) : (
                   greeting

@@ -84,7 +84,10 @@ export default function StorePage({ popularProducts, showcase, marketAlerts, gre
   const popular = [...mineRecs, ...popularProducts].filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i);
 
   return (
-    <div className="flex-1 bg-canvas">
+    // overflow-x-clip, not hidden: nothing on the home page may widen a
+    // phone's layout viewport (Safari then zooms the whole page out), and
+    // clip — unlike hidden — makes no scroll container, so sticky bars stick.
+    <div className="flex-1 overflow-x-clip bg-canvas" data-home-shell>
       {/* One home at every width: the desktop Header above md, the phone app
           bar below it, and the same four sections underneath (they adapt). */}
       <div className="hidden md:contents">

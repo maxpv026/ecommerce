@@ -15,6 +15,7 @@ import { ADMIN_LEGAL_NAME, effectiveRole, isRole } from "@/lib/rbac";
 import { createGoogleTwoFactorChallenge, verifyGoogleTwoFactorChallenge } from "@/lib/googleTwoFactor";
 import { legacySessionId, registerSession, touchSession } from "@/lib/deviceSessions";
 import { randomUUID } from "node:crypto";
+import { resolveNewUserLocale } from "@/lib/userLocale";
 import { authConfig } from "./auth.config";
 
 export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
@@ -178,6 +179,16 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
     }),
   ],
   events: {
+    // A Google sign-up: the adapter just created the row with the schema
+    // default locale ("en"). Save the language they were browsing in instead
+    // (lib/userLocale) — it is what their emails and next sign-in use.
+    async createUser({ user }) {
+      if (!user.id) return;
+      const locale = await resolveNewUserLocale();
+      await prisma.user
+        .update({ where: { id: user.id }, data: { locale } })
+        .catch((error) => console.error("auth: could not save the new account's language:", error));
+    },
     // Signing out ends this device's row too; otherwise it stayed listed in
     // "Active sessions" for 30 days as a device that no longer exists.
     async signOut(message) {
