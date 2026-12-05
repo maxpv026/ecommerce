@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import ForgotPasswordModal from "./ForgotPasswordModal";
+import ModalPortal from "@/components/ui/ModalPortal";
 import { useAuthFlow } from "@/lib/hooks/useAuthFlow";
 
 const ACCENT = "#1d4ed8";
@@ -163,9 +164,12 @@ export default function AuthModal({ isOpen, onClose, callbackUrl }: AuthModalPro
   const isSignIn = mode === "signin";
   const onCodeStep = step === "code";
 
+  // Portalled at z-[105]: above the phone's bottom dock (z-[100]), which it
+  // used to tie with — see components/ui/ModalPortal.
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#090A0C]/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[105] flex items-center justify-center overflow-y-auto overscroll-contain bg-[#090A0C]/80 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-md"
       onClick={step === "secure" ? finishOnboarding : onClose}
     >
       <div
@@ -457,5 +461,6 @@ export default function AuthModal({ isOpen, onClose, callbackUrl }: AuthModalPro
       </div>
       <ForgotPasswordModal open={forgotOpen} initialEmail={email} onClose={() => setForgotOpen(false)} />
     </div>
+    </ModalPortal>
   );
 }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { Check, Loader2, X } from "lucide-react";
 import AvatarUploader from "@/components/AvatarUploader";
+import ModalPortal from "@/components/ui/ModalPortal";
 import { PRIMARY, SECONDARY } from "@/components/home/ui";
 import { updateProfile } from "@/lib/actions/profile";
 import { AVATAR_TONES, AVATAR_TONE_CLASS, FULFILMENT_PREFS, UNIT_PREFS, formatIban, isValidCompanyId, isValidIban, normaliseInitials, type AvatarTone, type FulfilmentPref, type UnitPref } from "@/lib/profilePrefs";
@@ -16,6 +17,13 @@ import type { ProfilePreferences } from "@/lib/profileHub";
  * preferences in one form. Plain controlled inputs — validation mirrors
  * lib/actions/profile (which re-checks everything), and errors are shown on
  * the field they belong to.
+ *
+ * Phone layout: portalled into <body> at z-[110], above the bottom dock
+ * (MobileBottomNav, z-[100] — they used to tie, and the dock, later in the
+ * DOM, covered the Save button). The panel is 100dvh tall (dvh, so Safari's
+ * toolbar never clips it) and a flex column: fixed header, a body that
+ * scrolls on its own, and a pinned footer padded by the safe-area inset, so
+ * Save is always on screen and tappable.
  */
 
 type Form = {
@@ -130,10 +138,11 @@ export default function ProfileEditor({
   const sectionTitle = "mb-3 text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400 dark:text-ink-muted";
 
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true" aria-label={t("editorTitle")} data-profile-editor>
+    <ModalPortal>
+    <div className="fixed inset-0 z-[110] flex h-[100dvh] justify-end" role="dialog" aria-modal="true" aria-label={t("editorTitle")} data-profile-editor>
       <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" />
-      <div className="relative flex h-full w-[560px] max-w-full flex-col bg-white shadow-[0_0_60px_-10px_rgba(2,4,10,.5)] dark:bg-[#0B0F17]">
-        <div className="flex items-center justify-between border-b border-slate-900/[.08] px-6 py-4 dark:border-white/[.08]">
+      <div className="relative flex h-[100dvh] max-h-[100dvh] w-[560px] max-w-full flex-col bg-white shadow-[0_0_60px_-10px_rgba(2,4,10,.5)] dark:bg-[#0B0F17]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-900/[.08] px-6 py-4 max-sm:px-5 dark:border-white/[.08]">
           <div>
             <h2 className="m-0 text-[18px] font-semibold tracking-[-.025em]">{t("editorTitle")}</h2>
             <p className="m-0 mt-0.5 text-[12.5px] text-slate-500 dark:text-ink-muted">{t("editorSubtitle")}</p>
@@ -143,7 +152,7 @@ export default function ProfileEditor({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-editor-body>
           {/* Avatar */}
           <div className={section}>
             <div className={sectionTitle}>{t("edAvatar")}</div>
@@ -175,8 +184,8 @@ export default function ProfileEditor({
           {/* Person */}
           <div className={section}>
             <div className={sectionTitle}>{t("groupPerson")}</div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">{input("name", { label: t("fName") })}</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">{input("name", { label: t("fName") })}</div>
               {input("jobTitle", { label: t("fJobTitle"), list: "profile-roles", placeholder: t("roleHvacLead") })}
               {input("phone", { label: t("fPhone"), type: "tel", placeholder: "+380 67 123 45 67" })}
             </div>
@@ -190,11 +199,11 @@ export default function ProfileEditor({
           {/* Company & billing */}
           <div className={section}>
             <div className={sectionTitle}>{t("groupCompany")}</div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">{input("companyName", { label: t("fCompany") })}</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">{input("companyName", { label: t("fCompany") })}</div>
               {input("vatNumber", { label: t("fVat"), mono: true, placeholder: "NL863495921B01 / 12345678", hint: t("edVatHint") })}
               {input("billingEmail", { label: t("fBillingEmail"), type: "email", placeholder: "accounts@company.eu", hint: t("edBillingHint") })}
-              <div className="col-span-2">{input("depositIban", { label: t("fIban"), mono: true, placeholder: "UA21 3223 1300 0002 6007 2335 6600 1", hint: t("edIbanHint") })}</div>
+              <div className="sm:col-span-2">{input("depositIban", { label: t("fIban"), mono: true, placeholder: "UA21 3223 1300 0002 6007 2335 6600 1", hint: t("edIbanHint") })}</div>
             </div>
           </div>
 
@@ -240,7 +249,7 @@ export default function ProfileEditor({
           </div>
         </div>
 
-        <div className="flex gap-2 border-t border-slate-900/[.08] px-6 py-4 dark:border-white/[.08]">
+        <div className="flex shrink-0 gap-2 border-t border-slate-900/[.08] bg-white px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:px-5 dark:border-white/[.08] dark:bg-[#0B0F17]" data-editor-footer>
           <button type="button" onClick={onClose} className={`${SECONDARY} !h-12 flex-1`}>
             {t("cancel")}
           </button>
@@ -251,5 +260,6 @@ export default function ProfileEditor({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

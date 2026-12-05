@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Loader2, X } from "lucide-react";
 import { saveAddress } from "@/lib/actions/address";
 import type { UserAddress } from "@/lib/data";
+import ModalPortal from "@/components/ui/ModalPortal";
 
 const ACCENT = "#1d4ed8";
 
@@ -126,7 +127,10 @@ export default function AddressModal({ open, address, onClose, onSaved }: Addres
     onSaved();
   };
 
+  // Portalled at z-[105], above the phone's bottom dock (z-[100]) — see
+  // components/ui/ModalPortal. p-8 is too much gutter on a phone.
   return (
+    <ModalPortal>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -135,7 +139,7 @@ export default function AddressModal({ open, address, onClose, onSaved }: Addres
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           onClick={onClose}
-          className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-slate-900/[.42] p-8 backdrop-blur-md dark:bg-[#090A0C]/80"
+          className="fixed inset-0 z-[105] flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/[.42] p-8 backdrop-blur-md max-sm:p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] dark:bg-[#090A0C]/80"
         >
           <motion.div
             initial={{ y: 14, scale: 0.97, opacity: 0 }}
@@ -283,5 +287,6 @@ export default function AddressModal({ open, address, onClose, onSaved }: Addres
         </motion.div>
       )}
     </AnimatePresence>
+    </ModalPortal>
   );
 }
