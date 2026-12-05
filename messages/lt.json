@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: sandėlyje nebėra — tik užsakymui ({days}+ dienų). Prašykite pasiūlymo ir pašalinkite prekę, kad galėtumėte apmokėti.",
     "lineStockLimit": "Sandėlyje tik {count}",
     "cartRemovedTitle": "Nebeprieinama",
-    "cartRemovedBody": "{items}: nebeparduodama. Pašalinkite, kad tęstumėte."
+    "cartRemovedBody": "{items}: nebeparduodama. Pašalinkite, kad tęstumėte.",
+    "fgasAtCheckout": "F dujų šaltnešiai: sertifikatą pridėsite apmokėjimo metu — nuotrauka, PDF ar per WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "ES 2024/573 ATITIKTIES PATIKRA",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopijuoti tikslią sumą · {amount}",
     "qrShow": "Rodyti SEPA QR kodą",
     "qrHide": "Slėpti QR kodą",
-    "backorderNote": "Užsakoma: {items}. Šių prekių užsakymo metu sandėlyje nebuvo — jūsų vadybininkas patvirtins pristatymo datą."
+    "backorderNote": "Užsakoma: {items}. Šių prekių užsakymo metu sandėlyje nebuvo — jūsų vadybininkas patvirtins pristatymo datą.",
+    "declaration": "Patvirtinu, kad mano įmonė yra pagal Reglamentą (ES) 2024/573 F dujų sertifikuota įmonė (arba įgaliotas B2B perpardavėjas), ir suprantu, kad užsakymas išsiunčiamas tik patikrinus F dujų sertifikatą.",
+    "signInPrompt": "Jau turite paskyrą?",
+    "signInLink": "Prisijunkite, kad duomenys būtų užpildyti automatiškai",
+    "fgasPendingTitle": "Užsakymas rezervuotas — laukia F dujų patikros",
+    "fgasNoPaymentYet": "Prašome dar nemokėti — sąskaita bus atsiųsta patikrinus sertifikatą.",
+    "reserveCta": "Rezervuoti užsakymą"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Patikrinkite pažymėtus laukus.",
     "errorRateLimited": "Per daug užklausų — bandykite dar kartą po kelių minučių.",
     "errorGeneric": "Nepavyko išsiųsti užklausos. Bandykite dar kartą."
+  },
+  "FgasProof": {
+    "title": "F dujų sertifikatas (ES 2024/573)",
+    "pick": "Nufotografuokite arba įkelkite F dujų dokumentą (JPG, PNG, PDF)",
+    "methodUpload": "Įkelti nuotrauką ar PDF dabar",
+    "methodWhatsapp": "Išsiųsiu per WhatsApp / vadybininkui prieš išsiuntimą",
+    "whatsapp": "Siųsti administratoriui per WhatsApp",
+    "whatsappHint": "Atidaro WhatsApp su užsakymo duomenimis — tik pridėkite nuotrauką ir bakstelėkite Siųsti."
   }
 }

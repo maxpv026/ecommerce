@@ -226,6 +226,7 @@ async function onCallback(cb: TgCallback): Promise<void> {
     await answerCallback(cb.id, LOCKED, true);
     return;
   }
+  if (cb.data?.startsWith("fgas:")) return onFgasDecision(cb, actor);
   const [op = "", id = "", arg = ""] = (cb.data ?? "").split(":");
   let reply: Reply | null = null;
   let toast: string | undefined;
@@ -289,7 +290,7 @@ async function onCallback(cb: TgCallback): Promise<void> {
             if (email) after(() => sendOrderStatusEmail(id, email));
             refreshOrder(id);
             toast = "✅ Позначено доставленим";
-          } else toast = `Не вдалося: ${r.code}`;
+          } else toast = r.code === "FGAS_UNVERIFIED" ? FGAS_HOLD : `Не вдалося: ${r.code}`;
           reply = await orderReply(actor, id);
         }
         break;
@@ -492,7 +493,7 @@ async function ship(actor: BotActor, orderId: string, code: ShipCode, tracking: 
     return { text: saved.code === "INVALID" ? "Номер відстеження виглядає неправильно — надішліть ще раз." : `Не вдалося зберегти перевізника: ${saved.code}`, keyboard: saved.code === "INVALID" ? [CANCEL_ROW] : undefined };
   }
   const moved = await advanceShipment(orderId, { stage: t.stage }, "admin");
-  if (!moved.ok) return { text: `Перевізника збережено, але етап не змінено: ${moved.code}` };
+  if (!moved.ok) return { text: moved.code === "FGAS_UNVERIFIED" ? FGAS_HOLD : `Перевізника збережено, але етап не змінено: ${moved.code}` };
   const email = moved.value.email;
   if (email) after(() => sendOrderStatusEmail(orderId, email));
   refreshOrder(orderId);
@@ -509,6 +510,67 @@ async function stockChange(actor: BotActor, productId: string, quantity: number)
     ? `✅ Залишок ${esc(r.sku ?? "")}: ${r.quantityBefore ?? "—"} → <b>${r.quantityAfter ?? quantity}</b>${r.cameBackInStock ? ` · знову в наявності, листів підписникам: ${r.emailsSent ?? 0}` : ""}`
     : `⚠️ Не вдалося змінити залишок: ${esc(r.error ?? r.message)}`;
   return { text: `${line}\n\n${card?.text ?? ""}`, keyboard: card?.keyboard };
+}
+
+const FGAS_HOLD = "⛔ F-Gas не підтверджено — відправка заблокована (EU 2024/573). Спершу підтвердьте документ клієнта.";
+
+const ORDER_FGAS_TEXT: Record<string, string> = {
+  NOT_FOUND: "Замовлення не знайдено.",
+  ALREADY_VERIFIED: "Вже підтверджено.",
+  ALREADY_REJECTED: "Вже відхилено — чекаємо новий документ від клієнта.",
+  NOT_PENDING: "Немає документа на перевірці.",
+  CANCELLED: "Замовлення скасовано.",
+};
+
+/**
+ * ✅ / ❌ under an F-Gas document (lib/telegram/orderFgas):
+ * `fgas:approve|reject:order|user:<id>`. The sender is already a linked admin
+ * or an allowlisted chat (actorFor); the decision also needs users.fgas.
+ * Every admin's copy of the message is then re-rendered from the database.
+ */
+async function onFgasDecision(cb: TgCallback, actor: BotActor): Promise<void> {
+  const m = /^fgas:(approve|reject):(order|user):([A-Za-z0-9_-]{1,40})$/.exec(cb.data ?? "");
+  if (!m) {
+    await answerCallback(cb.id, "Невідома дія.");
+    return;
+  }
+  const denied = await guard(actor, "users.fgas");
+  if (denied) {
+    await answerCallback(cb.id, denied, true);
+    return;
+  }
+  const [, action, scope, id] = m;
+  const { refreshOrderFgasMessages, refreshUserFgasMessages } = await import("@/lib/telegram/orderFgas");
+  // The tapped message is re-rendered too, even if it predates the refs table.
+  if (cb.message) {
+    await prisma.telegramMessageRef
+      .createMany({ data: [{ chatId: String(cb.message.chat.id), messageId: cb.message.message_id, kind: `fgas-${scope}:${cb.message.caption !== undefined ? "media" : "text"}`, refId: id }], skipDuplicates: true })
+      .catch(() => undefined);
+  }
+  let toast: string;
+  try {
+    if (scope === "order") {
+      const { approveOrderFgas, rejectOrderFgas } = await import("@/lib/orderFgas");
+      if (action === "approve") {
+        const r = await approveOrderFgas(id, actor.userId);
+        toast = r.ok ? `✅ F-Gas підтверджено${r.invoiceNumber ? ` · рахунок ${r.invoiceNumber} надіслано клієнту` : ""}` : ORDER_FGAS_TEXT[r.code];
+      } else {
+        const r = await rejectOrderFgas(id, actor.userId);
+        toast = r.ok ? "❌ Відхилено — клієнту надіслано посилання для повторного завантаження" : ORDER_FGAS_TEXT[r.code];
+      }
+      revalidatePath("/[locale]/admin/orders", "page");
+      await refreshOrderFgasMessages(id);
+    } else {
+      const r = action === "approve" ? await approveFGasCertificate(actor.userId, id) : await rejectFGasCertificate(actor.userId, id, "", "auto");
+      toast = r.ok ? (action === "approve" ? "✅ Сертифікат підтверджено" : "❌ Сертифікат відхилено, клієнта повідомлено") : (GUARD_TEXT[r.code as keyof typeof GUARD_TEXT] ?? `Не вдалося: ${r.code}`);
+      revalidatePath("/[locale]/admin/users", "page");
+      await refreshUserFgasMessages(id);
+    }
+  } catch (error) {
+    console.error(`[telegram] F-Gas decision ${cb.data} failed:`, error);
+    toast = "Не вдалося — спробуйте ще раз або в /admin.";
+  }
+  await answerCallback(cb.id, toast);
 }
 
 async function fgasReject(actor: BotActor, userId: string, reason: string): Promise<Reply> {

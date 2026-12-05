@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: nu mai este în stoc — doar la comandă ({days}+ zile). Cereți o ofertă și eliminați produsul pentru a finaliza comanda.",
     "lineStockLimit": "Doar {count} în stoc",
     "cartRemovedTitle": "Nu mai este disponibil",
-    "cartRemovedBody": "{items}: nu se mai vinde. Eliminați-l pentru a continua."
+    "cartRemovedBody": "{items}: nu se mai vinde. Eliminați-l pentru a continua.",
+    "fgasAtCheckout": "Agenți frigorifici F-Gas: veți adăuga certificatul la finalizarea comenzii — fotografie, PDF sau pe WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "VERIFICARE CONFORMITATE EU 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Copiați suma exactă · {amount}",
     "qrShow": "Arată codul QR SEPA",
     "qrHide": "Ascunde codul QR",
-    "backorderNote": "La comandă: {items}. Aceste articole nu erau în stoc la plasarea comenzii — managerul dvs. va confirma data livrării."
+    "backorderNote": "La comandă: {items}. Aceste articole nu erau în stoc la plasarea comenzii — managerul dvs. va confirma data livrării.",
+    "declaration": "Confirm că firma mea este o întreprindere certificată F-Gas (sau un revânzător B2B autorizat) conform Regulamentului (UE) 2024/573 și înțeleg că expedierea are loc doar după verificarea certificatului F-Gas.",
+    "signInPrompt": "Aveți deja un cont?",
+    "signInLink": "Autentificați-vă pentru completarea automată a datelor",
+    "fgasPendingTitle": "Comandă rezervată — în așteptarea verificării F-Gas",
+    "fgasNoPaymentYet": "Vă rugăm să nu plătiți încă — factura urmează după verificarea certificatului.",
+    "reserveCta": "Rezervă comanda"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Verificați câmpurile marcate.",
     "errorRateLimited": "Prea multe cereri — încercați din nou peste câteva minute.",
     "errorGeneric": "Cererea nu a putut fi trimisă. Încercați din nou."
+  },
+  "FgasProof": {
+    "title": "Certificat F-Gas (UE 2024/573)",
+    "pick": "Fotografiați sau încărcați documentul F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Încărcați acum o fotografie sau un PDF",
+    "methodWhatsapp": "Îl trimit pe WhatsApp / managerului înainte de expediere",
+    "whatsapp": "Trimite administratorului pe WhatsApp",
+    "whatsappHint": "Deschide WhatsApp cu datele comenzii — atașați doar fotografia și apăsați Trimite."
   }
 }

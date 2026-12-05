@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}：已无库存，仅可订货（{days}天以上）。请询价，并移除该商品以继续结账。",
     "lineStockLimit": "库存仅剩{count}件",
     "cartRemovedTitle": "已不再提供",
-    "cartRemovedBody": "{items}：已停售。请移除后继续。"
+    "cartRemovedBody": "{items}：已停售。请移除后继续。",
+    "fgasAtCheckout": "F-Gas 制冷剂：您将在结账时添加证书 — 照片、PDF 或通过 WhatsApp。"
   },
   "FgasModal": {
     "poweredBy": "符合 EU 2024/573 合规检查",
@@ -749,7 +750,13 @@
     "quickAmount": "复制确切金额 · {amount}",
     "qrShow": "显示 SEPA 二维码",
     "qrHide": "隐藏二维码",
-    "backorderNote": "订货：{items}。下单时这些商品无库存——您的客户经理将确认交货日期。"
+    "backorderNote": "订货：{items}。下单时这些商品无库存——您的客户经理将确认交货日期。",
+    "declaration": "我确认本公司是符合法规 (EU) 2024/573 的 F-Gas 认证企业（或授权 B2B 经销商），并理解订单仅在 F-Gas 证书核实后才会发货。",
+    "signInPrompt": "已有账户？",
+    "signInLink": "登录以自动填写您的信息",
+    "fgasPendingTitle": "订单已预留 — 等待 F-Gas 核查",
+    "fgasNoPaymentYet": "请暂勿付款 — 证书核查后我们将发送发票。",
+    "reserveCta": "预留订单"
   },
   "Admin": {
     "eyebrow": "管理员",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "请检查标出的字段。",
     "errorRateLimited": "请求过多——请几分钟后再试。",
     "errorGeneric": "无法发送询价，请重试。"
+  },
+  "FgasProof": {
+    "title": "F-Gas 证书（欧盟 2024/573）",
+    "pick": "拍照或上传 F-Gas 文件（JPG、PNG、PDF）",
+    "methodUpload": "立即上传照片或 PDF",
+    "methodWhatsapp": "我将在发货前通过 WhatsApp / 发送给经理",
+    "whatsapp": "通过 WhatsApp 发送给管理员",
+    "whatsappHint": "将打开带有订单信息的 WhatsApp — 只需附上照片并点击发送。"
   }
 }

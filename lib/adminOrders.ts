@@ -50,6 +50,16 @@ const STAGE_WHERE: Record<OrderStage, Prisma.OrderWhereInput> = {
 export interface AdminOrderRow {
   id: string;
   orderNumber: string;
+  /** Order-level F-Gas verification (lib/orderFgas); null when the order needs none. */
+  fgas: {
+    status: "PENDING_VERIFICATION" | "VERIFIED" | "REJECTED";
+    method: string | null;
+    certificateNumber: string | null;
+    hasDocument: boolean;
+    documentName: string | null;
+    verifiedAt: string | null;
+    guest: boolean;
+  } | null;
   createdAt: string;
   stage: OrderStage;
   status: OrderStatus;
@@ -155,7 +165,13 @@ export async function listAdminOrders(options: { filter?: AdminOrderFilter; quer
       deliveryNotes: true,
       shipmentStage: true,
       shipmentEvents: true,
-      user: { select: { id: true, name: true, email: true, companyName: true, vatNumber: true, countryCode: true, countryCity: true, countrySource: true, preferredFulfilment: true } },
+      fgasVerificationStatus: true,
+      fgasVerificationMethod: true,
+      fgasCertificateNumber: true,
+      fgasCertificatePath: true,
+      fgasCertificateName: true,
+      fgasVerifiedAt: true,
+      user: { select: { id: true, name: true, email: true, emailVerified: true, companyName: true, vatNumber: true, countryCode: true, countryCity: true, countrySource: true, preferredFulfilment: true } },
       invoice: { select: { id: true, invoiceNumber: true, status: true } },
       items: {
         select: {
@@ -178,6 +194,17 @@ export async function listAdminOrders(options: { filter?: AdminOrderFilter; quer
       return {
       id: o.id,
       orderNumber: o.orderNumber,
+      fgas: o.fgasVerificationStatus
+        ? {
+            status: o.fgasVerificationStatus,
+            method: o.fgasVerificationMethod,
+            certificateNumber: o.fgasCertificateNumber,
+            hasDocument: Boolean(o.fgasCertificatePath),
+            documentName: o.fgasCertificateName,
+            verifiedAt: o.fgasVerifiedAt?.toISOString() ?? null,
+            guest: o.user.emailVerified === null,
+          }
+        : null,
       createdAt: o.createdAt.toISOString(),
       stage: orderStage(o.status, o.paymentStatus),
       status: o.status,

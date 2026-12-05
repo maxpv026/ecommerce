@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: artık stokta yok — yalnızca siparişe özel ({days}+ gün). Teklif isteyin ve ödemeye geçmek için ürünü kaldırın.",
     "lineStockLimit": "Stokta yalnızca {count}",
     "cartRemovedTitle": "Artık mevcut değil",
-    "cartRemovedBody": "{items}: artık satılmıyor. Devam etmek için kaldırın."
+    "cartRemovedBody": "{items}: artık satılmıyor. Devam etmek için kaldırın.",
+    "fgasAtCheckout": "F-Gaz soğutucular: sertifikanızı ödeme sırasında eklersiniz — fotoğraf, PDF veya WhatsApp ile."
   },
   "FgasModal": {
     "poweredBy": "AB 2024/573 UYUMLULUK KONTROLÜ",
@@ -749,7 +750,13 @@
     "quickAmount": "tam tutarı kopyala · {amount}",
     "qrShow": "SEPA QR kodunu göster",
     "qrHide": "QR kodunu gizle",
-    "backorderNote": "Sipariş üzerine: {items}. Bunlar sipariş verdiğinizde stokta değildi — teslim tarihini müşteri temsilciniz onaylayacak."
+    "backorderNote": "Sipariş üzerine: {items}. Bunlar sipariş verdiğinizde stokta değildi — teslim tarihini müşteri temsilciniz onaylayacak.",
+    "declaration": "Şirketimin (AB) 2024/573 sayılı Tüzük kapsamında F-Gaz sertifikalı bir işletme (veya yetkili B2B bayi) olduğunu onaylıyor ve siparişin yalnızca F-Gaz sertifikası doğrulandıktan sonra gönderileceğini kabul ediyorum.",
+    "signInPrompt": "Zaten hesabınız var mı?",
+    "signInLink": "Bilgilerinizi otomatik doldurmak için giriş yapın",
+    "fgasPendingTitle": "Sipariş ayrıldı — F-Gaz kontrolü bekleniyor",
+    "fgasNoPaymentYet": "Lütfen henüz ödeme yapmayın — fatura sertifika kontrolünden sonra gelir.",
+    "reserveCta": "Siparişi ayır"
   },
   "Admin": {
     "eyebrow": "YÖNETİCİ",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Lütfen işaretli alanları kontrol edin.",
     "errorRateLimited": "Çok fazla talep — lütfen birkaç dakika sonra tekrar deneyin.",
     "errorGeneric": "Talebiniz gönderilemedi. Lütfen tekrar deneyin."
+  },
+  "FgasProof": {
+    "title": "F-Gaz sertifikası (AB 2024/573)",
+    "pick": "F-Gaz belgesinin fotoğrafını çekin veya yükleyin (JPG, PNG, PDF)",
+    "methodUpload": "Şimdi fotoğraf veya PDF yükle",
+    "methodWhatsapp": "Göndermeden önce WhatsApp’tan / yöneticiye göndereceğim",
+    "whatsapp": "Yöneticiye WhatsApp ile gönder",
+    "whatsappHint": "WhatsApp’ı sipariş bilgilerinizle açar — yalnızca fotoğrafı ekleyip Gönder’e dokunun."
   }
 }

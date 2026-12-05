@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence } from "framer-motion";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, MapPin, Package, Pencil, Phone, Plus, Truck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, Package, Pencil, Phone, Plus, ShieldCheck, Truck, Upload } from "lucide-react";
 import CheckoutAddressForm from "./CheckoutAddressForm";
 import QuoteCartBanner from "./QuoteCartBanner";
 import { FgasVerifiedLine } from "./FgasGateAlert";
@@ -21,6 +21,9 @@ import { imagePathForProduct } from "@/lib/productMedia";
 import type { StoreProduct, UserAddress } from "@/lib/data";
 import type { FgasSummary } from "@/lib/fgas";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
+import FgasDocumentPicker, { type PickedDocument } from "./fgas/FgasDocumentPicker";
+import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
+import { hasAdminWhatsApp } from "@/lib/whatsapp";
 
 /**
  * /checkout — step 2 of 3, in the cart's language: the single-row header
@@ -33,6 +36,13 @@ import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 /** Every code POST /api/checkout can answer with, mapped to a message. */
 const ERROR_KEY: Record<string, string> = {
   UNAUTHENTICATED: "errorGeneric",
+  ACCOUNT_EXISTS: "errorAccountExists",
+  FGAS_DECLARATION_REQUIRED: "errorDeclaration",
+  FGAS_DOCUMENT_REQUIRED: "errorDocument",
+  FGAS_FILE_UNSUPPORTED: "errorFileType",
+  FGAS_FILE_TOO_LARGE: "errorFileSize",
+  FGAS_FILE_CORRUPT: "errorFileType",
+  RATE_LIMITED: "errorRateLimited",
   FGAS_UNVERIFIED: "errorFgas",
   FGAS_EXPIRED: "errorFgasExpired",
   INVALID_INPUT: "errorGeneric",
@@ -60,6 +70,8 @@ export interface CheckoutPayer {
 }
 
 interface CheckoutPageProps {
+  /** No session: contact + delivery are typed here (lib/guestCheckout). */
+  guest?: boolean;
   addresses: UserAddress[];
   /** Live catalog — each line's deposit, badges and pack. */
   products: StoreProduct[];
@@ -69,6 +81,23 @@ interface CheckoutPageProps {
   /** Receiving bank, for the payment-method row. */
   bankName: string;
 }
+
+/** Guest details: big, readable, one column on a phone. */
+const BIG_INPUT = "h-12 w-full rounded-[12px] border border-slate-900/[.16] bg-white px-3.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/15 dark:border-white/[.18] dark:bg-white/[.04] dark:text-white";
+const GUEST_FIELDS = [
+  { key: "email", type: "email", autoComplete: "email", span: true },
+  { key: "name", type: "text", autoComplete: "name" },
+  { key: "phone", type: "tel", autoComplete: "tel" },
+  { key: "companyName", type: "text", autoComplete: "organization", optional: true },
+  { key: "vatNumber", type: "text", autoComplete: "off", optional: true },
+  { key: "street", type: "text", autoComplete: "address-line1", span: true },
+  { key: "postalCode", type: "text", autoComplete: "postal-code" },
+  { key: "city", type: "text", autoComplete: "address-level2" },
+  { key: "country", type: "text", autoComplete: "country-name", span: true },
+] as const;
+type GuestKey = (typeof GUEST_FIELDS)[number]["key"];
+const GUEST_EMPTY = Object.fromEntries(GUEST_FIELDS.map((f) => [f.key, ""])) as Record<GuestKey, string>;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const INPUT = "h-10 w-full rounded-[12px] border border-slate-900/[.12] bg-white px-3 text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:border-blue-600/50 focus:outline-none dark:border-white/[.14] dark:bg-white/[.04] dark:text-white";
 
@@ -84,15 +113,42 @@ function SectionHead({ n, title, action }: { n: number; title: string; action?: 
   );
 }
 
-export default function CheckoutPage({ addresses: savedAddresses, products, fgas, payer: initialPayer, bankName }: CheckoutPageProps) {
+export default function CheckoutPage({ guest = false, addresses: savedAddresses, products, fgas, payer: initialPayer, bankName }: CheckoutPageProps) {
   const t = useTranslations("Checkout");
+  const tProof = useTranslations("FgasProof");
+  const locale = useLocale();
   const tCart = useTranslations("Cart");
   const tDash = useTranslations("ProfileDashboard");
   const format = useFormatter();
   const router = useRouter();
   const packLabel = usePackLabel();
   const [placing, setPlacing] = useState(false);
-  const fgasCleared = fgas?.status === "VERIFIED";
+  // A guest never has an account certificate (lib/guestCheckout).
+  const fgasCleared = !guest && fgas?.status === "VERIFIED";
+
+  // ── Guest: who is buying, and where it goes ──
+  const [guestForm, setGuestForm] = useState(GUEST_EMPTY);
+  const [guestErrors, setGuestErrors] = useState<Set<GuestKey>>(new Set());
+  const setGuestField = (key: GuestKey, value: string) => {
+    setGuestForm((f) => ({ ...f, [key]: value }));
+    if (guestErrors.has(key)) setGuestErrors((e) => new Set([...e].filter((k) => k !== key)));
+  };
+  const validateGuest = () => {
+    const bad = new Set<GuestKey>();
+    for (const f of GUEST_FIELDS) if (!("optional" in f) && guestForm[f.key].trim().length < (f.key === "phone" ? 6 : 2)) bad.add(f.key);
+    if (!EMAIL_RE.test(guestForm.email.trim())) bad.add("email");
+    if (guestForm.phone && !/^[\d\s+()./-]+$/.test(guestForm.phone)) bad.add("phone");
+    setGuestErrors(bad);
+    return bad.size === 0;
+  };
+  const [accountExists, setAccountExists] = useState(false);
+
+  // ── F-Gas proof for THIS order (lib/orderFgas) ──
+  const [proofMethod, setProofMethod] = useState<"UPLOAD" | "WHATSAPP">("UPLOAD");
+  const [proofDoc, setProofDoc] = useState<PickedDocument | null>(null);
+  const [certNumber, setCertNumber] = useState("");
+  const [declared, setDeclared] = useState(false);
+  const [fgasError, setFgasError] = useState<string | null>(null);
 
   // Addresses created here, before the server component has caught up; the
   // refresh below takes over once the same row arrives from the server.
@@ -144,15 +200,16 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
   const bySku = new Map(products.map((p) => [p.sku, p]));
 
-  // An F-Gas basket without a certificate in force goes back to the cart,
-  // which explains why and owns the upload. prepareOrder enforces the same rule.
+  // An F-Gas basket: the EU 2024/573 declaration always; without a
+  // certificate in force (always, for a guest) the proof for this order —
+  // a document now, or on WhatsApp before dispatch. The order is then
+  // reserved and verified by an admin (lib/orderFgas); prepareOrder and
+  // lib/shipping/update hold the line on the server.
   const needsFgas = shownItems.some((i) => {
     const p = bySku.get(i.sku);
     return p ? requiresFgasCertificate(p) : true;
   });
-  useEffect(() => {
-    if (hydrated && needsFgas && !fgasCleared) router.replace("/cart");
-  }, [hydrated, needsFgas, fgasCleared, router]);
+  const needsProof = needsFgas && !fgasCleared;
 
   // GA4 begin_checkout + Ads "Begin Checkout" fire on the cart's checkout
   // CTA (lib/adsConversions trackBeginCheckout), not here: guests are sent to
@@ -161,44 +218,73 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
   const { count, subtotal, depositUnits, deposit, shipping, vat, total } = calculateCartTotals(totalLines);
 
   // Selection is only real if the row still exists.
-  const addressSelected = addressId !== null && addresses.some((a) => a.id === addressId);
+  const addressSelected = guest || (addressId !== null && addresses.some((a) => a.id === addressId));
   const canPlace = shownItems.length > 0 && addressSelected && !placing && !editingPayer;
+
+  // The WhatsApp message: the basket and how to reach them, typed in for the buyer.
+  const contact = guest
+    ? { company: guestForm.companyName || guestForm.name || "—", email: guestForm.email || "—", phone: guestForm.phone || "—" }
+    : { company: payer.companyName || payer.name || "—", email: payer.email || "—", phone: addresses.find((a) => a.id === addressId)?.phone || "—" };
+  const waItems = shownItems.map((i) => `• ${i.name} ${packLabel(bySku.get(i.sku)?.weightKg ?? 0, bySku.get(i.sku)?.containerType, true)} × ${i.qty}`).join("\n");
+  const waMessage = tProof("waCartMessage", { items: waItems, ...contact });
 
   const submitting = useRef(false);
   const submitOrder = async () => {
     // Synchronous latch: `placing` only disables the button on the next render.
     if (submitting.current) return;
-    if (!addressId) {
-      toast.error(t("errorAddress"));
+    if (guest ? !validateGuest() : !addressId) {
+      toast.error(t(guest ? "errorDetails" : "errorAddress"));
+      document.querySelector("[data-guest-block]")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     if (shownItems.length === 0) return;
+    setFgasError(null);
+    if (needsProof && proofMethod === "UPLOAD" && !proofDoc) {
+      setFgasError(t("errorDocument"));
+      document.querySelector("[data-fgas-block]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (needsFgas && !declared) {
+      setFgasError(t("errorDeclaration"));
+      document.querySelector("[data-fgas-declaration]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     submitting.current = true;
     setPlacing(true);
+    setAccountExists(false);
     try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          addressId,
-          items: shownItems.map((i) => ({ sku: i.sku, qty: i.qty })),
-          ...(quote ? { quoteId: quote.id } : {}),
-          ...(note.trim() ? { note: note.trim() } : {}),
-        }),
-      });
-      const result = (await response.json()) as { ok: true; orderId: string; orderNumber: string } | { ok: false; code?: string };
+      const payload = {
+        ...(guest ? { guest: Object.fromEntries(Object.entries(guestForm).map(([k, v]) => [k, v.trim()])) } : { addressId }),
+        items: shownItems.map((i) => ({ sku: i.sku, qty: i.qty })),
+        ...(quote ? { quoteId: quote.id } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+        ...(needsFgas ? { fgas: { method: needsProof ? proofMethod : "UPLOAD", declaration: true, ...(certNumber.trim() ? { certificateNumber: certNumber.trim() } : {}) } } : {}),
+        locale,
+      };
+      const withFile = needsProof && proofMethod === "UPLOAD" && proofDoc;
+      let body: BodyInit;
+      if (withFile) {
+        const form = new FormData();
+        form.append("payload", JSON.stringify(payload));
+        form.append("fgasDocument", proofDoc.file, proofDoc.file.name);
+        body = form;
+      } else body = JSON.stringify(payload);
+      const response = await fetch("/api/checkout", { method: "POST", ...(withFile ? {} : { headers: { "Content-Type": "application/json" } }), body });
+      const result = (await response.json().catch(() => ({ ok: false, code: response.status === 413 ? "FGAS_FILE_TOO_LARGE" : undefined }))) as { ok: true; orderId: string; orderNumber: string; accessToken?: string } | { ok: false; code?: string };
       if (!response.ok || !result.ok) {
         submitting.current = false;
         setPlacing(false);
         const code = "code" in result ? result.code : undefined;
         if (code === "QUOTE_INVALID") dropQuote();
+        if (code === "ACCOUNT_EXISTS") setAccountExists(true);
+        if (code?.startsWith("FGAS_")) setFgasError(t(ERROR_KEY[code] ?? "errorGeneric"));
         toast.error(t(ERROR_KEY[code ?? ""] ?? "errorGeneric"));
         return;
       }
       // The order is committed and the stock reserved — the basket is spent.
       clearCart();
       toast.success(t("toastOrderPlaced"));
-      router.push({ pathname: "/checkout/success", query: { orderId: result.orderId } });
+      router.push({ pathname: "/checkout/success", query: { orderId: result.orderId, ...(result.accessToken ? { t: result.accessToken } : {}) } });
     } catch {
       submitting.current = false;
       setPlacing(false);
@@ -222,6 +308,15 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
             <p className="m-0 mt-2 text-[14px] leading-[1.55] text-slate-500 dark:text-ink-muted" data-checkout-meta>
               {t("lead")}
             </p>
+            {guest && (
+              <p className="m-0 mt-2 text-[14px] text-slate-600 dark:text-slate-300" data-checkout-signin>
+                {t("signInPrompt")}{" "}
+                <Link href={{ pathname: "/auth", query: { callbackUrl: "/checkout" } }} className="inline-flex items-center gap-1 font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">
+                  <LogIn size={14} strokeWidth={2.2} />
+                  {t("signInLink")}
+                </Link>
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:flex-none lg:pt-1">
             <ol className="m-0 flex list-none items-center gap-1 p-0" aria-label={t("stepsLabel")} data-checkout-steps>
@@ -264,7 +359,51 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* ── Left: one divided surface ── */}
             <div className={`min-w-0 lg:col-span-8 ${SURFACE} divide-y divide-slate-900/[.06] dark:divide-white/[.06]`} data-checkout-surface>
+              {/* 1 · Guest: contact + delivery address, typed here */}
+              {guest && (
+                <section className="px-5 py-5" data-guest-block>
+                  <SectionHead n={1} title={t("sectionContact")} />
+                  {accountExists && (
+                    <p role="alert" className="m-0 mt-4 rounded-[12px] border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[14px] leading-[1.5] text-amber-900 dark:text-amber-200" data-account-exists>
+                      {t("errorAccountExists")}{" "}
+                      <Link href={{ pathname: "/auth", query: { callbackUrl: "/checkout" } }} className="font-semibold underline">
+                        {t("signInLink")}
+                      </Link>
+                    </p>
+                  )}
+                  <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    {GUEST_FIELDS.map((f) => (
+                      <label key={f.key} className={`block ${"span" in f && f.span ? "sm:col-span-2" : ""}`}>
+                        <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+                          {t(`guest_${f.key}`)}
+                          {"optional" in f && f.optional && <span className="ml-1 font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>}
+                        </span>
+                        <input
+                          value={guestForm[f.key]}
+                          onChange={(e) => setGuestField(f.key, e.target.value.slice(0, f.key === "email" ? 254 : 200))}
+                          type={f.type}
+                          autoComplete={f.autoComplete}
+                          inputMode={f.type === "tel" ? "tel" : f.type === "email" ? "email" : undefined}
+                          aria-invalid={guestErrors.has(f.key)}
+                          className={`${BIG_INPUT} ${guestErrors.has(f.key) ? "border-red-500 ring-4 ring-red-500/15" : ""}`}
+                          data-guest-input={f.key}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <label className="mt-4 block">
+                    <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">{t("noteLabel")}</span>
+                    <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 280))} maxLength={280} placeholder={t("notePlaceholder")} className={BIG_INPUT} data-checkout-note />
+                  </label>
+                  <div className="mt-4 flex items-center gap-2.5 rounded-[14px] border border-slate-900/[.08] bg-slate-50/80 px-3.5 py-2.5 text-[13px] dark:border-white/[.08] dark:bg-white/[.03]" data-bank-pill>
+                    <Landmark size={15} strokeWidth={2} className="flex-none text-blue-700 dark:text-blue-400" />
+                    <span className="min-w-0">{t("bankPill", { bank: bankName })}</span>
+                  </div>
+                </section>
+              )}
+
               {/* 1 · Delivery address */}
+              {!guest && (
               <section className="px-5 py-5" data-shipping-block>
                 <SectionHead
                   n={1}
@@ -336,8 +475,10 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
                   <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 280))} maxLength={280} placeholder={t("notePlaceholder")} className={INPUT} data-checkout-note />
                 </label>
               </section>
+              )}
 
               {/* 2 · Payer for the invoice + how it's paid */}
+              {!guest && (
               <section className="px-5 py-5" data-payer-block>
                 <SectionHead
                   n={2}
@@ -389,11 +530,80 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
                   <span className="min-w-0">{t("bankPill", { bank: bankName })}</span>
                 </div>
               </section>
+              )}
 
-              {/* 3 · Lines being reserved */}
+              {/* F-Gas (EU 2024/573): the declaration, and the proof for this order */}
+              {needsFgas && (
+                <section className="px-5 py-5" data-fgas-block data-fgas-mode={needsProof ? "proof" : "account"}>
+                  <SectionHead n={guest ? 2 : 3} title={tProof("title")} />
+                  {needsProof ? (
+                    <>
+                      <p className="m-0 mt-3 text-[14.5px] leading-[1.55] text-slate-600 dark:text-slate-300">{tProof("lead")}</p>
+                      <div role="radiogroup" aria-label={tProof("title")} className="mt-4 flex flex-col gap-3">
+                        {(["UPLOAD", "WHATSAPP"] as const).map((m) => {
+                          const on = proofMethod === m;
+                          return (
+                            <div key={m} className={`rounded-[16px] border-2 p-3.5 transition-colors ${on ? "border-blue-700 bg-blue-600/[.04] dark:border-blue-400 dark:bg-blue-400/[.06]" : "border-slate-900/[.1] dark:border-white/[.12]"}`} data-fgas-method={m} data-selected={on ? "true" : undefined}>
+                              <button type="button" role="radio" aria-checked={on} onClick={() => { setProofMethod(m); setFgasError(null); }} className="flex w-full items-start gap-3 text-left" data-fgas-method-choose={m}>
+                                <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 ${on ? "border-blue-700 bg-blue-700 text-white dark:border-blue-400 dark:bg-blue-400 dark:text-slate-900" : "border-slate-300 text-transparent dark:border-white/25"}`}>
+                                  <Check size={13} strokeWidth={3} />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="flex items-center gap-2 text-[16px] font-semibold leading-snug">
+                                    {m === "UPLOAD" ? <Upload size={16} strokeWidth={2.2} className="flex-none" /> : null}
+                                    {tProof(m === "UPLOAD" ? "methodUpload" : "methodWhatsapp")}
+                                  </span>
+                                  <span className="mt-0.5 block text-[13.5px] text-slate-600 dark:text-ink-muted">{tProof(m === "UPLOAD" ? "methodUploadHint" : "methodWhatsappHint")}</span>
+                                </span>
+                              </button>
+                              {on && m === "UPLOAD" && (
+                                <div className="mt-3.5 flex flex-col gap-3">
+                                  <FgasDocumentPicker value={proofDoc} onChange={(d) => { setProofDoc(d); setFgasError(null); }} disabled={placing} />
+                                  {hasAdminWhatsApp() && <p className="m-0 text-center text-[13px] font-semibold uppercase tracking-[.08em] text-slate-400">{tProof("or")}</p>}
+                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" />
+                                </div>
+                              )}
+                              {on && m === "WHATSAPP" && (
+                                <div className="mt-3.5">
+                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" />
+                                  {!hasAdminWhatsApp() && <p className="m-0 text-[13.5px] text-slate-600 dark:text-ink-muted">{tProof("managerNote")}</p>}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <label className="mt-4 block">
+                        <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+                          {tProof("numberLabel")} <span className="font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>
+                        </span>
+                        <input value={certNumber} onChange={(e) => setCertNumber(e.target.value.slice(0, 80))} placeholder={tProof("numberPlaceholder")} className={`${BIG_INPUT} font-mono`} data-fgas-number />
+                      </label>
+                    </>
+                  ) : (
+                    <div className="mt-4">
+                      <FgasVerifiedLine fgas={fgas} />
+                    </div>
+                  )}
+                  <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-[14px] border-2 p-3.5 ${declared ? "border-emerald-600/50 bg-emerald-500/[.06]" : fgasError && !declared ? "border-red-500/60" : "border-slate-900/[.12] dark:border-white/[.14]"}`} data-fgas-declaration>
+                    <input type="checkbox" checked={declared} onChange={(e) => { setDeclared(e.target.checked); setFgasError(null); }} className="mt-0.5 h-6 w-6 flex-none accent-blue-700" data-fgas-declaration-input />
+                    <span className="text-[14.5px] leading-[1.55] text-slate-800 dark:text-slate-100">
+                      <ShieldCheck size={15} strokeWidth={2.2} className="mr-1 inline -translate-y-px text-blue-700 dark:text-blue-400" />
+                      {t("declaration")}
+                    </span>
+                  </label>
+                  {fgasError && (
+                    <p role="alert" className="m-0 mt-2.5 text-[14px] font-semibold text-red-700 dark:text-red-400" data-fgas-error>
+                      {fgasError}
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {/* Lines being reserved */}
               <section data-items-block>
                 <div className="px-5 pt-5">
-                  <SectionHead n={3} title={t("sectionItems")} />
+                  <SectionHead n={(guest ? 2 : 3) + (needsFgas ? 1 : 0)} title={t("sectionItems")} />
                 </div>
                 <div className="mt-3 divide-y divide-slate-900/[.06] dark:divide-white/[.06]">
                   {shownItems.map((item) => {
@@ -475,7 +685,7 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
 
                 <button type="button" disabled={!canPlace} onClick={submitOrder} className={`${PRIMARY} mt-4 whitespace-nowrap px-4`} data-pay-cta data-pay-locked={addressSelected ? undefined : "true"} title={addressSelected ? undefined : t("adrFormRequiredHint")}>
                   {placing ? <Loader2 size={17} strokeWidth={2.2} className="animate-spin" /> : !addressSelected ? <Lock size={15} strokeWidth={2.2} /> : null}
-                  {placing ? t("placing") : t("confirmCta")}
+                  {placing ? t("placing") : needsProof ? t("reserveCta") : t("confirmCta")}
                   {!placing && addressSelected && <ArrowRight size={17} strokeWidth={2.2} />}
                 </button>
                 {!addressSelected && (
@@ -484,7 +694,7 @@ export default function CheckoutPage({ addresses: savedAddresses, products, fgas
                   </p>
                 )}
                 <p className="m-0 mt-3 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-bank-transfer-note>
-                  {t("bankTransferNote")}
+                  {needsProof ? t("reserveNote") : t("bankTransferNote")}
                 </p>
                 <p className="m-0 mt-2 text-center text-[11px] leading-[1.5] text-slate-400 dark:text-ink-muted/80" data-legal-note>
                   {t("legalNote")}

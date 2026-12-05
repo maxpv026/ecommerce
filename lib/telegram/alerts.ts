@@ -2,7 +2,7 @@ import "server-only";
 
 import prisma from "@/lib/prisma";
 import { can, effectiveRole, type Permission } from "@/lib/rbac";
-import { botToken, esc, sendDocument, sendMessage, type InlineKeyboard } from "@/lib/telegram/api";
+import { botToken, esc, sendMessage, type InlineKeyboard } from "@/lib/telegram/api";
 import { allowlistedChats } from "@/lib/telegram/access";
 import { adminLink, fgasCard, orderCard, quoteRequestCard, returnCard } from "@/lib/telegram/cards";
 import type { NotifyEvent } from "@/lib/telegram/linking";
@@ -67,19 +67,19 @@ export const alertPaymentReported = async (orderId: string) => broadcast("paymen
 /** 🛡 A certificate was uploaded and read (the document goes first, then the card with buttons). */
 export async function alertFgasReview(userId: string, input: { verdict: string; reason?: string | null; document?: { bytes: Uint8Array; contentType: string } }) {
   const head = input.verdict === "PENDING_REVIEW" ? "🛡 Новий сертифікат F-Gas на перевірку" : input.verdict === "VERIFIED" ? "🛡 Сертифікат F-Gas підтверджено автоматично" : "🛡 Сертифікат F-Gas відхилено автоматично";
+  // With the file: ONE message per admin — the document itself, the card as
+  // its caption, ✅ / ❌ under it (lib/telegram/orderFgas). Imported lazily:
+  // that module reads `recipients` from this one.
+  if (input.document && botToken()) {
+    const { alertUserFgasDocument } = await import("@/lib/telegram/orderFgas");
+    const ext = input.document.contentType === "application/pdf" ? "pdf" : (input.document.contentType.split("/")[1] ?? "bin");
+    return alertUserFgasDocument(userId, input.reason ? `${head}\n🤖 ${input.reason}` : head, { bytes: input.document.bytes, contentType: input.document.contentType, name: `fgas-certificate.${ext}` });
+  }
   const card = await fgasCard(userId, head);
   if (card && input.reason) card.text += `\n🤖 ${esc(input.reason)}`;
-  if (card && input.document && botToken()) {
-    const ext = input.document.contentType === "application/pdf" ? "pdf" : (input.document.contentType.split("/")[1] ?? "bin");
-    for (const chatId of await recipients("fgas").catch(() => [])) {
-      const r = await sendDocument(chatId, { bytes: input.document.bytes, filename: `fgas-certificate.${ext}`, contentType: input.document.contentType }, esc(head));
-      if (!r.ok) console.warn(`[telegram] fgas document → ${chatId}: ${r.detail}`);
-    }
-  }
   return broadcast("fgas", card, `fgas ${userId}`);
 }
 
-/** ♻️ A cylinder return request. */
 export const alertCylinderReturn = async (returnId: string) => broadcast("returns", await returnCard(returnId, "♻️ Заявка на повернення порожніх балонів"), `return ${returnId}`);
 
 /**

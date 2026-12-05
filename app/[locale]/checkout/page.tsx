@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { auth } from "@/auth";
-import { redirect } from "@/i18n/navigation";
 import AppChrome from "@/components/AppChrome";
 import CheckoutPage from "@/components/CheckoutPage";
 import { getFgasSummary } from "@/lib/fgasAccount";
@@ -18,22 +17,34 @@ interface CheckoutRouteProps {
 }
 
 export default async function CheckoutRoute({ params }: CheckoutRouteProps) {
-  const { locale } = await params;
+  await params;
   const session = await auth();
   const userId = session?.user?.id;
 
+  // Guest checkout (lib/guestCheckout): no sign-in wall. Contact and delivery
+  // are typed on the page; F-Gas is proven for the order itself. Nothing
+  // account-scoped is read — a guest sees no addresses, profile or certificate.
   if (!userId) {
-    redirect({ href: { pathname: "/auth", query: { callbackUrl: "/checkout" } }, locale });
-    // redirect() throws, but return anyway: a userId that is undefined would
-    // make every `where: { userId }` below match ANY row in Prisma.
-    return null;
+    const products = await getProducts();
+    return (
+      <AppChrome>
+        <CheckoutPage
+          guest
+          addresses={[]}
+          products={products}
+          fgas={null}
+          payer={{ name: null, email: "", companyName: null, vatNumber: null, billingEmail: null }}
+          bankName={bankTransferDetails().bank}
+        />
+      </AppChrome>
+    );
   }
 
-  // Whether this buyer may check out depends on what's in the basket, which
-  // only the browser knows: a tools-only or hydrocarbon basket needs no
-  // certificate. So the effective status goes to the client, which sends an
-  // F-Gas basket without a certificate in force back to the cart (it owns the
-  // upload flow). prepareOrder enforces the same rule on the server anyway.
+  // Whether the certificate matters depends on what's in the basket, which
+  // only the browser knows: a tools-only or hydrocarbon basket needs none.
+  // The effective status goes to the client: in force → it authorises the
+  // order; not → the buyer proves it for this order (upload / WhatsApp) and
+  // the order is reserved until an admin verifies it (lib/orderFgas).
   const [addresses, products, fgas, payer] = await Promise.all([
     getUserAddresses(userId),
     getProducts(),

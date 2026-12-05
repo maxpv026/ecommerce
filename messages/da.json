@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: ikke længere på lager — kun som bestillingsvare ({days}+ dage). Anmod om et tilbud, og fjern varen for at gå til kassen.",
     "lineStockLimit": "Kun {count} på lager",
     "cartRemovedTitle": "Ikke længere tilgængelig",
-    "cartRemovedBody": "{items}: sælges ikke længere. Fjern varen for at fortsætte."
+    "cartRemovedBody": "{items}: sælges ikke længere. Fjern varen for at fortsætte.",
+    "fgasAtCheckout": "F-Gas-kølemidler: du tilføjer dit certifikat ved kassen — foto, PDF eller via WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 OVERHOLDELSESKONTROL",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopier præcist beløb · {amount}",
     "qrShow": "Vis SEPA QR-kode",
     "qrHide": "Skjul QR-kode",
-    "backorderNote": "Bestilles: {items}. Disse varer var ikke på lager, da du bestilte — din kontaktperson bekræfter leveringsdatoen."
+    "backorderNote": "Bestilles: {items}. Disse varer var ikke på lager, da du bestilte — din kontaktperson bekræfter leveringsdatoen.",
+    "declaration": "Jeg bekræfter, at min virksomhed er en F-Gas-certificeret virksomhed (eller autoriseret B2B-forhandler) i henhold til forordning (EU) 2024/573, og at ordren først afsendes, når F-Gas-certifikatet er verificeret.",
+    "signInPrompt": "Har du allerede en konto?",
+    "signInLink": "Log ind for at udfylde dine oplysninger automatisk",
+    "fgasPendingTitle": "Ordre reserveret — afventer F-Gas-kontrol",
+    "fgasNoPaymentYet": "Betal venligst ikke endnu — fakturaen følger efter certifikatkontrollen.",
+    "reserveCta": "Reservér ordre"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Kontrollér de markerede felter.",
     "errorRateLimited": "For mange anmodninger — prøv igen om et par minutter.",
     "errorGeneric": "Vi kunne ikke sende din anmodning. Prøv igen."
+  },
+  "FgasProof": {
+    "title": "F-Gas-certifikat (EU 2024/573)",
+    "pick": "Tag et foto eller upload F-Gas-dokument (JPG, PNG, PDF)",
+    "methodUpload": "Upload foto eller PDF nu",
+    "methodWhatsapp": "Jeg sender det via WhatsApp / til manageren før afsendelse",
+    "whatsapp": "Send til administrator via WhatsApp",
+    "whatsappHint": "Åbner WhatsApp med dine ordredetaljer — vedhæft blot fotoet og tryk Send."
   }
 }

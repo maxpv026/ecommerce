@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: više nije na zalihi — samo po narudžbi ({days}+ dana). Zatražite ponudu i uklonite artikl kako biste dovršili kupnju.",
     "lineStockLimit": "Na zalihi samo {count}",
     "cartRemovedTitle": "Više nije dostupno",
-    "cartRemovedBody": "{items}: više se ne prodaje. Uklonite ga za nastavak."
+    "cartRemovedBody": "{items}: više se ne prodaje. Uklonite ga za nastavak.",
+    "fgasAtCheckout": "F-Gas rashladna sredstva: certifikat dodajete pri naplati — fotografija, PDF ili putem WhatsAppa."
   },
   "FgasModal": {
     "poweredBy": "PROVJERA USKLAĐENOSTI EU 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopiraj točan iznos · {amount}",
     "qrShow": "Prikaži SEPA QR kod",
     "qrHide": "Sakrij QR kod",
-    "backorderNote": "Po narudžbi: {items}. Ovih artikala nije bilo na zalihi pri narudžbi — vaš voditelj potvrdit će datum isporuke."
+    "backorderNote": "Po narudžbi: {items}. Ovih artikala nije bilo na zalihi pri narudžbi — vaš voditelj potvrdit će datum isporuke.",
+    "declaration": "Potvrđujem da je moja tvrtka F-Gas certificirani subjekt (ili ovlašteni B2B preprodavač) u skladu s Uredbom (EU) 2024/573 i razumijem da se narudžba otprema tek nakon provjere F-Gas certifikata.",
+    "signInPrompt": "Već imate račun?",
+    "signInLink": "Prijavite se za automatsko popunjavanje podataka",
+    "fgasPendingTitle": "Narudžba rezervirana — čeka provjeru F-Gas",
+    "fgasNoPaymentYet": "Molimo još ne plaćajte — račun stiže nakon provjere certifikata.",
+    "reserveCta": "Rezerviraj narudžbu"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Provjerite označena polja.",
     "errorRateLimited": "Previše zahtjeva — pokušajte ponovno za nekoliko minuta.",
     "errorGeneric": "Zahtjev nije moguće poslati. Pokušajte ponovno."
+  },
+  "FgasProof": {
+    "title": "F-Gas certifikat (EU 2024/573)",
+    "pick": "Fotografirajte ili učitajte F-Gas dokument (JPG, PNG, PDF)",
+    "methodUpload": "Učitaj fotografiju ili PDF sada",
+    "methodWhatsapp": "Poslat ću ga putem WhatsAppa / upravitelju prije otpreme",
+    "whatsapp": "Pošalji administratoru putem WhatsAppa",
+    "whatsappHint": "Otvara WhatsApp s podacima narudžbe — samo priložite fotografiju i dodirnite Pošalji."
   }
 }

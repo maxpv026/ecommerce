@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: már nincs raktáron — csak rendelésre ({days}+ nap). Kérjen árajánlatot, és távolítsa el a tételt a fizetéshez.",
     "lineStockLimit": "Csak {count} db raktáron",
     "cartRemovedTitle": "Már nem elérhető",
-    "cartRemovedBody": "{items}: már nem forgalmazzuk. A folytatáshoz távolítsa el."
+    "cartRemovedBody": "{items}: már nem forgalmazzuk. A folytatáshoz távolítsa el.",
+    "fgasAtCheckout": "F-gáz hűtőközegek: a tanúsítványt a pénztárnál adja hozzá — fotóként, PDF-ként vagy WhatsAppon."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 MEGFELELŐSÉGI ELLENŐRZÉS",
@@ -749,7 +750,13 @@
     "quickAmount": "Pontosan másolni az összeget · {amount}",
     "qrShow": "SEPA QR kód megjelenítése",
     "qrHide": "QR kód elrejtése",
-    "backorderNote": "Rendelésre: {items}. Ezek a tételek a rendeléskor nem voltak raktáron — a szállítási dátumot a kapcsolattartója erősíti meg."
+    "backorderNote": "Rendelésre: {items}. Ezek a tételek a rendeléskor nem voltak raktáron — a szállítási dátumot a kapcsolattartója erősíti meg.",
+    "declaration": "Megerősítem, hogy cégem a 2024/573/EU rendelet szerint F-gáz tanúsítvánnyal rendelkező vállalkozás (vagy hivatalos B2B viszonteladó), és tudomásul veszem, hogy a rendelést csak az F-gáz tanúsítvány ellenőrzése után szállítják ki.",
+    "signInPrompt": "Már van fiókja?",
+    "signInLink": "Jelentkezzen be az adatok automatikus kitöltéséhez",
+    "fgasPendingTitle": "Rendelés lefoglalva — F-gáz ellenőrzésre vár",
+    "fgasNoPaymentYet": "Kérjük, még ne fizessen — a számla a tanúsítvány ellenőrzése után érkezik.",
+    "reserveCta": "Rendelés lefoglalása"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Ellenőrizze a kiemelt mezőket.",
     "errorRateLimited": "Túl sok kérés — próbálja újra néhány perc múlva.",
     "errorGeneric": "Nem sikerült elküldeni a kérést. Próbálja újra."
+  },
+  "FgasProof": {
+    "title": "F-gáz tanúsítvány (EU 2024/573)",
+    "pick": "Fényképezze le vagy töltse fel az F-gáz dokumentumot (JPG, PNG, PDF)",
+    "methodUpload": "Fotó vagy PDF feltöltése most",
+    "methodWhatsapp": "WhatsAppon / a menedzsernek küldöm el a kiszállítás előtt",
+    "whatsapp": "Küldés az adminisztrátornak WhatsAppon",
+    "whatsappHint": "Megnyitja a WhatsAppot a rendelés adataival — csak csatolja a fotót, és koppintson a Küldésre."
   }
 }

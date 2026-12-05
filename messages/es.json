@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: ya no hay stock — solo bajo pedido ({days}+ días). Solicite presupuesto y elimínelo para finalizar la compra.",
     "lineStockLimit": "Solo {count} en stock",
     "cartRemovedTitle": "Ya no disponible",
-    "cartRemovedBody": "{items}: ya no se vende. Elimínelo para continuar."
+    "cartRemovedBody": "{items}: ya no se vende. Elimínelo para continuar.",
+    "fgasAtCheckout": "Refrigerantes F-Gas: añadirá su certificado al finalizar la compra (foto, PDF o por WhatsApp)."
   },
   "FgasModal": {
     "poweredBy": "VERIFICACIÓN DE CUMPLIMIENTO UE 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Copia cantidad exacta · {amount}",
     "qrShow": "Mostrar código QR SEPA",
     "qrHide": "Ocultar código QR",
-    "backorderNote": "Bajo pedido: {items}. Estos artículos no estaban en stock al hacer el pedido; su gestor confirmará la fecha de entrega."
+    "backorderNote": "Bajo pedido: {items}. Estos artículos no estaban en stock al hacer el pedido; su gestor confirmará la fecha de entrega.",
+    "declaration": "Confirmo que mi empresa es una empresa certificada F-Gas (o un revendedor B2B autorizado) conforme al Reglamento (UE) 2024/573 y entiendo que el pedido solo se envía tras verificar el certificado F-Gas.",
+    "signInPrompt": "¿Ya tiene una cuenta?",
+    "signInLink": "Inicie sesión para rellenar sus datos automáticamente",
+    "fgasPendingTitle": "Pedido reservado: pendiente de verificación F-Gas",
+    "fgasNoPaymentYet": "Por favor, no pague todavía: la factura llega tras verificar el certificado.",
+    "reserveCta": "Reservar pedido"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Revise los campos marcados.",
     "errorRateLimited": "Demasiadas solicitudes: inténtelo de nuevo en unos minutos.",
     "errorGeneric": "No pudimos enviar su solicitud. Inténtelo de nuevo."
+  },
+  "FgasProof": {
+    "title": "Certificado F-Gas (UE 2024/573)",
+    "pick": "Fotografíe o suba el documento F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Subir foto o PDF ahora",
+    "methodWhatsapp": "Lo enviaré por WhatsApp / al gestor antes del envío",
+    "whatsapp": "Enviar al administrador por WhatsApp",
+    "whatsappHint": "Abre WhatsApp con los datos del pedido: solo adjunte la foto y pulse Enviar."
   }
 }

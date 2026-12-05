@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: enam laos pole — ainult tellimisel ({days}+ päeva). Küsi pakkumist ja eemalda toode, et kassasse minna.",
     "lineStockLimit": "Laos ainult {count}",
     "cartRemovedTitle": "Pole enam saadaval",
-    "cartRemovedBody": "{items}: enam ei müüda. Eemaldage see, et jätkata."
+    "cartRemovedBody": "{items}: enam ei müüda. Eemaldage see, et jätkata.",
+    "fgasAtCheckout": "F-gaasi külmaained: sertifikaadi lisad kassas — foto, PDF või WhatsAppi kaudu."
   },
   "FgasModal": {
     "poweredBy": "EL 2024/573 NÕUETELE VASTAVUSE KONTROLL",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopeeri täpne summa · {amount}",
     "qrShow": "Kuva SEPA QR-kood",
     "qrHide": "Peida QR-kood",
-    "backorderNote": "Tellimisel: {items}. Neid ei olnud tellimise ajal laos — teie haldur kinnitab tarnekuupäeva."
+    "backorderNote": "Tellimisel: {items}. Neid ei olnud tellimise ajal laos — teie haldur kinnitab tarnekuupäeva.",
+    "declaration": "Kinnitan, et minu ettevõte on määruse (EL) 2024/573 kohaselt F-gaasi sertifikaadiga ettevõtja (või volitatud B2B edasimüüja) ning mõistan, et tellimus saadetakse alles pärast F-gaasi sertifikaadi kontrolli.",
+    "signInPrompt": "Kas sul on juba konto?",
+    "signInLink": "Logi sisse, et andmed täidetaks automaatselt",
+    "fgasPendingTitle": "Tellimus broneeritud — ootab F-gaasi kontrolli",
+    "fgasNoPaymentYet": "Palun ära veel maksa — arve tuleb pärast sertifikaadi kontrolli.",
+    "reserveCta": "Broneeri tellimus"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Palun kontrolli esile tõstetud välju.",
     "errorRateLimited": "Liiga palju päringuid — proovi mõne minuti pärast uuesti.",
     "errorGeneric": "Päringut ei õnnestunud saata. Proovi uuesti."
+  },
+  "FgasProof": {
+    "title": "F-gaasi sertifikaat (EL 2024/573)",
+    "pick": "Pildista või laadi üles F-gaasi dokument (JPG, PNG, PDF)",
+    "methodUpload": "Laadi foto või PDF kohe üles",
+    "methodWhatsapp": "Saadan selle WhatsAppis / juhile enne saatmist",
+    "whatsapp": "Saada administraatorile WhatsAppis",
+    "whatsappHint": "Avab WhatsAppi tellimuse andmetega — lisa lihtsalt foto ja vajuta Saada."
   }
 }

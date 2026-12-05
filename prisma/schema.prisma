@@ -62,6 +62,18 @@ enum FGasStatus {
   EXPIRED
 }
 
+/// F-Gas verification of ONE order (EU 2024/573), separate from the buyer's
+/// account certificate (FGasStatus): a guest, or a signed-in buyer without a
+/// certificate in force, may reserve an F-Gas order and prove certification
+/// for it — an uploaded document, or one sent to the manager on WhatsApp.
+/// Nothing leaves the warehouse until it is VERIFIED (lib/shipping/update
+/// refuses any dispatch stage), and the invoice is only issued then.
+enum FgasOrderStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
 /// Colour scheme. SYSTEM follows the device's prefers-color-scheme.
 enum ThemePreference {
   LIGHT
@@ -635,8 +647,8 @@ model Product {
   // figure. Equipment is priced per unit — weightKg 1, pricePerKg = the
   // unit price. Defaults exist only so `db push` can add the columns to a
   // populated table; prisma/sql/2026-09-08_price_per_kg.sql backfills them.
-  pricePerKg Float @default(0)
-  weightKg   Float @default(1)
+  pricePerKg     Float   @default(0)
+  weightKg       Float   @default(1)
   /// True while pricePerKg is an average EU B2B market price set by hand
   /// for a product we had no price for (prisma/sql/2026-11-28_available_on_order.sql),
   /// rather than our own price. The storefront labels it "estimated market
@@ -799,6 +811,31 @@ model Order {
   authorizingCertificateNumber    String?
   authorizingCertificateExpiresAt DateTime?
 
+  // ── F-Gas verification of this order (lib/orderFgas) ──
+  // Null: no F-Gas line, or an order from before this existed. VERIFIED at
+  // checkout when the account's own certificate authorised it (above);
+  // PENDING_VERIFICATION when the buyer uploaded a document or chose to send
+  // it on WhatsApp — the invoice and any dispatch wait for an admin decision
+  // (Telegram buttons or /admin), recorded in fgasVerifiedAt / fgasVerifiedBy.
+  fgasVerificationStatus FgasOrderStatus?
+  // "UPLOAD" | "WHATSAPP" | "ACCOUNT" — how the buyer chose to prove it.
+  fgasVerificationMethod String?
+  fgasCertificateNumber  String?
+  // Where the document is stored (lib/fgasStorage: private, encrypted); the
+  // file is only ever served through the authenticated admin route.
+  fgasCertificatePath    String?
+  fgasCertificateMime    String?
+  fgasCertificateName    String?
+  fgasVerifiedAt         DateTime?
+  // Who decided: an admin's user id, or "account-certificate".
+  fgasVerifiedBy         String?
+  // Secret link token (192 random bits): /fgas-upload/<token> — the buyer's
+  // re-upload and order-status page, also how a guest reaches the
+  // confirmation page. Kept stable so the emailed link keeps working.
+  fgasUploadToken        String?          @unique
+  // When the buyer ticked the EU 2024/573 declaration at checkout.
+  fgasDeclarationAt      DateTime?
+
   // Stripe Checkout Session that owns this order. Unique so the webhook can
   // look the order up by session id and so a replayed event can never create
   // or settle a second order.
@@ -880,6 +917,7 @@ model Order {
   // getProfileDashboardData counts a user's PENDING/IN_TRANSIT orders.
   @@index([userId, status])
   @@index([addressId])
+  @@index([fgasVerificationStatus])
 }
 
 model OrderItem {

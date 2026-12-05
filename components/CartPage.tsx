@@ -16,6 +16,7 @@ import {
   FlaskConical,
   Lock,
   Minus,
+  ShieldCheck,
   PackageX,
   Plus,
   RefreshCcw,
@@ -32,8 +33,7 @@ import Header from "./Header";
 import AuthModal from "./AuthModal";
 import MobileTopBar from "./MobileTopBar";
 import SmartOrderButton from "./smartOrder/SmartOrderButton";
-import FgasGateAlert, { FgasVerifiedLine, fgasGateFor } from "./FgasGateAlert";
-import { useFgasModal } from "@/lib/fgasModalEvents";
+import { FgasVerifiedLine } from "./FgasGateAlert";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import type { FgasSummary } from "@/lib/fgas";
 import QuoteCartBanner from "./QuoteCartBanner";
@@ -85,7 +85,6 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   const format = useFormatter();
   const router = useRouter();
   const { status } = useSession();
-  const showFgas = useFgasModal((s) => s.show);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   // "checkout" carries the buyer straight on after signing in; "inline"
   // (the gate alert's Log In) stays on the cart so the F-Gas rule can be
@@ -131,8 +130,9 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     const p = bySku.get(i.sku);
     return p ? requiresFgasCertificate(p) : true;
   });
-  const fgasOk = !hasGasLines || fgasCleared;
-  const openFgas = () => showFgas("cart");
+  // No longer a lock: without a certificate in force (or signed out) the
+  // buyer proves it for the order at checkout — a photo / PDF or WhatsApp —
+  // and the order is reserved until an admin verifies it (lib/orderFgas).
 
   // Only what is on the shelf can be checked out. A line that left the shelf
   // after it was added (a CRM push, someone else buying the last cylinder)
@@ -162,8 +162,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   });
   const overStock = shownItems.some((i) => bySku.has(i.sku) && shelfOf(i.sku) > 0 && i.qty > shelfOf(i.sku));
   const hasBlockedLines = blockedLines.length > 0 || overStock;
-  const fgasGate = hasGasLines && !fgasCleared ? fgasGateFor(signedIn, fgas) : null;
-  const checkoutLocked = empty || !fgasOk || hasBlockedLines;
+  const checkoutLocked = empty || hasBlockedLines;
 
   const openAuth = (intent: "checkout" | "inline") => {
     setAuthIntent(intent);
@@ -311,11 +310,8 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
     // GA4 begin_checkout + Ads "Begin Checkout (Secondary)" on the CTA itself,
     // so guests (who go to sign-in first) count too. Value = net total, ex VAT.
     trackBeginCheckout(shownItems, { valueNet: total - vat, quoteId: quote?.id });
-    if (status === "authenticated") {
-      router.push("/checkout");
-    } else {
-      openAuth("checkout");
-    }
+    // Guests too: checkout takes their details; signing in there is optional.
+    router.push("/checkout");
   };
 
   const thinking = auditPhase === "thinking";
@@ -824,10 +820,11 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
 
                     {/* 3 · F-Gas status — compact */}
                     <AnimatePresence mode="wait" initial={false}>
-                      {fgasGate && (
-                        <div key={fgasGate} className="mt-3">
-                          <FgasGateAlert gate={fgasGate} fgas={fgas} compact onLogIn={() => openAuth("inline")} onUpload={openFgas} />
-                        </div>
+                      {hasGasLines && !fgasCleared && (
+                        <p key="fgas-at-checkout" className="m-0 mt-3 flex items-start gap-2 rounded-[12px] border border-blue-500/25 bg-blue-500/[.06] px-3 py-2.5 text-[13px] leading-[1.5] text-blue-900 dark:text-blue-100" data-fgas-checkout-note>
+                          <ShieldCheck size={15} strokeWidth={2.2} className="mt-0.5 flex-none text-blue-700 dark:text-blue-300" />
+                          {t("fgasAtCheckout")}
+                        </p>
                       )}
                       {hasGasLines && fgasCleared && (
                         <div key="verified" className="mt-3">
@@ -842,7 +839,6 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                       whileTap={checkoutLocked ? undefined : { scale: 0.98 }}
                       disabled={checkoutLocked}
                       aria-disabled={checkoutLocked}
-                      title={checkoutLocked ? t("fgasLockedAria") : undefined}
                       onClick={goToCheckout}
                       data-checkout-cta
                       data-checkout-locked={checkoutLocked ? "true" : undefined}
@@ -851,7 +847,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                       }`}
                     >
                       {t("proceedToCheckout")}
-                      {checkoutLocked ? <Lock size={16} strokeWidth={2.2} /> : <ArrowRight size={17} strokeWidth={2} />}
+                      <ArrowRight size={17} strokeWidth={2} />
                     </motion.button>
 
                     {/* Secondary: the same basket as a formal 48-hour quote. A

@@ -60,7 +60,7 @@ const Payload = z
   })
   .refine((p) => p.carrier || p.stage, { message: "Send a carrier, a stage, or both." });
 
-const CONFLICT: ShipmentErrorCode[] = ["STAGE_BEHIND", "STAGE_NOT_ALLOWED", "METHOD_LOCKED", "TRACKING_REQUIRED", "CARRIER_NAME_REQUIRED", "CANCELLED", "STALE"];
+const CONFLICT: ShipmentErrorCode[] = ["STAGE_BEHIND", "STAGE_NOT_ALLOWED", "METHOD_LOCKED", "TRACKING_REQUIRED", "CARRIER_NAME_REQUIRED", "CANCELLED", "STALE", "FGAS_UNVERIFIED"];
 const fail = (code: ShipmentErrorCode, detail?: string) =>
   Response.json({ ok: false, code, ...(detail ? { detail } : {}) }, { status: code === "NOT_FOUND" ? 404 : code === "INVALID" ? 400 : CONFLICT.includes(code) ? 409 : 400 });
 

@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: už nie je na sklade — iba na objednávku ({days}+ dní). Vyžiadajte si cenu a položku odstráňte, aby ste mohli pokračovať k pokladni.",
     "lineStockLimit": "Na sklade iba {count}",
     "cartRemovedTitle": "Už nedostupné",
-    "cartRemovedBody": "{items}: už nie je v ponuke. Odstráňte položku, aby ste mohli pokračovať."
+    "cartRemovedBody": "{items}: už nie je v ponuke. Odstráňte položku, aby ste mohli pokračovať.",
+    "fgasAtCheckout": "Chladivá F-Gas: certifikát pridáte v pokladni — ako fotku, PDF alebo cez WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "KONTROLA ZHODY PODĽA EÚ 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopírovať presnú sumu · {amount}",
     "qrShow": "Zobraziť SEPA QR kód",
     "qrHide": "Skryť QR kód",
-    "backorderNote": "Na objednávku: {items}. Tieto položky neboli pri objednaní na sklade — termín dodania potvrdí váš obchodný zástupca."
+    "backorderNote": "Na objednávku: {items}. Tieto položky neboli pri objednaní na sklade — termín dodania potvrdí váš obchodný zástupca.",
+    "declaration": "Potvrdzujem, že moja firma je certifikovaný subjekt F-Gas (alebo autorizovaný B2B predajca) podľa nariadenia (EÚ) 2024/573, a beriem na vedomie, že objednávka bude odoslaná až po overení certifikátu F-Gas.",
+    "signInPrompt": "Už máte účet?",
+    "signInLink": "Prihláste sa a údaje sa vyplnia automaticky",
+    "fgasPendingTitle": "Objednávka zarezervovaná — čaká na overenie F-Gas",
+    "fgasNoPaymentYet": "Zatiaľ prosím neplaťte — faktúra príde po overení certifikátu.",
+    "reserveCta": "Rezervovať objednávku"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3520,5 +3527,13 @@
     "errorInvalid": "Skontrolujte, prosím, označené polia.",
     "errorRateLimited": "Príliš veľa požiadaviek — skúste to, prosím, o niekoľko minút.",
     "errorGeneric": "Dopyt sa nepodarilo odoslať. Skúste to, prosím, znova."
+  },
+  "FgasProof": {
+    "title": "Certifikát F-Gas (EÚ 2024/573)",
+    "pick": "Odfotiť alebo nahrať dokument F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Nahrať fotku alebo PDF teraz",
+    "methodWhatsapp": "Pošlem ho cez WhatsApp / manažérovi pred odoslaním",
+    "whatsapp": "Odoslať administrátorovi cez WhatsApp",
+    "whatsappHint": "Otvorí WhatsApp s údajmi objednávky — stačí priložiť fotku a ťuknúť na Odoslať."
   }
 }

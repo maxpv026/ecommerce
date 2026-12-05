@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: niet meer op voorraad — alleen op bestelling ({days}+ dagen). Vraag een offerte aan en verwijder het artikel om af te rekenen.",
     "lineStockLimit": "Nog maar {count} op voorraad",
     "cartRemovedTitle": "Niet meer beschikbaar",
-    "cartRemovedBody": "{items}: wordt niet meer verkocht. Verwijder het om door te gaan."
+    "cartRemovedBody": "{items}: wordt niet meer verkocht. Verwijder het om door te gaan.",
+    "fgasAtCheckout": "F-Gas-koudemiddelen: uw certificaat voegt u toe bij het afrekenen — als foto, pdf of via WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopieer exact bedrag · {amount}",
     "qrShow": "Toon SEPA QR-code",
     "qrHide": "Verberg QR-code",
-    "backorderNote": "Op bestelling: {items}. Deze artikelen waren niet op voorraad toen u bestelde — uw accountmanager bevestigt de leverdatum."
+    "backorderNote": "Op bestelling: {items}. Deze artikelen waren niet op voorraad toen u bestelde — uw accountmanager bevestigt de leverdatum.",
+    "declaration": "Ik bevestig dat mijn bedrijf een F-Gas-gecertificeerde onderneming (of erkende B2B-wederverkoper) is volgens Verordening (EU) 2024/573 en dat de bestelling pas wordt verzonden nadat het F-Gas-certificaat is gecontroleerd.",
+    "signInPrompt": "Heeft u al een account?",
+    "signInLink": "Log in om uw gegevens automatisch in te vullen",
+    "fgasPendingTitle": "Bestelling gereserveerd — F-Gas-controle in behandeling",
+    "fgasNoPaymentYet": "Betaal nog niet — de factuur volgt na de controle van het certificaat.",
+    "reserveCta": "Bestelling reserveren"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Controleer de gemarkeerde velden.",
     "errorRateLimited": "Te veel aanvragen — probeer het over enkele minuten opnieuw.",
     "errorGeneric": "Uw aanvraag kon niet worden verstuurd. Probeer het opnieuw."
+  },
+  "FgasProof": {
+    "title": "F-Gas-certificaat (EU 2024/573)",
+    "pick": "Maak een foto of upload het F-Gas-document (JPG, PNG, PDF)",
+    "methodUpload": "Nu een foto of pdf uploaden",
+    "methodWhatsapp": "Ik stuur het via WhatsApp / naar de manager vóór verzending",
+    "whatsapp": "Naar beheerder sturen via WhatsApp",
+    "whatsappHint": "Opent WhatsApp met uw bestelgegevens — voeg alleen de foto toe en tik op Verzenden."
   }
 }

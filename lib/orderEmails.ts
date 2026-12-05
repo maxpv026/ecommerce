@@ -34,8 +34,13 @@ async function loadOrder(orderId: string) {
       shippingAddress: true,
       authorizingCertificateNumber: true,
       authorizingCertificateExpiresAt: true,
+      fgasVerificationStatus: true,
+      fgasVerificationMethod: true,
+      fgasUploadToken: true,
       invoice: { select: { invoiceNumber: true } },
-      user: { select: { name: true, email: true, companyName: true, vatNumber: true, locale: true, billingEmail: true } },
+      // emailVerified: a guest-checkout account has never signed in, so its
+      // links go to the order's own secret page instead of /profile.
+      user: { select: { name: true, email: true, companyName: true, vatNumber: true, locale: true, billingEmail: true, emailVerified: true } },
       items: {
         orderBy: { id: "asc" },
         select: {
@@ -52,6 +57,12 @@ async function loadOrder(orderId: string) {
 }
 
 type LoadedOrder = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
+
+/** Where "view your order" goes: /profile for an account that can sign in, the secret order page for a guest. */
+function orderHref(c: EmailContext, order: LoadedOrder): string {
+  if (!order.user.emailVerified && order.fgasUploadToken) return c.url(`/fgas-upload/${order.fgasUploadToken}`);
+  return c.url(`/profile/orders/${order.id}`);
+}
 
 function itemLines(c: EmailContext, order: LoadedOrder, withMoney: boolean, pack: (p: PackSource) => string): ItemLine[] {
   return order.items.map((item) => {
@@ -168,7 +179,7 @@ async function confirmation(orderId: string, invoicePdf: Buffer | null): Promise
             },
           ] satisfies Block[])
         : []),
-      { kind: "cta", label: c.t("cta"), href: c.url(`/profile/orders/${order.id}`) },
+      { kind: "cta", label: c.t("cta"), href: orderHref(c, order) },
     ],
     footer: { reason: c.t("reason") },
   });
@@ -254,7 +265,7 @@ export async function sendOrderStatusEmail(orderId: string, kind: FulfilmentEmai
     const cta: Block =
       travelling && url
         ? { kind: "cta", label: c.t("trackCtaCarrier", { carrier }), href: url, note: c.t("trackNoteCarrier") }
-        : { kind: "cta", label: c.t("cta"), href: c.url(`/profile/orders/${order.id}`) };
+        : { kind: "cta", label: c.t("cta"), href: orderHref(c, order) };
 
     const { html, text } = c.render({
       subject: copy.subject,
@@ -326,7 +337,7 @@ export async function sendPaymentReceivedEmail(orderId: string): Promise<boolean
           ],
         },
         { kind: "items", qtyLabel: c.s("qty"), lines: itemLines(c, order, false, await emailPacker(c.locale)) },
-        { kind: "cta", label: c.t("cta"), href: c.url(`/profile/orders/${order.id}`) },
+        { kind: "cta", label: c.t("cta"), href: orderHref(c, order) },
       ],
       footer: { reason: c.t("reason") },
     });
@@ -345,3 +356,71 @@ export async function sendPaymentReceivedEmail(orderId: string): Promise<boolean
   }
 }
 
+
+/**
+ * F-Gas order reserved, not yet sold (lib/orderFgas): what was reserved, that
+ * the invoice follows the certificate check, and the link to upload (or
+ * replace) the document. Sent at checkout instead of the invoice email.
+ * Transactional; never throws.
+ */
+export async function sendOrderFgasPendingEmail(orderId: string, uploadUrl: string): Promise<boolean> {
+  try {
+    const order = await loadOrder(orderId);
+    if (!order?.user.email) return false;
+    const c = await emailContext(order.user.locale, "OrderFgasEmail");
+    const b = breakdownOf(order);
+    const name = order.user.name?.trim();
+    const o = order.orderNumber;
+    const viaWhatsapp = order.fgasVerificationMethod === "WHATSAPP";
+    const subject = c.t("pendingSubject", { order: o });
+    const { html, text } = c.render({
+      subject,
+      preview: c.t("pendingPreview", { order: o }),
+      reference: o,
+      kicker: { label: c.t("pendingKicker"), tone: "warning" },
+      heading: name ? c.t("headingName", { name }) : c.t("heading"),
+      blocks: [
+        { kind: "text", text: c.rich("pendingBody", { order: o }, ["order"]) },
+        { kind: "callout", tone: "warning", title: c.t("nextTitle"), text: c.t(viaWhatsapp ? "nextWhatsapp" : "nextUploaded") },
+        { kind: "items", qtyLabel: c.s("qty"), lines: itemLines(c, order, true, await emailPacker(c.locale)) },
+        ledger(c, b),
+        { kind: "cta", label: c.t(viaWhatsapp ? "ctaUpload" : "ctaStatus"), href: uploadUrl, note: c.t("ctaNote") },
+      ],
+      footer: { reason: c.t("reason") },
+    });
+    const sent = await sendHtmlEmail({ to: order.user.email, subject: subject.replace(/[\r\n]+/g, " "), html, text });
+    return Boolean(sent && sent.accepted.length > 0);
+  } catch (error) {
+    console.error(`[order-email] F-Gas pending email for ${orderId} failed:`, error);
+    return false;
+  }
+}
+
+/** The document for this order was not accepted: upload another (the order stays reserved). Never throws. */
+export async function sendOrderFgasRejectedEmail(orderId: string, uploadUrl: string): Promise<boolean> {
+  try {
+    const order = await loadOrder(orderId);
+    if (!order?.user.email) return false;
+    const c = await emailContext(order.user.locale, "OrderFgasEmail");
+    const name = order.user.name?.trim();
+    const o = order.orderNumber;
+    const subject = c.t("rejectedSubject", { order: o });
+    const { html, text } = c.render({
+      subject,
+      preview: c.t("rejectedPreview", { order: o }),
+      reference: o,
+      kicker: { label: c.t("rejectedKicker"), tone: "danger" },
+      heading: name ? c.t("headingName", { name }) : c.t("heading"),
+      blocks: [
+        { kind: "text", text: c.rich("rejectedBody", { order: o }, ["order"]) },
+        { kind: "cta", label: c.t("ctaUpload"), href: uploadUrl, note: c.t("ctaNote") },
+      ],
+      footer: { reason: c.t("reason") },
+    });
+    const sent = await sendHtmlEmail({ to: order.user.email, subject: subject.replace(/[\r\n]+/g, " "), html, text });
+    return Boolean(sent && sent.accepted.length > 0);
+  } catch (error) {
+    console.error(`[order-email] F-Gas rejected email for ${orderId} failed:`, error);
+    return false;
+  }
+}

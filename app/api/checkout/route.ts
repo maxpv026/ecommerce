@@ -8,16 +8,30 @@ import { issueInvoiceForOrder } from "@/lib/invoicing";
 import { convertRestockAlerts } from "@/lib/smartRestock";
 import { clearSavedCart } from "@/lib/savedCart";
 import { generateInvoicePdfBuffer } from "@/lib/pdf";
-import { sendOrderConfirmation } from "@/lib/orderEmails";
+import { sendOrderConfirmation, sendOrderFgasPendingEmail } from "@/lib/orderEmails";
+import { GuestDetails, resolveGuestBuyer } from "@/lib/guestCheckout";
+import { attachOrderDocument, cleanCertificateNumber, linkUrl, newLinkToken, readOrderFgasFile, type OrderFgasFile } from "@/lib/orderFgas";
+import { alertOrderFgas } from "@/lib/telegram/orderFgas";
+import { resolveNewUserLocale } from "@/lib/userLocale";
+import { withinActionLimit } from "@/lib/actionRateLimit";
 
 /**
  * Places a B2B order for payment by bank transfer.
  *
  *   POST /api/checkout
  *   { "addressId": "...", "items": [{ "sku": "R32", "qty": 2 }] }
+ *   — or multipart/form-data: `payload` (that JSON) + `fgasDocument` (a file)
  *
- *   200 { ok: true, orderId, orderNumber, totalAmount }
- *   4xx { ok: false, code }   — see OrderErrorCode
+ *   Signed in: addressId. Guest (no session): `guest` — contact + delivery
+ *   address (lib/guestCheckout). F-Gas basket: `fgas` — the EU 2024/573
+ *   declaration, and how certification is proven: "UPLOAD" (the file) or
+ *   "WHATSAPP" (sent to the manager before dispatch). Without a certificate
+ *   in force on a signed-in account (always, for a guest) the order is
+ *   RESERVED: PENDING_VERIFICATION, no invoice until an admin approves
+ *   (lib/orderFgas), and no dispatch before (lib/shipping/update).
+ *
+ *   200 { ok: true, orderId, orderNumber, totalAmount, fgasPending, accessToken? }
+ *   4xx { ok: false, code }   — see OrderErrorCode + the checkout codes below
  *
  * There is no payment provider in this flow: the order is recorded as
  * PENDING / awaiting payment, the buyer is shown the company's bank details,
@@ -39,14 +53,47 @@ import { sendOrderConfirmation } from "@/lib/orderEmails";
 export const maxDuration = 20;
 
 const CheckoutRequest = z.object({
-  addressId: z.string().min(1),
+  addressId: z.string().min(1).optional(),
+  guest: GuestDetails.optional(),
+  fgas: z
+    .object({
+      method: z.enum(["UPLOAD", "WHATSAPP"]),
+      certificateNumber: z.string().max(120).optional(),
+      // The EU 2024/573 declaration checkbox: must be literally true.
+      declaration: z.literal(true),
+    })
+    .optional(),
+  // The page's language: a new guest row is saved in it (lib/userLocale).
+  locale: z.string().max(8).optional(),
+  // Honeypot: a real buyer never fills it.
+  website: z.string().max(200).optional(),
   items: z.array(z.object({ sku: z.string().min(1), qty: z.number().int().min(1).max(99) })).min(1).max(50),
   quoteId: z.string().min(1).max(64).optional(),
   // Delivery / PO note (ramp, call-ahead, gate code, internal PO). One line.
   note: z.string().trim().max(280).optional(),
 });
 
-const STATUS: Record<OrderErrorCode, number> = {
+type CheckoutErrorCode =
+  | OrderErrorCode
+  /** A guest used an email that has a real account: sign in instead. */
+  | "ACCOUNT_EXISTS"
+  /** F-Gas basket without the EU 2024/573 declaration ticked. */
+  | "FGAS_DECLARATION_REQUIRED"
+  /** "Upload" chosen for a reserved F-Gas order, but no file came. */
+  | "FGAS_DOCUMENT_REQUIRED"
+  | "FGAS_FILE_UNSUPPORTED"
+  | "FGAS_FILE_TOO_LARGE"
+  | "FGAS_FILE_CORRUPT"
+  | "RATE_LIMITED";
+
+const STATUS: Record<CheckoutErrorCode, number> = {
+  ACCOUNT_EXISTS: 409,
+  FGAS_DECLARATION_REQUIRED: 400,
+  FGAS_DOCUMENT_REQUIRED: 400,
+  FGAS_FILE_UNSUPPORTED: 415,
+  FGAS_FILE_TOO_LARGE: 413,
+  FGAS_FILE_CORRUPT: 400,
+  RATE_LIMITED: 429,
   UNAUTHENTICATED: 401,
   FGAS_UNVERIFIED: 403,
   FGAS_EXPIRED: 403,
@@ -59,36 +106,118 @@ const STATUS: Record<OrderErrorCode, number> = {
   ORDER_FAILED: 500,
 };
 
-const fail = (code: OrderErrorCode) => Response.json({ ok: false, code }, { status: STATUS[code] });
+const fail = (code: CheckoutErrorCode) => Response.json({ ok: false, code }, { status: STATUS[code] });
+const FILE_ERROR = { UNSUPPORTED_TYPE: "FGAS_FILE_UNSUPPORTED", TOO_LARGE: "FGAS_FILE_TOO_LARGE", CORRUPT_FILE: "FGAS_FILE_CORRUPT" } as const;
 
 export async function POST(request: Request) {
   const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return fail("UNAUTHENTICATED");
+  const sessionUserId = session?.user?.id ?? null;
 
+  // JSON, or multipart when an F-Gas document comes with it.
   let raw: unknown;
+  let upload: File | null = null;
   try {
-    raw = await request.json();
+    if ((request.headers.get("content-type") ?? "").includes("multipart/form-data")) {
+      const form = await request.formData();
+      raw = JSON.parse(String(form.get("payload") ?? ""));
+      const file = form.get("fgasDocument");
+      upload = file instanceof File && file.size > 0 ? file : null;
+    } else {
+      raw = await request.json();
+    }
   } catch {
     return fail("INVALID_INPUT");
   }
 
   const parsed = CheckoutRequest.safeParse(raw);
   if (!parsed.success) return fail("INVALID_INPUT");
+  const input = parsed.data;
+  const isGuest = !sessionUserId;
+  if (isGuest && (!input.guest || input.quoteId)) return fail(input.guest ? "INVALID_INPUT" : "UNAUTHENTICATED");
+  if (!isGuest && !input.addressId) return fail("INVALID_INPUT");
+  // No session to throttle on: per address, a handful of orders is plenty.
+  if (isGuest && !(await withinActionLimit("guest-checkout", { limit: 6, windowMs: 10 * 60_000 }))) return fail("RATE_LIMITED");
+  // A bot that filled the honeypot gets a plausible failure and no order.
+  if (input.website) return fail("ORDER_FAILED");
+
+  let document: OrderFgasFile | null = null;
+  if (upload) {
+    const read = await readOrderFgasFile(upload);
+    if (!read.ok) return fail(FILE_ERROR[read.code]);
+    document = read.file;
+  }
+
+  // ── Who is buying: the session's account, or a guest row (lib/guestCheckout) ──
+  let userId = sessionUserId;
+  let addressId = input.addressId ?? null;
+  let guestCleanup: (() => Promise<void>) | null = null;
+  if (isGuest) {
+    const locale = await resolveNewUserLocale(input.locale);
+    const before = await prisma.user.findFirst({ where: { email: { equals: input.guest!.email, mode: "insensitive" } }, select: { id: true } });
+    const buyer = await resolveGuestBuyer(input.guest!, locale);
+    if (!buyer.ok) return fail(buyer.code);
+    userId = buyer.userId;
+    addressId = buyer.addressId;
+    // A basket refused below must not leave a stray address (or a brand-new, orderless row) behind.
+    guestCleanup = async () => {
+      await prisma.address.delete({ where: { id: buyer.addressId } }).catch(() => undefined);
+      if (!before) await prisma.user.deleteMany({ where: { id: buyer.userId, orders: { none: {} } } }).catch(() => undefined);
+    };
+  }
 
   // ── 1 & 2. Every gate, and the authoritative totals ──
-  const prepared = await prepareOrder(userId, parsed.data);
-  if (!prepared.ok) return fail(prepared.code);
+  const prepared = await prepareOrder(
+    userId,
+    { addressId, items: input.items, ...(input.quoteId ? { quoteId: input.quoteId } : {}) },
+    // A guest never borrows an account's certificate; anyone without one in
+    // force may reserve and prove it for this order.
+    { useAccountCertificate: !isGuest, allowPendingFgas: true }
+  );
+  const refuse = async (code: CheckoutErrorCode) => {
+    await guestCleanup?.();
+    return fail(code);
+  };
+  if (!prepared.ok) return refuse(prepared.code);
   const draft = prepared.value;
+  const pendingFgas = draft.fgasVerification === "PENDING";
+  if (draft.fgasVerification && !input.fgas?.declaration) return refuse("FGAS_DECLARATION_REQUIRED");
+  if (pendingFgas && input.fgas?.method === "UPLOAD" && !document) return refuse("FGAS_DOCUMENT_REQUIRED");
+  // The secret link: a guest's way back to the order (confirmation, status,
+  // re-upload); for a reserved F-Gas order, the re-upload link either way.
+  const accessToken = isGuest || pendingFgas ? newLinkToken() : null;
 
   // ── 3. Reserve the stock and record the order ──
-  const committed = await commitOrder(draft, {
-    paymentMethod: BANK_TRANSFER_METHOD,
-    totalAmount: draft.totals.total,
-    customerNote: parsed.data.note ?? null,
-  });
-  if (!committed.ok) return fail(committed.code);
+  const committed = await commitOrder(
+    draft,
+    {
+      paymentMethod: BANK_TRANSFER_METHOD,
+      totalAmount: draft.totals.total,
+      customerNote: input.note ?? null,
+    },
+    {
+      method: pendingFgas ? (document ? "UPLOAD" : "WHATSAPP") : null,
+      certificateNumber: cleanCertificateNumber(input.fgas?.certificateNumber),
+      declarationAt: input.fgas?.declaration ? new Date() : null,
+      uploadToken: accessToken,
+    }
+  );
+  if (!committed.ok) return refuse(committed.code);
   const order = committed.value;
+
+  // ── 3b. The F-Gas proof: the document into the private archive, then to the admins ──
+  if (pendingFgas) {
+    if (document) {
+      try {
+        await attachOrderDocument(order.id, document, cleanCertificateNumber(input.fgas?.certificateNumber));
+      } catch (error) {
+        // The order stands (reserved); the buyer can upload again from their link.
+        console.error(`[order-fgas] could not store the document for ${order.orderNumber}:`, error);
+        document = null;
+      }
+    }
+    // The file itself (or the order details, for "I'll send it on WhatsApp") with ✅ / ❌ buttons.
+    await alertOrderFgas(order.id, document ? { bytes: document.bytes, contentType: document.contentType, name: document.name } : null);
+  }
 
   // ── 4. Tell the admin where the cylinders are going ──
   //
@@ -97,7 +226,7 @@ export async function POST(request: Request) {
   // silently drop notifications. `notifyAdmin` never rejects and is capped at
   // 8s, so the worst case is a slower response — never a failed order.
   const buyer = await prisma.user
-    .findUnique({ where: { id: userId }, select: { name: true, email: true, companyName: true } })
+    .findUnique({ where: { id: draft.userId }, select: { name: true, email: true, companyName: true } })
     .catch(() => null);
 
   // Interactive alert (lib/telegram/alerts): linked admins + allowlisted chats, with
@@ -116,7 +245,7 @@ export async function POST(request: Request) {
   // turn a placed order into a failed response.
   try {
     const converted = await convertRestockAlerts(
-      userId,
+      draft.userId,
       draft.lines.map(({ product }) => product.id)
     );
     if (converted > 0) {
@@ -132,12 +261,22 @@ export async function POST(request: Request) {
   // tab closes; this one can't. Caught: a stale snapshot is not worth a
   // failed response (the reminder also skips anyone who ordered since).
   try {
-    await clearSavedCart(userId);
+    await clearSavedCart(draft.userId);
   } catch (error) {
     console.error(`[cart-sync] could not clear the saved cart after ${order.orderNumber}:`, error);
   }
 
   // ── 6. Bill it, open the cylinder ledger, and send the invoice ──
+  //
+  // Not for a reserved F-Gas order: nobody is invoiced (or asked to pay) for
+  // gas they may not be allowed to buy. lib/orderFgas issues the invoice when
+  // an admin approves; until then the buyer gets the "reserved" email with
+  // their upload / status link.
+  if (pendingFgas && accessToken) {
+    await sendOrderFgasPendingEmail(order.id, linkUrl(accessToken, input.locale ?? null));
+    // The link token only for a guest: a signed-in buyer reaches the order with their session (no secret in their history).
+    return Response.json({ ok: true, orderId: order.id, orderNumber: order.orderNumber, totalAmount: order.totalAmount, invoiceNumber: null, cylindersBorrowed: 0, fgasPending: true, ...(isGuest ? { accessToken } : {}) });
+  }
   //
   // Everything from here is POST-SALE. The order is committed and the stock
   // is reserved; if any of this fails the customer still has a valid order,
@@ -180,5 +319,8 @@ export async function POST(request: Request) {
     totalAmount: order.totalAmount,
     invoiceNumber,
     cylindersBorrowed,
+    fgasPending: false,
+    // A guest's way back to this order (the confirmation page); never sent for a signed-in buyer.
+    ...(isGuest && accessToken ? { accessToken } : {}),
   });
 }

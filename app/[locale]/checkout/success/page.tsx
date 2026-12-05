@@ -8,6 +8,7 @@ import CheckoutSuccessPage, { type PlacedOrderSummary } from "@/components/Check
 import PurchaseTracker from "@/components/analytics/PurchaseTracker";
 import { bankTransferDetails } from "@/lib/bankTransfer";
 import { orderBreakdown } from "@/lib/orderTotals";
+import { isLinkToken } from "@/lib/orderFgas";
 import { isPricedPerKg } from "@/lib/pricing";
 import { sizeLabel } from "@/lib/productFamily";
 import { epcPayload, epcQrSvg } from "@/lib/epcQr";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 
 interface CheckoutSuccessRouteProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ orderId?: string }>;
+  searchParams: Promise<{ orderId?: string; t?: string }>;
 }
 
 const GAS = new Set(["cylinders", "blends"]);
@@ -34,11 +35,14 @@ const GAS = new Set(["cylinders", "blends"]);
  */
 export default async function CheckoutSuccessRoute({ params, searchParams }: CheckoutSuccessRouteProps) {
   const { locale } = await params;
-  const { orderId } = await searchParams;
+  const { orderId, t: linkToken } = await searchParams;
   const session = await auth();
   const userId = session?.user?.id;
+  // A guest's way in is the order's secret link token (lib/orderFgas), from
+  // checkout's redirect or the emailed link — never the order id alone.
+  const token = linkToken && isLinkToken(linkToken) ? linkToken : null;
 
-  if (!userId) {
+  if (!userId && !token) {
     redirect({ href: { pathname: "/auth", query: { callbackUrl: "/checkout" } }, locale });
     // redirect() throws, but return anyway: an undefined userId would match ANY row below.
     return null;
@@ -46,9 +50,9 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
   // No order id: reached directly rather than through checkout.
   if (!orderId) redirect({ href: "/profile/orders", locale });
 
-  // Scoped by userId — an order id in the query string is not authorisation.
+  // Scoped by the session's user or the link token — an order id in the query string is not authorisation.
   const order = await prisma.order.findFirst({
-    where: { id: orderId, userId },
+    where: { id: orderId, OR: [...(userId ? [{ userId }] : []), ...(token ? [{ fgasUploadToken: token }] : [])] },
     select: {
       id: true,
       orderNumber: true,
@@ -62,6 +66,11 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
       paymentReportedRef: true,
       invoice: { select: { id: true, invoiceNumber: true } },
       address: { select: { recipientName: true, fullAddress: true, phone: true } },
+      fgasVerificationStatus: true,
+      fgasVerificationMethod: true,
+      fgasCertificateName: true,
+      fgasUploadToken: true,
+      user: { select: { email: true, name: true, companyName: true, phone: true, emailVerified: true } },
       items: {
         select: {
           id: true,
@@ -138,7 +147,23 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
   return (
     <AppChrome>
       <PurchaseTracker purchase={purchase} conversion={conversion} />
-      <CheckoutSuccessPage order={summary} bank={bank} qr={payload ? { payload, svg: await epcQrSvg(payload) } : null} />
+      <CheckoutSuccessPage
+        order={summary}
+        bank={bank}
+        qr={payload ? { payload, svg: await epcQrSvg(payload) } : null}
+        guest={!userId || order.user.emailVerified === null}
+        buyer={{ email: order.user.email ?? "", company: order.user.companyName ?? order.user.name ?? "", phone: order.user.phone ?? order.address?.phone ?? "" }}
+        fgas={
+          order.fgasVerificationStatus === "PENDING_VERIFICATION" || order.fgasVerificationStatus === "REJECTED"
+            ? {
+                status: order.fgasVerificationStatus,
+                method: order.fgasVerificationMethod,
+                hasDocument: Boolean(order.fgasCertificateName),
+                uploadPath: order.fgasUploadToken ? `/fgas-upload/${order.fgasUploadToken}` : null,
+              }
+            : null
+        }
+      />
     </AppChrome>
   );
 }

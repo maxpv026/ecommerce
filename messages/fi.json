@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: ei enää varastossa — vain tilaustuotteena ({days}+ päivää). Pyydä tarjous ja poista tuote siirtyäksesi kassalle.",
     "lineStockLimit": "Varastossa vain {count}",
     "cartRemovedTitle": "Ei enää saatavilla",
-    "cartRemovedBody": "{items}: ei enää myynnissä. Poista se jatkaaksesi."
+    "cartRemovedBody": "{items}: ei enää myynnissä. Poista se jatkaaksesi.",
+    "fgasAtCheckout": "F-kaasukylmäaineet: lisäät sertifikaatin kassalla — kuvana, PDF:nä tai WhatsAppilla."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 VAATIMUSTENMUKAISUUSTARKASTUS",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopioi tarkka summa · {amount}",
     "qrShow": "Näytä SEPA QR-koodi",
     "qrHide": "Piilota QR-koodi",
-    "backorderNote": "Tilauksesta: {items}. Näitä ei ollut varastossa tilaushetkellä — yhteyshenkilösi vahvistaa toimituspäivän."
+    "backorderNote": "Tilauksesta: {items}. Näitä ei ollut varastossa tilaushetkellä — yhteyshenkilösi vahvistaa toimituspäivän.",
+    "declaration": "Vahvistan, että yritykseni on asetuksen (EU) 2024/573 mukainen F-kaasusertifioitu yritys (tai valtuutettu B2B-jälleenmyyjä), ja ymmärrän, että tilaus lähetetään vasta F-kaasusertifikaatin tarkistuksen jälkeen.",
+    "signInPrompt": "Onko sinulla jo tili?",
+    "signInLink": "Kirjaudu sisään, niin tiedot täytetään automaattisesti",
+    "fgasPendingTitle": "Tilaus varattu — odottaa F-kaasutarkistusta",
+    "fgasNoPaymentYet": "Älä maksa vielä — lasku tulee sertifikaatin tarkistuksen jälkeen.",
+    "reserveCta": "Varaa tilaus"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Tarkista korostetut kentät.",
     "errorRateLimited": "Liian monta pyyntöä — yritä uudelleen muutaman minuutin kuluttua.",
     "errorGeneric": "Pyyntöä ei voitu lähettää. Yritä uudelleen."
+  },
+  "FgasProof": {
+    "title": "F-kaasusertifikaatti (EU 2024/573)",
+    "pick": "Ota kuva tai lataa F-kaasuasiakirja (JPG, PNG, PDF)",
+    "methodUpload": "Lataa kuva tai PDF nyt",
+    "methodWhatsapp": "Lähetän sen WhatsAppilla / myyjälle ennen lähetystä",
+    "whatsapp": "Lähetä ylläpitäjälle WhatsAppilla",
+    "whatsappHint": "Avaa WhatsAppin tilauksen tiedoilla — liitä vain kuva ja napauta Lähetä."
   }
 }

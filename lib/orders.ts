@@ -91,6 +91,28 @@ export interface OrderDraft {
    * orders, which need none.
    */
   authorizingCertificate: { id: string | null; number: string | null; expiresAt: Date | null } | null;
+  /**
+   * How this order's F-Gas lines are authorised: "ACCOUNT" — the buyer's own
+   * certificate in force (authorizingCertificate); "PENDING" — reserved
+   * until an admin verifies a document for this order (lib/orderFgas);
+   * null — no F-Gas line.
+   */
+  fgasVerification: "ACCOUNT" | "PENDING" | null;
+}
+
+export interface PrepareOrderOptions {
+  /**
+   * Whether the buyer's ACCOUNT certificate may authorise the sale. False for
+   * guest checkout: a guest has proven nothing about the email they typed,
+   * so a certificate verified on that address must never unlock their order.
+   */
+  useAccountCertificate?: boolean;
+  /**
+   * Accept an F-Gas basket without a certificate in force as "PENDING"
+   * (reserved; invoice and dispatch wait for verification) instead of
+   * refusing it with FGAS_UNVERIFIED / FGAS_EXPIRED.
+   */
+  allowPendingFgas?: boolean;
 }
 
 /**
@@ -155,8 +177,10 @@ class QuoteClaimError extends Error {}
  */
 export async function prepareOrder(
   userId: string | null | undefined,
-  rawInput: unknown
+  rawInput: unknown,
+  options: PrepareOrderOptions = {}
 ): Promise<Result<OrderDraft>> {
+  const { useAccountCertificate = true, allowPendingFgas = false } = options;
   if (!userId) return { ok: false, code: "UNAUTHENTICATED" };
 
   const parsed = OrderRequest.safeParse(rawInput);
@@ -174,30 +198,37 @@ export async function prepareOrder(
   // instant, whether or not the daily cron has written it down yet. The row
   // is the source of truth; a stale session or crafted request can't pass.
   let authorizingCertificate: OrderDraft["authorizingCertificate"] = null;
+  let fgasVerification: OrderDraft["fgasVerification"] = null;
   if (basketRequiresFgas(products)) {
-    const buyer = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        fGasStatus: true,
-        fGasExpiresAt: true,
-        fGasExtractedData: true,
-        certificates: { where: { isActive: true }, select: { id: true, certificateNumber: true, certId: true, expiresAt: true }, take: 1 },
-      },
-    });
+    const buyer = useAccountCertificate
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: {
+            fGasStatus: true,
+            fGasExpiresAt: true,
+            fGasExtractedData: true,
+            certificates: { where: { isActive: true }, select: { id: true, certificateNumber: true, certId: true, expiresAt: true }, take: 1 },
+          },
+        })
+      : null;
     const effective = buyer ? getEffectiveFgasStatus(buyer) : "NONE";
-    if (effective === "EXPIRED") return { ok: false, code: "FGAS_EXPIRED" };
-    if (effective !== "VERIFIED") return { ok: false, code: "FGAS_UNVERIFIED" };
-    const cert = buyer!.certificates[0];
-    authorizingCertificate = {
-      id: cert?.id ?? null,
-      number: cert?.certificateNumber ?? cert?.certId ?? ((buyer!.fGasExtractedData as { certificateId?: string } | null)?.certificateId ?? null),
-      expiresAt: cert?.expiresAt ?? buyer!.fGasExpiresAt ?? null,
-    };
+    if (buyer && effective === "VERIFIED") {
+      fgasVerification = "ACCOUNT";
+      const cert = buyer.certificates[0];
+      authorizingCertificate = {
+        id: cert?.id ?? null,
+        number: cert?.certificateNumber ?? cert?.certId ?? ((buyer.fGasExtractedData as { certificateId?: string } | null)?.certificateId ?? null),
+        expiresAt: cert?.expiresAt ?? buyer.fGasExpiresAt ?? null,
+      };
+    } else if (allowPendingFgas) {
+      // Reserved, not sold: the invoice and any dispatch wait for an admin
+      // to verify this order's document (lib/orderFgas, lib/shipping/update).
+      fgasVerification = "PENDING";
+    } else {
+      return { ok: false, code: effective === "EXPIRED" ? "FGAS_EXPIRED" : "FGAS_UNVERIFIED" };
+    }
   }
 
-  // Ownership check: the address must belong to the ordering user. Read in
-  // full so the order can freeze a copy of it (the customer may edit or
-  // delete the row afterwards — see Order.shippingAddress).
   const address = await prisma.address.findFirst({
     where: { id: addressId, userId },
     select: {
@@ -266,7 +297,7 @@ export async function prepareOrder(
     }))
   );
 
-  return { ok: true, value: { userId, addressId, address, lines, totals, quoteId, authorizingCertificate } };
+  return { ok: true, value: { userId, addressId, address, lines, totals, quoteId, authorizingCertificate, fgasVerification } };
 }
 
 /**
@@ -295,7 +326,15 @@ export async function commitOrder(
     totalAmount?: number;
     /** The buyer's delivery / PO note (Order.customerNote). */
     customerNote?: string | null;
-  }
+  },
+  /** For an F-Gas order: how certification is proven, and the buyer's declaration (lib/orderFgas). */
+  fgas: {
+    method?: "UPLOAD" | "WHATSAPP" | null;
+    certificateNumber?: string | null;
+    declarationAt?: Date | null;
+    /** The secret link token (lib/orderFgas newLinkToken). */
+    uploadToken?: string | null;
+  } = {}
 ): Promise<Result<{ id: string; orderNumber: string; totalAmount: number }>> {
   const totalAmount = payment.totalAmount ?? draft.totals.total;
   const shippingAddress = formatDeliveryAddress(draft.address);
@@ -342,6 +381,13 @@ export async function commitOrder(
             authorizingCertificateId: draft.authorizingCertificate?.id ?? null,
             authorizingCertificateNumber: draft.authorizingCertificate?.number ?? null,
             authorizingCertificateExpiresAt: draft.authorizingCertificate?.expiresAt ?? null,
+            ...(draft.fgasVerification === "ACCOUNT"
+              ? { fgasVerificationStatus: "VERIFIED" as const, fgasVerificationMethod: "ACCOUNT", fgasVerifiedAt: new Date(), fgasVerifiedBy: "account-certificate", fgasCertificateNumber: draft.authorizingCertificate?.number ?? null }
+              : draft.fgasVerification === "PENDING"
+                ? { fgasVerificationStatus: "PENDING_VERIFICATION" as const, fgasVerificationMethod: fgas.method ?? "WHATSAPP", fgasCertificateNumber: fgas.certificateNumber?.trim() || null }
+                : {}),
+            ...(draft.fgasVerification ? { fgasDeclarationAt: fgas.declarationAt ?? null } : {}),
+            ...(fgas.uploadToken ? { fgasUploadToken: fgas.uploadToken } : {}),
             items: {
               create: draft.lines.map(({ product, qty }) => ({
                 productId: product.id,

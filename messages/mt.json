@@ -749,7 +749,9 @@
     "quickAmount": "Kopja ammont eżatt · {amount}",
     "qrShow": "Uri kod SEPA QR",
     "qrHide": "Iċċekkja QR code",
-    "backorderNote": "Fuq ordni: {items}. Dawn ma kinux fil-ħażna meta ordnajt — il-maniġer tiegħek se jikkonferma d-data tal-kunsinna."
+    "backorderNote": "Fuq ordni: {items}. Dawn ma kinux fil-ħażna meta ordnajt — il-maniġer tiegħek se jikkonferma d-data tal-kunsinna.",
+    "signInPrompt": "Diġà għandek kont?",
+    "signInLink": "Idħol biex jimtlew id-dettalji tiegħek awtomatikament"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3440,12 @@
     "errorInvalid": "Iċċekkja l-oqsma mmarkati.",
     "errorRateLimited": "Wisq talbiet — erġa’ pprova fi ftit minuti.",
     "errorGeneric": "Ma stajniex nibagħtu t-talba. Erġa’ pprova."
+  },
+  "FgasProof": {
+    "title": "Ċertifikat F-Gas (UE 2024/573)",
+    "pick": "Ħu ritratt jew tella’ d-dokument F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Tella’ ritratt jew PDF issa",
+    "methodWhatsapp": "Nibagħtu permezz ta’ WhatsApp / lill-maniġer qabel il-kunsinna",
+    "whatsapp": "Ibgħat lill-amministratur permezz ta’ WhatsApp"
   }
 }

@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items} : plus en stock — uniquement sur commande ({days}+ jours). Demandez un devis et retirez l’article pour passer commande.",
     "lineStockLimit": "Seulement {count} en stock",
     "cartRemovedTitle": "Plus disponible",
-    "cartRemovedBody": "{items} : n’est plus vendu. Retirez-le pour continuer."
+    "cartRemovedBody": "{items} : n’est plus vendu. Retirez-le pour continuer.",
+    "fgasAtCheckout": "Fluides F-Gas : vous ajouterez votre certificat lors de la commande — photo, PDF ou via WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "VÉRIFICATION DE CONFORMITÉ UE 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Copier le montant exact · {amount}",
     "qrShow": "Afficher le code QR SEPA",
     "qrHide": "Masquer le code QR",
-    "backorderNote": "Sur commande : {items}. Ces articles n’étaient pas en stock lors de votre commande — votre conseiller confirmera la date de livraison."
+    "backorderNote": "Sur commande : {items}. Ces articles n’étaient pas en stock lors de votre commande — votre conseiller confirmera la date de livraison.",
+    "declaration": "Je confirme que mon entreprise est une entreprise certifiée F-Gas (ou un revendeur B2B agréé) au sens du règlement (UE) 2024/573 et je comprends que la commande n’est expédiée qu’après vérification du certificat F-Gas.",
+    "signInPrompt": "Vous avez déjà un compte ?",
+    "signInLink": "Connectez-vous pour remplir vos informations automatiquement",
+    "fgasPendingTitle": "Commande réservée — vérification F-Gas en attente",
+    "fgasNoPaymentYet": "Merci de ne pas payer pour l’instant — la facture suit la vérification du certificat.",
+    "reserveCta": "Réserver la commande"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Veuillez vérifier les champs en surbrillance.",
     "errorRateLimited": "Trop de demandes — réessayez dans quelques minutes.",
     "errorGeneric": "Impossible d’envoyer votre demande. Veuillez réessayer."
+  },
+  "FgasProof": {
+    "title": "Certificat F-Gas (UE 2024/573)",
+    "pick": "Photographier ou téléverser le document F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Téléverser une photo ou un PDF maintenant",
+    "methodWhatsapp": "Je l’envoie par WhatsApp / au responsable avant l’expédition",
+    "whatsapp": "Envoyer à l’administrateur via WhatsApp",
+    "whatsappHint": "Ouvre WhatsApp avec les détails de votre commande — joignez simplement la photo et appuyez sur Envoyer."
   }
 }

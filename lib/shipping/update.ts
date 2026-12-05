@@ -50,7 +50,17 @@ export type ShipmentErrorCode =
   | "TRACKING_REQUIRED"
   | "CARRIER_NAME_REQUIRED"
   | "METHOD_LOCKED"
+  /** EU 2024/573: an F-Gas order whose certificate is not verified can't be dispatched or handed over. */
+  | "FGAS_UNVERIFIED"
   | "STALE";
+
+/**
+ * Stages an order may reach while its F-Gas check is PENDING_VERIFICATION or
+ * REJECTED (lib/orderFgas): placed and being packed — nothing that hands the
+ * gas over (dispatch, transit, delivery, ready for pickup).
+ */
+const BEFORE_FGAS_CHECK: readonly ShipmentStage[] = ["ORDER_PLACED", "ADR_PACKING"];
+const FGAS_BLOCKED = ["PENDING_VERIFICATION", "REJECTED"] as const;
 
 export type ShipmentResult<T> = { ok: true; value: T } | { ok: false; code: ShipmentErrorCode; detail?: string };
 
@@ -132,6 +142,7 @@ const LOAD = {
   trackingNumber: true,
   shipmentStage: true,
   shipmentEvents: true,
+  fgasVerificationStatus: true,
   updatedAt: true,
 } as const;
 
@@ -211,6 +222,11 @@ export async function advanceShipment(
   const to = stageIndex(method, target);
   if (to < from) return { ok: false, code: "STAGE_BEHIND", detail: current };
   if (to === from && !location && !note) return { ok: false, code: "UNCHANGED" };
+  // EU 2024/573 first: an unverified F-Gas order says so, before any carrier detail is asked for.
+  const needsFgasCheck = !BEFORE_FGAS_CHECK.includes(target);
+  if (needsFgasCheck && order.fgasVerificationStatus && (FGAS_BLOCKED as readonly string[]).includes(order.fgasVerificationStatus)) {
+    return { ok: false, code: "FGAS_UNVERIFIED", detail: order.fgasVerificationStatus };
+  }
   // DHL is tracked by its number; a DHL consignment without one has nothing to follow.
   if (method === "DHL" && isDispatchedStage(target) && !order.trackingNumber) return { ok: false, code: "TRACKING_REQUIRED" };
   if (carrier === "OTHER" && !order.carrierName) return { ok: false, code: "CARRIER_NAME_REQUIRED" };
@@ -221,7 +237,14 @@ export async function advanceShipment(
   const events = [...parseShipmentEvents(order.shipmentEvents), event];
 
   const { count } = await prisma.order.updateMany({
-    where: { id: orderId, shipmentStage: order.shipmentStage, updatedAt: order.updatedAt, paymentStatus: { not: "FAILED" } },
+    where: {
+      id: orderId,
+      shipmentStage: order.shipmentStage,
+      updatedAt: order.updatedAt,
+      paymentStatus: { not: "FAILED" },
+      // Re-checked in the write itself, so a rejection landing between the read and the write still blocks it.
+      ...(needsFgasCheck ? { OR: [{ fgasVerificationStatus: null }, { fgasVerificationStatus: "VERIFIED" as const }] } : {}),
+    },
     data: { shipmentStage: target, status: stageToStatus(target), shipmentEvents: events as unknown as Prisma.InputJsonValue },
   });
   if (count === 0) return { ok: false, code: "STALE" };

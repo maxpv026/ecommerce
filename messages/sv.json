@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: inte längre i lager — endast beställningsvara ({days}+ dagar). Begär en offert och ta bort varan för att gå till kassan.",
     "lineStockLimit": "Endast {count} i lager",
     "cartRemovedTitle": "Inte längre tillgänglig",
-    "cartRemovedBody": "{items}: säljs inte längre. Ta bort varan för att fortsätta."
+    "cartRemovedBody": "{items}: säljs inte längre. Ta bort varan för att fortsätta.",
+    "fgasAtCheckout": "F-gaskylmedier: du lägger till ditt certifikat i kassan — foto, PDF eller via WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 EFTERLEVNADSKONTROLL",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopiera exakt belopp · {amount}",
     "qrShow": "Visa SEPA QR-kod",
     "qrHide": "Dölj QR-kod",
-    "backorderNote": "Beställs: {items}. Dessa artiklar fanns inte i lager när du beställde — din kontaktperson bekräftar leveransdatum."
+    "backorderNote": "Beställs: {items}. Dessa artiklar fanns inte i lager när du beställde — din kontaktperson bekräftar leveransdatum.",
+    "declaration": "Jag bekräftar att mitt företag är ett F-gascertifierat företag (eller auktoriserad B2B-återförsäljare) enligt förordning (EU) 2024/573 och att ordern skickas först när F-gascertifikatet har kontrollerats.",
+    "signInPrompt": "Har du redan ett konto?",
+    "signInLink": "Logga in för att fylla i dina uppgifter automatiskt",
+    "fgasPendingTitle": "Order reserverad — väntar på F-gaskontroll",
+    "fgasNoPaymentYet": "Betala inte ännu — fakturan kommer efter certifikatkontrollen.",
+    "reserveCta": "Reservera order"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Kontrollera de markerade fälten.",
     "errorRateLimited": "För många förfrågningar — försök igen om några minuter.",
     "errorGeneric": "Vi kunde inte skicka din förfrågan. Försök igen."
+  },
+  "FgasProof": {
+    "title": "F-gascertifikat (EU 2024/573)",
+    "pick": "Fota eller ladda upp F-gasdokumentet (JPG, PNG, PDF)",
+    "methodUpload": "Ladda upp foto eller PDF nu",
+    "methodWhatsapp": "Jag skickar det via WhatsApp / till chefen före leverans",
+    "whatsapp": "Skicka till administratören via WhatsApp",
+    "whatsappHint": "Öppnar WhatsApp med orderuppgifterna — bifoga bara fotot och tryck Skicka."
   }
 }

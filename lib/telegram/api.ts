@@ -87,13 +87,56 @@ export function answerCallback(callbackId: string, text?: string, alert = false)
   return call<true>("answerCallbackQuery", { callback_query_id: callbackId, ...(text ? { text: text.slice(0, 200), show_alert: alert } : {}) });
 }
 
-export function sendDocument(chatId: string | number, file: { bytes: Uint8Array; filename: string; contentType: string }, caption: string) {
+/** A caption Telegram will take: ≤ 1024 characters (the rest belongs in a reply — see fitCaption). */
+export const clipCaption = (caption: string) => (caption.length > MAX_CAPTION ? `${caption.slice(0, MAX_CAPTION - 1)}…` : caption);
+
+/**
+ * Splits HTML card text into a caption that fits (≤ 1024, cut at a line
+ * break so no tag is left open) and the overflow, to send as a reply.
+ */
+export function fitCaption(text: string): { caption: string; overflow: string | null } {
+  if (text.length <= MAX_CAPTION) return { caption: text, overflow: null };
+  const lines = text.split("\n");
+  let caption = "";
+  let i = 0;
+  for (; i < lines.length; i++) {
+    const next = caption ? `${caption}\n${lines[i]}` : lines[i];
+    if (next.length > MAX_CAPTION - 2) break;
+    caption = next;
+  }
+  return { caption: `${caption}\n…`, overflow: lines.slice(i).join("\n") || null };
+}
+
+type FileInput = { bytes: Uint8Array; filename: string; contentType: string };
+
+function mediaForm(chatId: string | number, field: "document" | "photo", file: FileInput, caption: string, keyboard?: InlineKeyboard) {
   const form = new FormData();
   form.append("chat_id", String(chatId));
-  form.append("caption", caption.length > MAX_CAPTION ? `${caption.slice(0, MAX_CAPTION - 1)}…` : caption);
+  form.append("caption", clipCaption(caption));
   form.append("parse_mode", "HTML");
-  form.append("document", new Blob([new Uint8Array(file.bytes)], { type: file.contentType }), file.filename);
-  return call<SentMessage>("sendDocument", form);
+  if (keyboard?.length) form.append("reply_markup", JSON.stringify({ inline_keyboard: keyboard }));
+  form.append(field, new Blob([new Uint8Array(file.bytes)], { type: file.contentType }), file.filename);
+  return form;
+}
+
+/** The file itself, as a multipart upload (no public URL involved), with buttons under it. */
+export function sendDocument(chatId: string | number, file: FileInput, caption: string, keyboard?: InlineKeyboard) {
+  return call<SentMessage>("sendDocument", mediaForm(chatId, "document", file, caption, keyboard));
+}
+
+/** An image shown inline (Telegram recompresses it; the original stays in our archive). */
+export function sendPhoto(chatId: string | number, file: FileInput, caption: string, keyboard?: InlineKeyboard) {
+  return call<SentMessage>("sendPhoto", mediaForm(chatId, "photo", file, caption, keyboard));
+}
+
+export function editMessageCaption(chatId: string | number, messageId: number, caption: string, keyboard?: InlineKeyboard) {
+  return call<SentMessage | true>("editMessageCaption", {
+    chat_id: chatId,
+    message_id: messageId,
+    caption: clipCaption(caption),
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: keyboard ?? [] },
+  });
 }
 
 export const getMe = () => call<{ id: number; username?: string; first_name: string }>("getMe", {});
@@ -115,6 +158,8 @@ export interface TgMessage {
   from?: TgUser;
   chat: { id: number; type: string };
   text?: string;
+  /** Set on photo / document messages: those are edited with editMessageCaption. */
+  caption?: string;
   reply_to_message?: { message_id: number };
 }
 export interface TgCallback {

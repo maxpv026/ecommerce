@@ -66,12 +66,18 @@ export async function requestEmailOtp(rawInput: {
     return { ok: false, code: "TOO_MANY_ATTEMPTS" };
   }
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await prisma.user.findUnique({ where: { email }, include: { _count: { select: { accounts: true } } } });
 
   // Google-only accounts never set a password — steer them back to Google
-  // regardless of which tab (sign in / create account) they used.
-  if (existing && existing.password === null) {
+  // regardless of which tab (sign in / create account) they used. A
+  // password-less row WITHOUT a Google link is a guest checkout
+  // (lib/guestCheckout): it has no account to sign in to, and registering
+  // claims it (its orders included) once the emailed code proves the address.
+  if (existing && existing.password === null && existing._count.accounts > 0) {
     return { ok: false, code: "GOOGLE_ACCOUNT" };
+  }
+  if (mode === "signin" && existing && existing.password === null) {
+    return { ok: false, code: "NO_ACCOUNT" };
   }
 
   if (mode === "register") {

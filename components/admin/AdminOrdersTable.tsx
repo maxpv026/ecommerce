@@ -9,6 +9,7 @@ import { cancelUnpaidOrder, markOrderPaidByAdmin } from "@/lib/actions/adminOrde
 import type { AdminOrderFilter, AdminOrderRow, AdminOrdersPage, OrderStage } from "@/lib/adminOrders";
 import CountryBadge from "@/components/admin/CountryBadge";
 import AdminFulfilmentPanel, { AdvanceButton, AdvanceDialog, stageLabel } from "@/components/admin/AdminFulfilmentPanel";
+import AdminOrderFgasPanel, { FgasStatusBadge } from "@/components/admin/AdminOrderFgasPanel";
 import { CARRIERS } from "@/lib/shipping/carriers";
 
 /**
@@ -183,6 +184,11 @@ export default function AdminOrdersTable({
                           <span>
                             <span className="block font-mono text-[12.5px] font-semibold">{o.orderNumber}</span>
                             <span className="block text-[11.5px] text-slate-400">{day(o.createdAt)}</span>
+                            {o.fgas && o.fgas.status !== "VERIFIED" && (
+                              <span className="mt-1 block">
+                                <FgasStatusBadge fgas={o.fgas} />
+                              </span>
+                            )}
                           </span>
                         </button>
                       </td>
@@ -297,6 +303,7 @@ export default function AdminOrdersTable({
                               </div>
                             </dl>
                           </div>
+                          <AdminOrderFgasPanel key={`fgas-${o.id}-${o.fgas?.status}-${o.fgas?.certificateNumber}`} order={o} />
                           {o.stage !== "cancelled" && <AdminFulfilmentPanel key={`${o.id}-${o.shipment.stage}-${o.shipment.events.length}`} order={o} pickupAddress={pickupAddress} />}
                         </td>
                       </tr>

@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: vairs nav noliktavā — tikai pēc pasūtījuma ({days}+ dienas). Pieprasiet cenu un noņemiet preci, lai noformētu pasūtījumu.",
     "lineStockLimit": "Noliktavā tikai {count}",
     "cartRemovedTitle": "Vairs nav pieejams",
-    "cartRemovedBody": "{items}: vairs netiek pārdots. Noņemiet to, lai turpinātu."
+    "cartRemovedBody": "{items}: vairs netiek pārdots. Noņemiet to, lai turpinātu.",
+    "fgasAtCheckout": "F-gāzu aukstumaģenti: sertifikātu pievienosiet noformēšanas laikā — foto, PDF vai WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "ES 2024/573 ATBILSTĪBAS PĀRBAUDE",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopēt precīzu summu · {amount}",
     "qrShow": "Rādīt SEPA QR kodu",
     "qrHide": "Paslēpt QR kodu",
-    "backorderNote": "Pēc pasūtījuma: {items}. Šo preču nebija noliktavā pasūtīšanas brīdī — jūsu menedžeris apstiprinās piegādes datumu."
+    "backorderNote": "Pēc pasūtījuma: {items}. Šo preču nebija noliktavā pasūtīšanas brīdī — jūsu menedžeris apstiprinās piegādes datumu.",
+    "declaration": "Apliecinu, ka mans uzņēmums ir F-gāzu sertificēts uzņēmums (vai pilnvarots B2B tālākpārdevējs) saskaņā ar Regulu (ES) 2024/573, un saprotu, ka pasūtījums tiek nosūtīts tikai pēc F-gāzu sertifikāta pārbaudes.",
+    "signInPrompt": "Jums jau ir konts?",
+    "signInLink": "Piesakieties, lai dati tiktu aizpildīti automātiski",
+    "fgasPendingTitle": "Pasūtījums rezervēts — gaida F-gāzu pārbaudi",
+    "fgasNoPaymentYet": "Lūdzu, vēl nemaksājiet — rēķins pienāks pēc sertifikāta pārbaudes.",
+    "reserveCta": "Rezervēt pasūtījumu"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Lūdzu, pārbaudiet iezīmētos laukus.",
     "errorRateLimited": "Pārāk daudz pieprasījumu — mēģiniet vēlreiz pēc dažām minūtēm.",
     "errorGeneric": "Pieprasījumu neizdevās nosūtīt. Mēģiniet vēlreiz."
+  },
+  "FgasProof": {
+    "title": "F-gāzu sertifikāts (ES 2024/573)",
+    "pick": "Nofotografējiet vai augšupielādējiet F-gāzu dokumentu (JPG, PNG, PDF)",
+    "methodUpload": "Augšupielādēt foto vai PDF tagad",
+    "methodWhatsapp": "Nosūtīšu to WhatsApp / menedžerim pirms nosūtīšanas",
+    "whatsapp": "Sūtīt administratoram WhatsApp",
+    "whatsappHint": "Atver WhatsApp ar pasūtījuma datiem — tikai pievienojiet foto un pieskarieties Sūtīt."
   }
 }

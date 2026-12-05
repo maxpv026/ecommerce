@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: non più disponibile — solo su ordinazione ({days}+ giorni). Richiedi un preventivo e rimuovilo per procedere al checkout.",
     "lineStockLimit": "Solo {count} disponibili",
     "cartRemovedTitle": "Non più disponibile",
-    "cartRemovedBody": "{items}: non è più in vendita. Rimuovilo per continuare."
+    "cartRemovedBody": "{items}: non è più in vendita. Rimuovilo per continuare.",
+    "fgasAtCheckout": "Refrigeranti F-Gas: aggiungerai il certificato al checkout — foto, PDF o via WhatsApp."
   },
   "FgasModal": {
     "poweredBy": "VERIFICA DI CONFORMITÀ UE 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Copia importo esatto · {amount}",
     "qrShow": "Mostra codice QR SEPA",
     "qrHide": "Nascondi codice QR",
-    "backorderNote": "Su ordinazione: {items}. Questi articoli non erano in magazzino al momento dell’ordine — il suo referente confermerà la data di consegna."
+    "backorderNote": "Su ordinazione: {items}. Questi articoli non erano in magazzino al momento dell’ordine — il suo referente confermerà la data di consegna.",
+    "declaration": "Confermo che la mia azienda è un’impresa certificata F-Gas (o un rivenditore B2B autorizzato) ai sensi del Regolamento (UE) 2024/573 e comprendo che l’ordine viene spedito solo dopo la verifica del certificato F-Gas.",
+    "signInPrompt": "Hai già un account?",
+    "signInLink": "Accedi per compilare automaticamente i tuoi dati",
+    "fgasPendingTitle": "Ordine riservato — in attesa di verifica F-Gas",
+    "fgasNoPaymentYet": "Per favore non pagare ancora — la fattura arriva dopo la verifica del certificato.",
+    "reserveCta": "Prenota l’ordine"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Controlla i campi evidenziati.",
     "errorRateLimited": "Troppe richieste: riprova tra qualche minuto.",
     "errorGeneric": "Impossibile inviare la richiesta. Riprova."
+  },
+  "FgasProof": {
+    "title": "Certificato F-Gas (UE 2024/573)",
+    "pick": "Fotografa o carica il documento F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Carica ora una foto o un PDF",
+    "methodWhatsapp": "Lo invio via WhatsApp / al responsabile prima della spedizione",
+    "whatsapp": "Invia all’amministratore via WhatsApp",
+    "whatsappHint": "Apre WhatsApp con i dati dell’ordine — basta allegare la foto e toccare Invia."
   }
 }

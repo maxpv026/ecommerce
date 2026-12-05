@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 
 import { AnimatePresence, motion } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
+import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
+import { compressImageForUpload } from "@/lib/compressImage";
 import { ArrowRight, Check, Clock, FileText, Loader2, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Upload, X } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useFgasModal } from "@/lib/fgasModalEvents";
@@ -48,7 +50,8 @@ function Dialog() {
   const format = useFormatter();
   const router = useRouter();
   const pathname = usePathname();
-  const { status: authStatus, update } = useSession();
+  const { data: session, status: authStatus, update } = useSession();
+  const tProof = useTranslations("FgasProof");
   const source = useFgasModal((s) => s.source);
   const hide = useFgasModal((s) => s.hide);
 
@@ -94,7 +97,10 @@ function Dialog() {
     router.refresh();
   };
 
-  const submit = async (file: File) => {
+  const submit = async (picked: File) => {
+    // Phone photos are reduced in the browser first (lib/compressImage) — a
+    // 12 MP shot or an iPhone HEIC becomes a sharp ≤ 2 MB JPEG — PDFs as they are.
+    const file = picked.type.startsWith("image/") || /\.(heic|heif)$/i.test(picked.name) ? await compressImageForUpload(picked).catch(() => picked) : picked;
     if (!isAcceptedFgasFile(file)) return fail("errorFileType");
     if (file.size > FGAS_MAX_BYTES) return fail("errorFileSize");
     setFileName(file.name);
@@ -249,7 +255,7 @@ function Dialog() {
                   <input
                     ref={inputRef}
                     type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                    accept="image/*,.pdf,application/pdf"
                     className="sr-only"
                     data-fgas-file
                     onChange={(e) => {
@@ -259,6 +265,12 @@ function Dialog() {
                   />
                 </div>
                 <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted">{t("addCompanyHint")}</p>
+                {/* Or send it to a person: the account's details typed into the chat (GA4 b2b_contact_click, profile_fgas_whatsapp). */}
+                <WhatsAppAdminButton
+                  className="mt-4"
+                  location="profile_fgas_whatsapp"
+                  message={tProof("waProfileMessage", { company: session?.user?.companyName || session?.user?.name || "—", email: session?.user?.email || "—" })}
+                />
               </motion.div>
             ) : phase === "running" ? (
               <motion.div key="running" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite" data-fgas-running>

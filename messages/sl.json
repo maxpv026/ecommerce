@@ -389,7 +389,8 @@
     "cartQuoteOnlyBody": "{items}: ni več na zalogi — samo po naročilu ({days}+ dni). Zahtevajte ponudbo in odstranite izdelek za nadaljevanje na blagajno.",
     "lineStockLimit": "Na zalogi samo {count}",
     "cartRemovedTitle": "Ni več na voljo",
-    "cartRemovedBody": "{items}: se ne prodaja več. Odstranite ga za nadaljevanje."
+    "cartRemovedBody": "{items}: se ne prodaja več. Odstranite ga za nadaljevanje.",
+    "fgasAtCheckout": "Hladiva F-Gas: certifikat dodate na blagajni — fotografija, PDF ali prek WhatsAppa."
   },
   "FgasModal": {
     "poweredBy": "PREVERJANJE SKLADNOSTI EU 2024/573",
@@ -749,7 +750,13 @@
     "quickAmount": "Kopiraj natančen znesek · {amount}",
     "qrShow": "Prikaži SEPA QR kodo",
     "qrHide": "Skrij QR kodo",
-    "backorderNote": "Po naročilu: {items}. Teh artiklov ob naročilu ni bilo na zalogi — vaš skrbnik bo potrdil datum dobave."
+    "backorderNote": "Po naročilu: {items}. Teh artiklov ob naročilu ni bilo na zalogi — vaš skrbnik bo potrdil datum dobave.",
+    "declaration": "Potrjujem, da je moje podjetje certificirano za F-Gas (ali pooblaščeni preprodajalec B2B) v skladu z Uredbo (EU) 2024/573, in razumem, da se naročilo odpremi šele po preverjanju certifikata F-Gas.",
+    "signInPrompt": "Že imate račun?",
+    "signInLink": "Prijavite se za samodejno izpolnitev podatkov",
+    "fgasPendingTitle": "Naročilo rezervirano — čaka na preverjanje F-Gas",
+    "fgasNoPaymentYet": "Prosimo, še ne plačajte — račun sledi po preverjanju certifikata.",
+    "reserveCta": "Rezerviraj naročilo"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3445,13 @@
     "errorInvalid": "Preverite označena polja.",
     "errorRateLimited": "Preveč zahtev — poskusite znova čez nekaj minut.",
     "errorGeneric": "Povpraševanja ni bilo mogoče poslati. Poskusite znova."
+  },
+  "FgasProof": {
+    "title": "Certifikat F-Gas (EU 2024/573)",
+    "pick": "Fotografirajte ali naložite dokument F-Gas (JPG, PNG, PDF)",
+    "methodUpload": "Naloži fotografijo ali PDF zdaj",
+    "methodWhatsapp": "Poslal ga bom prek WhatsAppa / upravitelju pred odpremo",
+    "whatsapp": "Pošlji skrbniku prek WhatsAppa",
+    "whatsappHint": "Odpre WhatsApp s podatki naročila — le priložite fotografijo in tapnite Pošlji."
   }
 }

@@ -749,7 +749,9 @@
     "quickAmount": "Cóip an t-íocaíocht chruinn · {amount}",
     "qrShow": "Taispeáin cód QR SEPA",
     "qrHide": "Folaigh cód QR",
-    "backorderNote": "Ar ordú: {items}. Ní raibh siad seo i stoc nuair a d’ordaigh tú — deimhneoidh do bhainisteoir an dáta seachadta."
+    "backorderNote": "Ar ordú: {items}. Ní raibh siad seo i stoc nuair a d’ordaigh tú — deimhneoidh do bhainisteoir an dáta seachadta.",
+    "signInPrompt": "An bhfuil cuntas agat cheana?",
+    "signInLink": "Logáil isteach chun do shonraí a líonadh go huathoibríoch"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -3438,5 +3440,12 @@
     "errorInvalid": "Seiceáil na réimsí aibhsithe.",
     "errorRateLimited": "An iomarca iarratas — bain triail eile as i gceann cúpla nóiméad.",
     "errorGeneric": "Níorbh fhéidir an t-iarratas a sheoladh. Bain triail eile as."
+  },
+  "FgasProof": {
+    "title": "Teastas F-Gás (AE 2024/573)",
+    "pick": "Tóg grianghraf nó uaslódáil doiciméad F-Gás (JPG, PNG, PDF)",
+    "methodUpload": "Uaslódáil grianghraf nó PDF anois",
+    "methodWhatsapp": "Seolfaidh mé é trí WhatsApp / chuig an mbainisteoir roimh sheoladh",
+    "whatsapp": "Seol chuig an riarthóir trí WhatsApp"
   }
 }

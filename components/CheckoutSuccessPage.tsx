@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowRight, Check, ChevronDown, ClipboardCopy, Copy, Download, Loader2, MapPin, Phone, QrCode, Send } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ClipboardCopy, Copy, Download, Loader2, MapPin, Phone, QrCode, Send, ShieldAlert, ShieldCheck, Upload } from "lucide-react";
+import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
 import { Link } from "@/i18n/navigation";
 import { EYEBROW, MicroBadge, PILL, PRIMARY, SECONDARY, SUMMARY_CARD, SURFACE, safetyTone } from "@/components/home/ui";
 import { formatIban, type BankTransferDetails } from "@/lib/bankTransfer";
@@ -39,6 +40,15 @@ interface Props {
   bank: BankTransferDetails;
   /** EPC QR (payload + server-rendered SVG); null when the amount is outside the standard's range. */
   qr: { payload: string; svg: string } | null;
+  /** Reached by a guest (secret link): no /profile or invoice-download links, which need an account. */
+  guest?: boolean;
+  buyer?: { email: string; company: string; phone: string };
+  /**
+   * The order's own F-Gas check while it is not yet VERIFIED (lib/orderFgas):
+   * the order is reserved and no payment is asked for — the invoice and bank
+   * details follow the admin's approval. Null otherwise.
+   */
+  fgas?: { status: "PENDING_VERIFICATION" | "REJECTED"; method: string | null; hasDocument: boolean; uploadPath: string | null } | null;
 }
 
 const LABEL = "text-[11.5px] font-semibold uppercase tracking-[.07em] text-slate-500 dark:text-ink-muted";
@@ -74,8 +84,9 @@ function CopyChip({ id, value, label, done, copy, copied }: { id: string; value:
   );
 }
 
-export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
+export default function CheckoutSuccessPage({ order, bank, qr, guest = false, buyer, fgas = null }: Props) {
   const t = useTranslations("Checkout");
+  const tProof = useTranslations("FgasProof");
   const tCart = useTranslations("Cart");
   const format = useFormatter();
   const packLabel = usePackLabel();
@@ -114,9 +125,13 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
       else setReportError(true);
     });
 
+  const waMessage = tProof("waOrderMessage", { order: order.orderNumber, company: buyer?.company || "—", email: buyer?.email || "—", phone: buyer?.phone || "—" });
+
+  // A reserved F-Gas order waits for the certificate check, not for money.
   const status = [
     { k: "placed", state: "done" as const },
-    { k: "awaiting", state: order.paid ? ("done" as const) : ("current" as const) },
+    ...(fgas ? [{ k: "fgas", state: "current" as const }] : []),
+    { k: "awaiting", state: order.paid ? ("done" as const) : fgas ? ("next" as const) : ("current" as const) },
     { k: "packing", state: order.paid ? ("current" as const) : ("next" as const) },
     { k: "shipped", state: "next" as const },
   ];
@@ -128,7 +143,7 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
         {/* The title claims the room it needs for one line (basis); when the actions don't fit beside it they move under it instead of squeezing it onto two. */}
         <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4" data-success-header>
           <div className="min-w-0 flex-1 basis-[640px] max-sm:basis-full">
-            <h1 className="m-0 text-[28px] font-semibold leading-[1.1] tracking-[-.04em] text-balance sm:text-[34px]">{t("payTitle")}</h1>
+            <h1 className="m-0 text-[28px] font-semibold leading-[1.1] tracking-[-.04em] text-balance sm:text-[34px]">{fgas ? t("fgasPendingTitle") : t("payTitle")}</h1>
             <p className="m-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[1.55] text-slate-500 dark:text-ink-muted" data-success-meta>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300" data-status-pill>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -143,8 +158,9 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
               </p>
             )}
           </div>
+          {!fgas && (
           <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:flex-none lg:pt-1">
-            {invoiceHref && (
+            {invoiceHref && !guest && (
               <a href={invoiceHref} download className="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-blue-700 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-blue-800 max-sm:min-h-[48px] max-sm:w-full max-sm:justify-center max-sm:rounded-[14px] max-sm:text-[14px]" data-invoice-download="header">
                 <Download size={14} strokeWidth={2.2} />
                 {t("actionInvoice")}
@@ -154,15 +170,49 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
               {copied === "all" ? <Check size={14} strokeWidth={2.6} className="text-emerald-600" /> : <ClipboardCopy size={14} strokeWidth={2.2} />}
               {copied === "all" ? t("copiedAll") : t("actionCopyAll")}
             </button>
+            {!guest && (
             <Link href={`/profile/orders/${order.id}`} className="inline-flex min-h-[38px] items-center gap-1 px-1.5 text-[13px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white" data-view-order>
               {t("actionHistory")}
               <ArrowRight size={14} strokeWidth={2.2} />
             </Link>
+            )}
           </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* ── Left: reserved F-Gas order — what happens next (no payment yet) ── */}
+          {fgas && (
+            <section className={`min-w-0 lg:col-span-8 ${SURFACE} p-5 sm:p-6`} data-fgas-pending={fgas.status}>
+              <div className={`flex items-start gap-3 rounded-[16px] border-2 p-4 ${fgas.status === "REJECTED" ? "border-red-500/40 bg-red-500/[.06]" : "border-amber-500/40 bg-amber-500/[.07]"}`}>
+                {fgas.status === "REJECTED" ? <ShieldAlert size={24} className="flex-none text-red-600" /> : <ShieldCheck size={24} className="flex-none text-amber-600" />}
+                <div className="min-w-0">
+                  <p className="m-0 text-[17px] font-semibold leading-snug">{fgas.status === "REJECTED" ? t("fgasRejectedTitle") : t("fgasPendingStatus")}</p>
+                  <p className="m-0 mt-1.5 text-[15px] leading-[1.55] text-slate-700 dark:text-slate-200">{fgas.status === "REJECTED" ? t("fgasRejectedBody") : t("fgasPendingLead")}</p>
+                  {fgas.status === "PENDING_VERIFICATION" && fgas.hasDocument && <p className="m-0 mt-1.5 text-[14.5px] font-semibold text-emerald-700 dark:text-emerald-400" data-fgas-received>✓ {t("fgasReceived")}</p>}
+                </div>
+              </div>
+              {(fgas.status === "REJECTED" || !fgas.hasDocument) && (
+                <div className="mt-5">
+                  <p className="m-0 mb-3 text-[15px] leading-[1.55] text-slate-700 dark:text-slate-200">{t("fgasSendNow")}</p>
+                  <WhatsAppAdminButton message={waMessage} location="order_confirmation_whatsapp" />
+                </div>
+              )}
+              {fgas.uploadPath && (
+                <Link href={fgas.uploadPath} className={`${SECONDARY} mt-3 min-h-[52px] text-[15px]`} data-fgas-upload-link>
+                  <Upload size={17} strokeWidth={2.2} />
+                  {fgas.hasDocument && fgas.status !== "REJECTED" ? t("fgasReplaceLink") : t("fgasUploadLink")}
+                </Link>
+              )}
+              <p className="m-0 mt-5 rounded-[12px] bg-slate-900/[.04] px-3.5 py-3 text-[14px] leading-[1.55] text-slate-700 dark:bg-white/[.05] dark:text-slate-200" data-fgas-no-payment>
+                {t("fgasNoPaymentYet")}
+              </p>
+              {guest && buyer?.email && <p className="m-0 mt-3 text-[13.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-guest-email-note>{t("guestEmailNote", { email: buyer.email })}</p>}
+            </section>
+          )}
+
           {/* ── Left: the transfer terminal ── */}
+          {!fgas && (
           <section className={`min-w-0 lg:col-span-8 ${SURFACE}`} data-bank-terminal>
             {/* Phones: the three things a banking app asks for, one thumb-sized tap each. */}
             <div className="flex flex-col gap-2 border-b border-slate-900/[.06] p-4 sm:hidden dark:border-white/[.06]" data-quick-copy>
@@ -306,6 +356,7 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
               )}
             </div>
           </section>
+          )}
 
           {/* ── Right: the order, its breakdown, delivery ── */}
           <aside className="min-w-0 lg:sticky lg:top-[88px] lg:col-span-4" data-success-summary>
@@ -377,15 +428,17 @@ export default function CheckoutSuccessPage({ order, bank, qr }: Props) {
                 ))}
               </ol>
 
-              {invoiceHref && (
+              {invoiceHref && !guest && (
                 <a href={invoiceHref} download className={`${PRIMARY} mt-5`} data-invoice-download="card">
                   {t("cardInvoice")}
                   <ArrowRight size={16} strokeWidth={2.2} />
                 </a>
               )}
-              <Link href="/profile?tab=orders" className={`${SECONDARY} mt-2`} data-my-orders>
-                {t("cardOrders")}
-              </Link>
+              {!guest && (
+                <Link href="/profile?tab=orders" className={`${SECONDARY} mt-2`} data-my-orders>
+                  {t("cardOrders")}
+                </Link>
+              )}
             </div>
           </aside>
         </div>
