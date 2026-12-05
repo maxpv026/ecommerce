@@ -15,7 +15,7 @@ import { ADMIN_LEGAL_NAME, effectiveRole, isRole } from "@/lib/rbac";
 import { createGoogleTwoFactorChallenge, verifyGoogleTwoFactorChallenge } from "@/lib/googleTwoFactor";
 import { legacySessionId, registerSession, touchSession } from "@/lib/deviceSessions";
 import { randomUUID } from "node:crypto";
-import { resolveNewUserLocale } from "@/lib/userLocale";
+import { browsingLocale, resolveNewUserLocale } from "@/lib/userLocale";
 import { authConfig } from "./auth.config";
 
 export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
@@ -346,7 +346,17 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
         token.fGasStatus = dbUser?.fGasStatus ?? "NONE";
         token.isTwoFactorEnabled = dbUser?.isTwoFactorEnabled ?? false;
         token.secondFactor = Boolean(dbUser?.isTwoFactorEnabled) || (dbUser ? (await prisma.passkey.count({ where: { userId: dbUser.id } }).catch(() => 0)) > 0 : false);
-        token.locale = dbUser?.locale ?? "en";
+        // Sign-in keeps the language they are browsing in (no redirect —
+        // lib/hooks/useAuthFlow) and saves it, so emails follow it too. Rows
+        // from before signup saved a language still read the default "en";
+        // this is what brings them in line. Nothing to go on → keep the row's.
+        const browsing = dbUser ? await browsingLocale() : null;
+        if (dbUser && browsing && browsing !== dbUser.locale) {
+          await prisma.user
+            .update({ where: { id: dbUser.id }, data: { locale: browsing } })
+            .catch((error) => console.error("auth: could not sync the sign-in language:", error));
+        }
+        token.locale = browsing ?? dbUser?.locale ?? "en";
         token.theme = dbUser?.themePreference ?? "SYSTEM";
         // Profile photo for the header and app bar, which only have the session.
         token.picture = dbUser?.image ?? token.picture ?? null;

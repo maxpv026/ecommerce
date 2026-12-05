@@ -430,47 +430,38 @@ export function useAuthFlow(callbackUrl: string | null, options: AuthFlowOptions
 
     toast.success(t("toastSignedIn"));
 
-    // The session now carries the user's saved locale (auth.ts's jwt/session
-    // callbacks read it from the DB on sign-in) — if it differs from the
-    // locale they're currently browsing in, send them to their saved one.
-    const session = await getSession();
+    // Sign-in never changes the language: they stay on the locale they are
+    // browsing in, and auth.ts (jwt) saves that one on the account. It used
+    // to redirect to the saved locale — which for every account that never
+    // picked one was the schema default "en".
+    // Still fetched: it refreshes the client session every useSession() reads.
+    await getSession();
     // The modal's hook outlives this sign-in (it is reopened later), so the lock is released here too.
     inFlight.current = false;
     setVerifying(false);
     // A brand-new account: offer Face ID / Touch ID and the authenticator
     // before leaving — the modal stays open on the "secure" step and the
     // usual completion runs when they continue or skip.
-    // A brand-new account was saved in the language they signed up in, so
-    // there is nowhere to send them: stay on this locale whatever the
-    // session says (a row from before that fix may still read "en").
     if (mode === "register") {
-      pendingLocale.current = null;
       setStep("secure");
       return;
     }
-    complete(session?.user?.locale ?? null);
+    complete();
   };
 
-  const pendingLocale = useRef<string | null>(null);
   /** "Continue" / "Skip for now" on the onboarding step. */
   const finishOnboarding = () => {
     // The modal's hook is reused on its next opening: start that one fresh.
     setStep("credentials");
-    complete(pendingLocale.current);
+    complete();
   };
 
-  const complete = (targetLocale: string | null) => {
+  const complete = () => {
     options.onSuccess?.();
     if (callbackUrl !== null) {
       // Locale-free and same-site only: the next-intl router adds the
-      // locale itself (see lib/callbackPath).
-      const destination = callbackPath(callbackUrl);
-      if (targetLocale && targetLocale !== activeLocale) {
-        router.push(destination, { locale: targetLocale });
-        router.refresh();
-        return;
-      }
-      router.push(destination);
+      // current locale itself (see lib/callbackPath).
+      router.push(callbackPath(callbackUrl));
     }
     router.refresh();
   };

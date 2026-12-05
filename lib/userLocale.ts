@@ -3,17 +3,18 @@ import { cookies, headers } from "next/headers";
 import { LOCALE_COOKIE, routing, type AppLocale } from "@/i18n/routing";
 
 /**
- * The language a brand-new account is saved with (User.locale).
+ * The language an account is saved with (User.locale) — what every email
+ * (codes, orders, invoices) is written in.
  *
- * It matters beyond the first page: the sign-in flow (lib/hooks/useAuthFlow)
- * sends a user to their saved locale after they sign in, and every email
- * (codes, orders, invoices) is written in it. A row left at the schema
- * default "en" switched a Ukrainian visitor to English the moment their new
- * account's session arrived — and re-wrote their NEXT_LOCALE cookie to en.
+ * A row left at the schema default "en" used to switch a Ukrainian visitor
+ * to English the moment their session arrived: sign-in redirected to the
+ * saved locale. Sign-in now keeps the page's language instead and saves it
+ * (auth.ts jwt, browsingLocale below); a new account starts in it too.
+ * Explicit choices (header / profile switchers) save via updateUserLocale.
  *
- * Order: the language of the page they signed up on (sent by the client;
- * for Google, the page Auth.js will return them to — its callback-url
- * cookie — or the Referer) → their NEXT_LOCALE cookie → the best
+ * Order: the language of the page they are on (sent by the client, else the
+ * Referer; for Google, the page Auth.js will return them to — its
+ * callback-url cookie) → their NEXT_LOCALE cookie → the best
  * Accept-Language match → "en", only when nothing they use is supported.
  *
  * next-intl's getLocale() is deliberately not consulted: outside a
@@ -55,18 +56,34 @@ export function localeOfUrl(url: string | null | undefined): AppLocale | null {
   }
 }
 
-/** See the module comment. Never throws; outside a request it is the default locale. */
-export async function resolveNewUserLocale(explicit?: string | null): Promise<AppLocale> {
+/**
+ * The language this request is being browsed in, or null when nothing says
+ * (see the module comment for the order; no default). Used at every sign-in
+ * to keep User.locale in step with the language the person actually uses —
+ * a null leaves the saved value alone.
+ */
+export async function browsingLocale(explicit?: string | null): Promise<AppLocale | null> {
   if (isAppLocale(explicit)) return explicit;
   // Promise.resolve().then: outside a request these throw synchronously.
   const jar = await Promise.resolve().then(() => cookies()).catch(() => null);
   const head = await Promise.resolve().then(() => headers()).catch(() => null);
+  // Referer first: on a credentials sign-in or a Server Action it is the
+  // page they are on (same-origin, full URL under strict-origin-when-cross-
+  // origin). The callback-url cookie would be the PREVIOUS sign-in's page —
+  // Auth.js only rewrites it on this request's response. On the Google
+  // callback the Referer is Google's bare origin (no locale), so the cookie,
+  // set just before leaving for Google, is the one that answers.
   const fromPage =
+    localeOfUrl(head?.get("referer")) ??
     localeOfUrl(jar?.get("__Secure-authjs.callback-url")?.value) ??
-    localeOfUrl(jar?.get("authjs.callback-url")?.value) ??
-    localeOfUrl(head?.get("referer"));
+    localeOfUrl(jar?.get("authjs.callback-url")?.value);
   if (fromPage) return fromPage;
   const cookie = jar?.get(LOCALE_COOKIE.name)?.value;
   if (isAppLocale(cookie)) return cookie;
-  return matchAcceptLanguage(head?.get("accept-language")) ?? routing.defaultLocale;
+  return matchAcceptLanguage(head?.get("accept-language"));
+}
+
+/** A new account's language: the browsing locale, else "en". Never throws. */
+export async function resolveNewUserLocale(explicit?: string | null): Promise<AppLocale> {
+  return (await browsingLocale(explicit)) ?? routing.defaultLocale;
 }
