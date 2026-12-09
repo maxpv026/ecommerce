@@ -23,8 +23,9 @@ export default async function FgasUploadRoute({ params }: { params: Promise<{ lo
   const order = await orderForLinkToken(token);
   if (!order) notFound();
   const b = orderBreakdown(
-    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: 0 })),
-    Number(order.totalAmount)
+    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(order.totalAmount),
+    { vatRate: order.vatRate, shippingAmount: order.shippingAmount }
   );
   return (
     <AppChrome>

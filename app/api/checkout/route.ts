@@ -14,6 +14,9 @@ import { attachOrderDocument, cleanCertificateNumber, linkUrl, newLinkToken, rea
 import { alertOrderFgas } from "@/lib/telegram/orderFgas";
 import { resolveNewUserLocale } from "@/lib/userLocale";
 import { withinActionLimit } from "@/lib/actionRateLimit";
+import { countryCodeOf, isEuCountry } from "@/lib/countries";
+import { normaliseEuVatId, vatIdCountry, vatTreatmentFor, SELLER_COUNTRY, type ViesResult } from "@/lib/vat";
+import { checkVies } from "@/lib/vies";
 
 /**
  * Places a B2B order for payment by bank transfer.
@@ -165,13 +168,23 @@ export async function POST(request: Request) {
     };
   }
 
+  // ── VAT (lib/vat): delivery country + the buyer's VAT id; VIES for a foreign EU id ──
+  const buyerRow = await prisma.user.findUnique({ where: { id: userId! }, select: { vatNumber: true } });
+  const addressRow = addressId ? await prisma.address.findFirst({ where: { id: addressId, userId: userId! }, select: { country: true } }) : null;
+  const country = countryCodeOf(addressRow?.country);
+  const vatId = normaliseEuVatId(isGuest ? input.guest!.vatNumber : buyerRow?.vatNumber);
+  // VIES only when it decides something: a foreign EU id on a delivery inside the EU but not to Bulgaria.
+  const needsVies = Boolean(vatId) && vatIdCountry(vatId!) !== SELLER_COUNTRY && country !== SELLER_COUNTRY && (country === null || isEuCountry(country));
+  const vies: ViesResult | null = needsVies ? await checkVies(vatId!) : null;
+  const vat = vatTreatmentFor({ country, vatId, vies });
+
   // ── 1 & 2. Every gate, and the authoritative totals ──
   const prepared = await prepareOrder(
     userId,
     { addressId, items: input.items, ...(input.quoteId ? { quoteId: input.quoteId } : {}) },
     // A guest never borrows an account's certificate; anyone without one in
     // force may reserve and prove it for this order.
-    { useAccountCertificate: !isGuest, allowPendingFgas: true }
+    { useAccountCertificate: !isGuest, allowPendingFgas: true, vatRate: vat.rate }
   );
   const refuse = async (code: CheckoutErrorCode) => {
     await guestCleanup?.();
@@ -199,7 +212,8 @@ export async function POST(request: Request) {
       certificateNumber: cleanCertificateNumber(input.fgas?.certificateNumber),
       declarationAt: input.fgas?.declaration ? new Date() : null,
       uploadToken: accessToken,
-    }
+    },
+    { treatment: vat.treatment, country, vatId: vat.vatId, check: vies }
   );
   if (!committed.ok) return refuse(committed.code);
   const order = committed.value;

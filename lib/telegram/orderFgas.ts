@@ -40,7 +40,7 @@ async function loadOrder(orderId: string) {
     select: {
       id: true,
       orderNumber: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true,
       paymentStatus: true,
       fgasVerificationStatus: true,
       fgasVerificationMethod: true,
@@ -52,7 +52,7 @@ async function loadOrder(orderId: string) {
       shippingAddress: true,
       user: { select: { name: true, email: true, companyName: true, vatNumber: true, phone: true, emailVerified: true, locale: true } },
       address: { select: { phone: true } },
-      items: { select: { quantity: true, priceAtPurchase: true, depositAtPurchase: true, product: { select: { name: true, weightKg: true } } } },
+      items: { select: { quantity: true, priceAtPurchase: true, taxInclusive: true, depositAtPurchase: true, product: { select: { name: true, weightKg: true } } } },
     },
   });
 }
@@ -71,8 +71,9 @@ export async function orderFgasCard(orderId: string): Promise<{ text: string; ke
   const phone = o.user.phone ?? o.address?.phone ?? null;
   const wa = waDigits(phone);
   const b = orderBreakdown(
-    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-    Number(o.totalAmount)
+    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(o.totalAmount),
+    { vatRate: o.vatRate, shippingAmount: o.shippingAmount }
   );
   const status = o.fgasVerificationStatus;
   const when = o.fgasVerifiedAt ? kyiv(o.fgasVerifiedAt) : "";
@@ -91,6 +92,7 @@ export async function orderFgasCard(orderId: string): Promise<{ text: string; ke
     `✉️ ${esc(o.user.email ?? "—")}`,
     ...o.items.map((i) => ` • ${esc(i.product.name)} ${i.product.weightKg} кг × <b>${i.quantity}</b>`),
     `💶 Разом: <b>${eur(b.total)}</b> (без ПДВ ${eur(b.total - b.vat)})`,
+    b.deliverySeparate ? "🚚 ADR-доставка не входить у суму — узгодити й виставити рахунок окремо" : "",
     `📄 № сертифіката: ${o.fgasCertificateNumber ? `<code>${esc(o.fgasCertificateNumber)}</code>` : "—"}`,
     o.fgasVerificationMethod === "WHATSAPP" && !o.fgasCertificateName ? "📲 Клієнт надішле документ у WhatsApp / менеджеру" : o.fgasCertificateName ? `📎 ${esc(o.fgasCertificateName)}` : "",
     o.paymentStatus === "FAILED" ? "🚫 Замовлення скасовано" : "",

@@ -161,14 +161,14 @@ export async function orderForLinkToken(token: string) {
       id: true,
       orderNumber: true,
       createdAt: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true,
       paymentStatus: true,
       fgasVerificationStatus: true,
       fgasVerificationMethod: true,
       fgasCertificateName: true,
       fgasCertificateNumber: true,
       user: { select: { email: true, name: true, companyName: true, phone: true, locale: true } },
-      items: { select: { quantity: true, priceAtPurchase: true, product: { select: { name: true, sku: true, weightKg: true, containerType: true } } } },
+      items: { select: { quantity: true, priceAtPurchase: true, taxInclusive: true, depositAtPurchase: true, product: { select: { name: true, sku: true, weightKg: true, containerType: true } } } },
     },
   });
 }

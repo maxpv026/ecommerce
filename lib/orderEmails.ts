@@ -27,7 +27,7 @@ async function loadOrder(orderId: string) {
     select: {
       id: true,
       orderNumber: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true,
       paymentMethod: true,
       paymentStatus: true,
       ...SHIPMENT_SELECT,
@@ -45,7 +45,7 @@ async function loadOrder(orderId: string) {
         orderBy: { id: "asc" },
         select: {
           quantity: true,
-          priceAtPurchase: true,
+          priceAtPurchase: true, taxInclusive: true,
           depositAtPurchase: true,
           gwpAtPurchase: true,
           weightKgAtPurchase: true,
@@ -81,8 +81,9 @@ function itemLines(c: EmailContext, order: LoadedOrder, withMoney: boolean, pack
 
 const breakdownOf = (order: LoadedOrder) =>
   orderBreakdown(
-    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-    Number(order.totalAmount)
+    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(order.totalAmount),
+    { vatRate: order.vatRate, shippingAmount: order.shippingAmount }
   );
 
 function ledger(c: EmailContext, b: ReturnType<typeof breakdownOf>): Block {
@@ -91,11 +92,11 @@ function ledger(c: EmailContext, b: ReturnType<typeof breakdownOf>): Block {
     rows: [
       { label: c.s("ledgerSubtotal"), value: c.money(b.subtotal) },
       ...(b.deposit > 0 ? [{ label: c.s("ledgerDeposit", { count: b.depositUnits }), value: c.money(b.deposit) }] : []),
-      { label: c.s("ledgerFreight"), value: c.money(b.shipping) },
+      { label: c.s("ledgerFreight"), value: b.deliverySeparate ? c.s("ledgerFreightSeparate") : c.money(b.shipping) },
       { label: c.s("ledgerVat", { rate: b.vatRatePercent }), value: c.money(b.vat) },
     ],
     total: { label: c.s("ledgerTotal"), value: c.money(b.total) },
-    note: b.deposit > 0 ? c.s("ledgerDepositNote") : undefined,
+    note: b.deliverySeparate ? c.s("ledgerDeliveryNote") : b.deposit > 0 ? c.s("ledgerDepositNote") : undefined,
   };
 }
 

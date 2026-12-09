@@ -32,6 +32,8 @@ export interface PlacedOrderSummary {
   reported: { at: string; reference: string | null } | null;
   invoice: { id: string; number: string } | null;
   breakdown: OrderBreakdown;
+  /** lib/vat treatment frozen on the order; null on older orders. */
+  vatTreatment?: string | null;
   items: Array<{ id: string; name: string; quantity: number; unitPrice: number; weightKg: number; containerType: string | null; pricedPerKg: boolean; safety: string | null; /** Units not in stock at checkout — "available on order". */ backorderQty: number }>;
 }
 
@@ -251,7 +253,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                   <span className={`text-[20px] font-semibold ${MONO}`} data-amount-value>{eur(b.total)}</span>
                   <CopyChip id="amount" value={amountPlain} label={t("copyAmount")} done={t("copied")} copy={copy} copied={copied} />
                 </div>
-                <p className="m-0 mt-2 text-[12px] leading-[1.5] text-slate-600 dark:text-slate-300">{t("amountHint")}</p>
+                <p className="m-0 mt-2 text-[12px] leading-[1.5] text-slate-600 dark:text-slate-300">{b.deliverySeparate ? tCart("deliverySeparateNote") : t("amountHint")}</p>
               </div>
             </div>
 
@@ -381,12 +383,27 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                 {[
                   { k: "subtotal", label: tCart("subtotal"), v: b.subtotal },
                   ...(b.deposit > 0 ? [{ k: "deposit", label: tCart("cylinderDeposit"), v: b.deposit }] : []),
-                  { k: "shipping", label: tCart("estimatedShipping"), v: b.shipping },
-                  { k: "vat", label: tCart("vat20"), v: b.vat },
+                  ...(b.deposit === 0 && b.taxInclusive ? [{ k: "deposit", label: tCart("cylinderDeposit"), v: 0, note: tCart("noDeposit") }] : []),
+                  { k: "shipping", label: tCart("estimatedShipping"), v: b.shipping, separate: b.deliverySeparate },
+                  {
+                    k: "vat",
+                    label:
+                      order.vatTreatment === "EU_B2B" ? tCart("vatEuB2b") : order.vatTreatment === "EXPORT" ? t("vatExport") : t("vatRate", { rate: b.vatRatePercent }),
+                    v: b.vat,
+                  },
                 ].map((r) => (
                   <div key={r.k} className="flex items-baseline justify-between gap-3" data-breakdown={r.k}>
-                    <dt className="text-slate-600 dark:text-ink-muted">{r.label}</dt>
-                    <dd className="m-0 font-semibold tabular-nums">{eur(r.v)}</dd>
+                    <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{r.label}</dt>
+                    <dd className="m-0 max-w-[60%] flex-none text-right font-semibold tabular-nums">
+                      {"separate" in r && r.separate ? (
+                        <span className="font-normal text-slate-600 dark:text-ink-muted" data-delivery-separate>{tCart("deliverySeparate")}</span>
+                      ) : (
+                        <>
+                          {eur(r.v)}
+                          {"note" in r && r.note && <span className="font-normal text-slate-600 dark:text-ink-muted"> ({r.note})</span>}
+                        </>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -394,6 +411,11 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                 <span className="text-[15px] font-semibold">{tCart("total")}</span>
                 <span className="text-[26px] font-semibold tracking-[-.04em] tabular-nums" data-success-total>{eur(b.total)}</span>
               </div>
+              {b.deliverySeparate && (
+                <p className="m-0 mt-2 text-[12.5px] leading-snug text-slate-600 dark:text-ink-muted" data-delivery-note>
+                  {tCart("deliverySeparateNote")}
+                </p>
+              )}
 
               {order.shippingAddress && (
                 <div className="mt-4 border-t border-slate-900/[.08] pt-3.5 dark:border-white/[.08]" data-success-address>

@@ -67,6 +67,8 @@ export interface StoreProduct {
   quoteOnly: boolean;
   /** Days while on order (Product.leadTimeDays); null → the shop default. */
   leadTimeDays: number | null;
+  /** Final tax-inclusive cylinder price: VAT inside (when it applies), no deposit; ADR freight paid at checkout (Product.taxInclusive, lib/cart). */
+  taxInclusive: boolean;
   /** Catalog category slug: cylinders | blends | equipment | recovery. */
   category: string;
   /** Link to this product's detail page: `/products/<db id>`. */
@@ -97,6 +99,7 @@ function toStoreProduct(product: {
   priceEstimated?: boolean;
   quoteOnly?: boolean;
   leadTimeDays?: number | null;
+  taxInclusive?: boolean;
 }): StoreProduct {
   const type = refrigerantTypeOf(product.name);
   const category = product.category ?? "cylinders";
@@ -115,7 +118,8 @@ function toStoreProduct(product: {
     pricedPerKg,
     inStock: product.inStock,
     stockQuantity: product.stockQuantity ?? 0,
-    cylinderDeposit: product.cylinderDeposit == null ? 0 : Number(product.cylinderDeposit),
+    // Tax-inclusive (lib/cart): no separate deposit, so the storefront shows and charges none.
+    cylinderDeposit: product.taxInclusive || product.cylinderDeposit == null ? 0 : Number(product.cylinderDeposit),
     gwpClass: product.gwpClass,
     purity: product.purity == null ? null : Number(product.purity),
     gwp: product.gwp ?? null,
@@ -134,6 +138,7 @@ function toStoreProduct(product: {
     priceEstimated: Boolean(product.priceEstimated) && product.pricePerKg > 0,
     quoteOnly: Boolean(product.quoteOnly),
     leadTimeDays: product.leadTimeDays ?? null,
+    taxInclusive: Boolean(product.taxInclusive),
     category,
     // The database id straight through: /products/[id] looks this row up by
     // it. This once pointed at /product/[id], a second PDP built over the

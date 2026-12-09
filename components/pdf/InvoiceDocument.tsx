@@ -26,6 +26,8 @@ export interface InvoiceLine {
   unitPrice: number;
   /** quantity × unitPrice. */
   lineTotal: number;
+  /** Decimals for the unit price (an all-in line's net unit can need 4 so that qty × unit = line). */
+  unitDecimals?: number;
 }
 
 export interface InvoiceDocumentData {
@@ -57,6 +59,12 @@ export interface InvoiceDocumentData {
   shipping: number;
   vat: number;
   vatRatePercent: number;
+  /** lib/vat treatment frozen on the order (null on older orders: plain "VAT 20%"). */
+  vatTreatment?: string | null;
+  /** All lines tax-inclusive: the cylinder price is final (VAT inside), no deposit. */
+  taxInclusive?: boolean;
+  /** Tax-inclusive basket: ADR delivery is not on this invoice — arranged and billed separately. */
+  deliverySeparate?: boolean;
   /** What the customer was actually charged. Everything above sums to this. */
   total: number;
   currency: string;
@@ -200,12 +208,12 @@ function makeStyles(family?: string) {
 }
 
 /** Fixed locale on purpose: an invoice is a record, not a localized view. */
-function money(value: number, currency: string): string {
+function money(value: number, currency: string, decimals = 2): string {
   return new Intl.NumberFormat("en-IE", {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: decimals,
   }).format(value);
 }
 
@@ -251,7 +259,7 @@ export default function InvoiceDocument({
   const {
     invoiceNumber, issuedAt, dueDate, orderNumber, status,
     seller, buyer, lines, subtotal, deposit, depositUnits,
-    shipping, vat, vatRatePercent, total, currency,
+    shipping, vat, vatRatePercent, total, currency, vatTreatment, taxInclusive, deliverySeparate,
   } = data;
 
   return (
@@ -312,7 +320,7 @@ export default function InvoiceDocument({
                 </Text>
               </View>
               <Text style={[styles.num, styles.colQty]}>{line.quantity}</Text>
-              <Text style={[styles.num, styles.colUnit]}>{money(line.unitPrice, currency)}</Text>
+              <Text style={[styles.num, styles.colUnit]}>{money(line.unitPrice, currency, line.unitDecimals ?? 2)}</Text>
               <Text style={[styles.num, styles.colTotal]}>{money(line.lineTotal, currency)}</Text>
             </View>
           ))}
@@ -343,8 +351,13 @@ export default function InvoiceDocument({
             {deposit > 0 ? (
               <TotalRow label="Cylinder deposit" value={deposit} currency={currency} styles={styles} />
             ) : null}
-            <TotalRow label="Shipping" value={shipping} currency={currency} styles={styles} />
-            <TotalRow label={`VAT ${vatRatePercent}%`} value={vat} currency={currency} styles={styles} />
+            {deliverySeparate ? null : <TotalRow label="Shipping (ADR)" value={shipping} currency={currency} styles={styles} />}
+            <TotalRow
+              label={vatTreatment === "EU_B2B" ? "VAT 0% (intra-Community supply)" : vatTreatment === "EXPORT" ? "VAT 0% (export)" : `VAT ${vatRatePercent}%`}
+              value={vat}
+              currency={currency}
+              styles={styles}
+            />
 
             <View style={styles.grandRule} />
             <View style={styles.grandRow}>
@@ -358,11 +371,38 @@ export default function InvoiceDocument({
         {status === "CANCELLED" ? <Text style={styles.paidStamp}>CANCELLED</Text> : null}
 
         <View style={styles.note}>
+          {/* The legal basis a 0% invoice must state (Directive 2006/112/EC; Bulgarian VAT Act, ZDDS). */}
+          {vatTreatment === "EU_B2B" ? (
+            <Text style={{ marginBottom: 5 }}>
+              <Text style={styles.noteStrong}>VAT exemption.</Text> Intra-Community supply of goods, exempt
+              under Art. 138(1) of Directive 2006/112/EC and Art. 53(1) of the Bulgarian VAT Act. Reverse
+              charge: VAT is accounted for by the customer{buyer.vatId ? ` (VAT ID ${buyer.vatId})` : ""} in
+              the Member State of arrival.
+            </Text>
+          ) : vatTreatment === "EXPORT" ? (
+            <Text style={{ marginBottom: 5 }}>
+              <Text style={styles.noteStrong}>VAT exemption.</Text> Export of goods outside the EU, exempt
+              under Art. 146(1) of Directive 2006/112/EC and Art. 28 of the Bulgarian VAT Act.
+            </Text>
+          ) : null}
+          {deposit > 0 ? (
           <Text>
             <Text style={styles.noteStrong}>Cylinder deposit.</Text> Cylinders remain the property of{" "}
             {seller.name}. The deposit shown above is refundable in full when the cylinders are
             returned undamaged; it is not consideration for a supply of goods and carries no VAT.
           </Text>
+          ) : taxInclusive ? (
+            <Text>
+              <Text style={styles.noteStrong}>Final cylinder price.</Text> The cylinder price is the final handover
+              price (VAT included where it applies, shown net above); no cylinder deposit is charged.
+            </Text>
+          ) : null}
+          {deliverySeparate ? (
+            <Text style={{ marginTop: 5 }}>
+              <Text style={styles.noteStrong}>ADR delivery.</Text> Not included in this invoice — ADR delivery is
+              arranged and billed separately after order confirmation.
+            </Text>
+          ) : null}
           {dueDate ? (
             <Text style={{ marginTop: 5 }}>
               <Text style={styles.noteStrong}>Payment.</Text> Due by {dueDate}. Please quote invoice{" "}

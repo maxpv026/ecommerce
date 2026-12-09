@@ -56,7 +56,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
     select: {
       id: true,
       orderNumber: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true,
       createdAt: true,
       estimatedDelivery: true,
       shippingAddress: true,
@@ -76,7 +76,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
           id: true,
           quantity: true,
           backorderQty: true,
-          priceAtPurchase: true,
+          priceAtPurchase: true, taxInclusive: true,
           depositAtPurchase: true,
           weightKgAtPurchase: true,
           product: { select: { sku: true, name: true, weight: true, gwpClass: true, containerType: true, category: true } },
@@ -86,8 +86,8 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
   });
   if (!order) notFound();
 
-  const lines = order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) }));
-  const breakdown = orderBreakdown(lines, Number(order.totalAmount));
+  const lines = order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive }));
+  const breakdown = orderBreakdown(lines, Number(order.totalAmount), { vatRate: order.vatRate, shippingAmount: order.shippingAmount });
   const bank = bankTransferDetails();
   const payload = epcPayload(bank, breakdown.total, order.orderNumber);
 
@@ -104,6 +104,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
     reported: order.paymentReportedAt ? { at: order.paymentReportedAt.toISOString(), reference: order.paymentReportedRef } : null,
     invoice: order.invoice ? { id: order.invoice.id, number: order.invoice.invoiceNumber } : null,
     breakdown,
+    vatTreatment: order.vatTreatment,
     items: order.items.map((i) => ({
       id: i.id,
       name: i.product.name,

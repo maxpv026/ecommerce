@@ -390,7 +390,14 @@
     "lineStockLimit": "Only {count} in stock",
     "cartRemovedTitle": "No longer available",
     "cartRemovedBody": "{items}: no longer sold. Remove it to continue.",
-    "fgasAtCheckout": "F-Gas refrigerants: you’ll add your certificate at checkout — a photo, a PDF or via WhatsApp."
+    "fgasAtCheckout": "F-Gas refrigerants: you’ll add your certificate at checkout — a photo, a PDF or via WhatsApp.",
+    "vatEuB2b": "0% VAT — EU B2B reverse charge",
+    "vatNote": "0% VAT for EU companies with a valid VAT ID; local VAT applies only to domestic/non-VAT orders at checkout.",
+    "vatNoteAllIn": "0% VAT for EU companies with a valid VAT ID. For domestic or non-VAT orders, 20% VAT is already included in the cylinder price — it stays 329,00 €.",
+    "checkoutReassure": "No payment required now — your order is reserved until the F-Gas check and invoice.",
+    "deliverySeparate": "Arranged & paid separately (not included)",
+    "noDeposit": "no deposit",
+    "deliverySeparateNote": "ADR delivery is arranged and paid separately after order confirmation — it is not included in the 329,00 € cylinder total."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -785,7 +792,14 @@
     "guestEmailNote": "We’ve emailed the confirmation to {email}. Keep that email — its link brings you back to this order.",
     "status_fgas": "F-Gas certificate check",
     "reserveCta": "Reserve order",
-    "reserveNote": "Nothing to pay yet: we check your F-Gas certificate, then email the invoice with the bank details."
+    "reserveNote": "Nothing to pay yet: we check your F-Gas certificate, then email the invoice with the bank details.",
+    "vatExport": "0% VAT — export outside the EU",
+    "vatRate": "VAT {rate}%",
+    "vatHintVies": "Your VAT ID is checked in the EU VIES register when you place the order.",
+    "vatHintAddId": "Add your EU VAT ID (company) for 0% VAT.",
+    "vatHintExport": "Delivery outside the EU: no EU VAT.",
+    "vatHintDomestic": "Delivery in Bulgaria: 20% VAT applies.",
+    "countryPlaceholder": "Select country"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1048,7 +1062,9 @@
     "bulkImportShort": "Import BOM / CSV",
     "viewTableShort": "Table",
     "priceEstimated": "Est. EU B2B market price",
-    "requestQuote": "Request quote"
+    "requestQuote": "Request quote",
+    "finalPriceLine": "Final price per cylinder (incl. VAT) · 0% VAT EU Reverse Charge with VAT ID · ADR delivery quoted & paid separately",
+    "finalPriceShort": "incl. VAT · ADR delivery paid separately"
   },
   "ProductDetail": {
     "crumbRoot": "Product List",
@@ -2433,7 +2449,9 @@
     "ledgerTotal": "Total",
     "ledgerDepositNote": "The cylinder deposit is VAT-exempt and refunded in full when the cylinders are returned undamaged.",
     "badgeSecurity": "Security",
-    "reasonSecurity": "Security emails about your account are always sent, whatever your notification preferences."
+    "reasonSecurity": "Security emails about your account are always sent, whatever your notification preferences.",
+    "ledgerFreightSeparate": "Arranged & paid separately",
+    "ledgerDeliveryNote": "ADR delivery is arranged and billed separately after order confirmation — it is not included in this total."
   },
   "OtpEmail": {
     "subjectTail": "your My Energy verification code",

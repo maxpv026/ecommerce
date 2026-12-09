@@ -390,7 +390,14 @@
     "lineStockLimit": "Na stanie tylko {count}",
     "cartRemovedTitle": "Już niedostępne",
     "cartRemovedBody": "{items}: nie jest już w ofercie. Usuń pozycję, aby kontynuować.",
-    "fgasAtCheckout": "Czynniki F-Gas: certyfikat dodasz przy składaniu zamówienia — jako zdjęcie, PDF lub przez WhatsApp."
+    "fgasAtCheckout": "Czynniki F-Gas: certyfikat dodasz przy składaniu zamówienia — jako zdjęcie, PDF lub przez WhatsApp.",
+    "vatEuB2b": "0% VAT — UE B2B, odwrotne obciążenie",
+    "vatNote": "0% VAT dla firm z UE z ważnym numerem VAT UE; lokalny VAT dotyczy tylko zamówień krajowych / bez numeru VAT przy składaniu zamówienia.",
+    "vatNoteAllIn": "0% VAT dla firm z UE z ważnym numerem VAT UE. Przy zamówieniach krajowych lub bez numeru VAT 20% VAT jest już wliczone w cenę butli — pozostaje 329,00 €.",
+    "checkoutReassure": "Teraz nic nie płacisz — zamówienie jest zarezerwowane do weryfikacji F-Gas i wystawienia faktury.",
+    "deliverySeparate": "Ustalana i opłacana osobno (nie wliczona)",
+    "noDeposit": "bez kaucji",
+    "deliverySeparateNote": "Dostawa ADR jest ustalana i opłacana osobno po potwierdzeniu zamówienia — nie jest wliczona w cenę butli 329,00 €."
   },
   "FgasModal": {
     "poweredBy": "ZGODNOŚĆ Z ROZPORZĄDZENIEM UE 2024/573",
@@ -785,7 +792,14 @@
     "guestEmailNote": "Wysłaliśmy potwierdzenie na {email}. Zachowaj tę wiadomość — jej link prowadzi do tego zamówienia.",
     "status_fgas": "Weryfikacja certyfikatu F-Gas",
     "reserveCta": "Zarezerwuj zamówienie",
-    "reserveNote": "Na razie nic nie płacisz: sprawdzimy certyfikat F-Gas i wyślemy fakturę z danymi do przelewu."
+    "reserveNote": "Na razie nic nie płacisz: sprawdzimy certyfikat F-Gas i wyślemy fakturę z danymi do przelewu.",
+    "vatExport": "0% VAT — eksport poza UE",
+    "vatRate": "VAT {rate}%",
+    "vatHintVies": "Twój numer VAT sprawdzimy w rejestrze UE VIES przy składaniu zamówienia.",
+    "vatHintAddId": "Podaj numer VAT UE firmy, aby uzyskać 0% VAT.",
+    "vatHintExport": "Dostawa poza UE: bez VAT UE.",
+    "vatHintDomestic": "Dostawa w Bułgarii: obowiązuje 20% VAT.",
+    "countryPlaceholder": "Wybierz kraj"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1048,7 +1062,9 @@
     "bulkImportShort": "Importuj BOM / CSV",
     "viewTableShort": "Tabela",
     "priceEstimated": "Szac. cena rynkowa B2B w UE",
-    "requestQuote": "Zapytaj o wycenę"
+    "requestQuote": "Zapytaj o wycenę",
+    "finalPriceLine": "Cena końcowa za butlę (z VAT) · 0% VAT – odwrotne obciążenie w UE z numerem VAT · Dostawa ADR wyceniana i opłacana osobno",
+    "finalPriceShort": "z VAT · dostawa ADR płatna osobno"
   },
   "ProductDetail": {
     "crumbRoot": "Lista produktów",
@@ -2434,7 +2450,9 @@
     "ledgerDepositNote": "Kaucja za butle jest zwolniona z VAT i zwracana w całości po zwrocie nieuszkodzonych butli.",
     "badgeSecurity": "Bezpieczeństwo",
     "reasonSecurity": "E-maile dotyczące bezpieczeństwa Twojego konta są zawsze wysyłane, niezależnie od preferencji powiadomień.",
-    "ledgerDeposit": "Kaucja za zwrotną butlę ({count, plural, one {# butla} few {# butle} many {# butli} other {# butli}})"
+    "ledgerDeposit": "Kaucja za zwrotną butlę ({count, plural, one {# butla} few {# butle} many {# butli} other {# butli}})",
+    "ledgerFreightSeparate": "Ustalana i opłacana osobno",
+    "ledgerDeliveryNote": "Dostawa ADR jest ustalana i fakturowana osobno po potwierdzeniu zamówienia — nie jest wliczona w tę kwotę."
   },
   "OtpEmail": {
     "subjectTail": "Twój kod weryfikacyjny My Energy",

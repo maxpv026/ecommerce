@@ -54,7 +54,7 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
     select: {
       id: true,
       orderNumber: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true, buyerVatNumber: true,
       status: true,
       paymentStatus: true,
       paymentReportedAt: true,
@@ -67,14 +67,15 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
       customerNote: true,
       createdAt: true,
       user: { select: { name: true, email: true, companyName: true, vatNumber: true, countryCode: true, preferredFulfilment: true } },
-      items: { select: { quantity: true, backorderQty: true, priceAtPurchase: true, depositAtPurchase: true, weightKgAtPurchase: true, product: { select: { name: true, category: true } } } },
+      items: { select: { quantity: true, backorderQty: true, priceAtPurchase: true, taxInclusive: true, depositAtPurchase: true, weightKgAtPurchase: true, product: { select: { name: true, category: true } } } },
       invoice: { select: { invoiceNumber: true } },
     },
   });
   if (!o) return null;
   const b = orderBreakdown(
-    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-    Number(o.totalAmount)
+    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(o.totalAmount),
+    { vatRate: o.vatRate, shippingAmount: o.shippingAmount }
   );
   const stage = stageOf(o.shipmentStage, o.status);
   const paid = o.paymentStatus === "PAID";
@@ -90,7 +91,11 @@ export async function orderCard(orderId: string, heading?: string): Promise<{ te
     ...(u.companyName || u.vatNumber ? [`🏢 ${esc([u.companyName, u.vatNumber ? `VAT ${u.vatNumber}` : null].filter(Boolean).join(" · "))}`] : []),
     "",
     `💶 Разом: <b>${eur(b.total)}</b>`,
-    `   Товари ${eur(b.subtotal)} · застава ${eur(b.deposit)} · ADR-доставка ${eur(b.shipping)} · ПДВ ${eur(b.vat)}`,
+    `   Товари ${eur(b.subtotal)} · застава ${eur(b.deposit)} · ADR-доставка ${b.deliverySeparate ? "окремо" : eur(b.shipping)} · ПДВ ${eur(b.vat)}`,
+    ...(o.vatTreatment ? [`🧾 ПДВ ${b.vatRatePercent}% · ${esc(VAT_UK[o.vatTreatment] ?? o.vatTreatment)}${o.buyerVatNumber ? ` · <code>${esc(o.buyerVatNumber)}</code>` : ""}${o.vatCheck === "VALID" ? " · VIES ✅" : ""}`] : []),
+    ...(b.deliverySeparate ? ["🚚 ADR-доставка <b>не входить</b> у суму — узгодити й виставити рахунок окремо після підтвердження."] : []),
+    // VIES didn't answer at checkout: 0% was applied provisionally (lib/vat) — confirm before the invoice is relied on.
+    ...(o.vatCheck === "UNAVAILABLE" ? ["⚠️ <b>VIES недоступний під час оформлення</b> — 0% ПДВ застосовано попередньо. Перевірте VAT ID у VIES."] : []),
     "",
     "🧪 Позиції:",
     ...o.items.map((i) => ` • ${esc(i.product.name)} — ${GAS.has(i.product.category ?? "") ? kg(Number(i.weightKgAtPurchase)) : "шт."} × ${i.quantity} = ${eur(Number(i.priceAtPurchase) * i.quantity)}${i.backorderQty > 0 ? ` · 📦 під замовлення: <b>${i.backorderQty}</b>` : ""}`),
@@ -168,6 +173,8 @@ export function shipTarget(code: ShipCode) {
   const method = methodOf(carrier);
   return { carrier, method, stage: method === "PICKUP" ? ("READY_FOR_PICKUP" as const) : ("DISPATCHED" as const), needsTracking: method === "DHL" };
 }
+
+const VAT_UK: Record<string, string> = { DOMESTIC: "Болгарія (внутрішній)", EU_B2B: "ЄС B2B, внутрішньоспільнотна поставка (Art. 138)", EU_NO_VAT_ID: "ЄС без дійсного VAT ID", EXPORT: "експорт за межі ЄС" };
 
 // ── F-Gas review ──
 

@@ -390,7 +390,14 @@
     "lineStockLimit": "Skladem jen {count}",
     "cartRemovedTitle": "Již nedostupné",
     "cartRemovedBody": "{items}: již není v nabídce. Odeberte položku, abyste mohli pokračovat.",
-    "fgasAtCheckout": "Chladiva F-Gas: certifikát přidáte v pokladně — jako fotku, PDF nebo přes WhatsApp."
+    "fgasAtCheckout": "Chladiva F-Gas: certifikát přidáte v pokladně — jako fotku, PDF nebo přes WhatsApp.",
+    "vatEuB2b": "DPH 0 % — EU B2B, přenesená daňová povinnost",
+    "vatNote": "0 % DPH pro firmy z EU s platným DIČ; místní DPH se uplatní jen u tuzemských objednávek / bez DIČ v pokladně.",
+    "vatNoteAllIn": "0 % DPH pro firmy z EU s platným DIČ. U tuzemských objednávek nebo bez DIČ je 20 % DPH už v ceně lahve — zůstává 329,00 €.",
+    "checkoutReassure": "Teď nic neplatíte — objednávka je rezervována do ověření F-Gas a vystavení faktury.",
+    "deliverySeparate": "Sjednává se a platí zvlášť (není zahrnuto)",
+    "noDeposit": "bez zálohy",
+    "deliverySeparateNote": "Doprava ADR se sjednává a platí zvlášť po potvrzení objednávky — není zahrnuta v ceně lahve 329,00 €."
   },
   "FgasModal": {
     "poweredBy": "KONTROLA SOULADU EU 2024/573",
@@ -785,7 +792,14 @@
     "guestEmailNote": "Potvrzení jsme poslali na {email}. E-mail si uschovejte — jeho odkaz vás vrátí k této objednávce.",
     "status_fgas": "Ověření certifikátu F-Gas",
     "reserveCta": "Rezervovat objednávku",
-    "reserveNote": "Zatím nic neplatíte: ověříme certifikát F-Gas a pošleme fakturu s bankovními údaji."
+    "reserveNote": "Zatím nic neplatíte: ověříme certifikát F-Gas a pošleme fakturu s bankovními údaji.",
+    "vatExport": "DPH 0 % — vývoz mimo EU",
+    "vatRate": "DPH {rate} %",
+    "vatHintVies": "Vaše DIČ ověříme při objednávce v registru EU VIES.",
+    "vatHintAddId": "Pro 0 % DPH zadejte DIČ firmy v EU.",
+    "vatHintExport": "Doručení mimo EU: bez DPH EU.",
+    "vatHintDomestic": "Doručení v Bulharsku: platí DPH 20 %.",
+    "countryPlaceholder": "Vyberte zemi"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1048,7 +1062,9 @@
     "bulkImportShort": "Importovat BOM / CSV",
     "viewTableShort": "Tabulka",
     "priceEstimated": "Odhad. tržní cena B2B v EU",
-    "requestQuote": "Poptat cenu"
+    "requestQuote": "Poptat cenu",
+    "finalPriceLine": "Konečná cena za lahev (vč. DPH) · 0 % DPH – přenesená daňová povinnost v EU s DIČ · Doprava ADR se nacení a platí zvlášť",
+    "finalPriceShort": "vč. DPH · doprava ADR se platí zvlášť"
   },
   "ProductDetail": {
     "crumbRoot": "Seznam produktů",
@@ -2434,7 +2450,9 @@
     "ledgerDepositNote": "Záloha na lahev je osvobozena od DPH a je plně vrácena, pokud jsou lahve vráceny nepoškozené.",
     "badgeSecurity": "Bezpečnost",
     "reasonSecurity": "Bezpečnostní e-maily o vašem účtu jsou vždy zasílány, bez ohledu na vaše nastavení oznámení.",
-    "ledgerDeposit": "Vratná záloha na lahev ({count, plural, one {# lahev} few {# lahve} many {# lahví} other {# lahví}})"
+    "ledgerDeposit": "Vratná záloha na lahev ({count, plural, one {# lahev} few {# lahve} many {# lahví} other {# lahví}})",
+    "ledgerFreightSeparate": "Sjednává se a platí zvlášť",
+    "ledgerDeliveryNote": "Doprava ADR se sjednává a fakturuje zvlášť po potvrzení objednávky — není zahrnuta v této částce."
   },
   "OtpEmail": {
     "subjectTail": "váš ověřovací kód My Energy",

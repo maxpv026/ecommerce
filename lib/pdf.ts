@@ -104,7 +104,7 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
     where: { id: orderId },
     select: {
       orderNumber: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true, buyerVatNumber: true,
       shippingAddress: true,
       createdAt: true,
       user: { select: { name: true, email: true, companyName: true, vatNumber: true } },
@@ -112,7 +112,7 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
       items: {
         select: {
           quantity: true,
-          priceAtPurchase: true,
+          priceAtPurchase: true, taxInclusive: true,
           depositAtPurchase: true,
           product: { select: { name: true, sku: true, weight: true } },
         },
@@ -122,23 +122,37 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
 
   if (!order || !order.invoice) throw new InvoiceNotFoundError(orderId);
 
-  const lines: InvoiceLine[] = order.items.map((item) => {
-    const unitPrice = Number(item.priceAtPurchase);
+  // Tax-inclusive lines (lib/cart) carry their FINAL price; the invoice shows them
+  // net. Net is taken on the tax-inclusive total (as checkout did) and spread over
+  // the lines, the last absorbing any cent, so Σ lines = the goods subtotal.
+  const rate = order.vatRate === null ? null : Number(order.vatRate);
+  const inclusiveGross = order.items.filter((i) => i.taxInclusive).reduce((n, i) => n + Number(i.priceAtPurchase) * i.quantity, 0);
+  let inclusiveNetLeft = rate === null ? 0 : round(round(inclusiveGross) / (1 + rate));
+  const lastInclusive = order.items.map((i) => i.taxInclusive).lastIndexOf(true);
+  const lines: InvoiceLine[] = order.items.map((item, index) => {
+    const gross = Number(item.priceAtPurchase);
+    if (item.taxInclusive && rate !== null) {
+      const lineTotal = index === lastInclusive ? round(inclusiveNetLeft) : round((gross * item.quantity) / (1 + rate));
+      inclusiveNetLeft -= lineTotal;
+      const unitPrice = lineTotal / item.quantity;
+      return { name: item.product.name, sku: item.product.sku, variant: item.product.weight, quantity: item.quantity, unitPrice, lineTotal, unitDecimals: Number.isInteger(Math.round(unitPrice * 1e6) / 1e4) ? 2 : 4 };
+    }
     return {
       name: item.product.name,
       sku: item.product.sku,
       variant: item.product.weight,
       quantity: item.quantity,
-      unitPrice,
-      lineTotal: round(unitPrice * item.quantity),
+      unitPrice: gross,
+      lineTotal: round(gross * item.quantity),
     };
   });
 
   // Goods, deposit, freight and VAT recovered from the frozen total — the
   // same function the order page uses, so the two always agree to the cent.
-  const { subtotal, deposit, depositUnits, shipping, vat, vatRatePercent, total } = orderBreakdown(
-    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-    Number(order.totalAmount)
+  const { subtotal, deposit, depositUnits, shipping, vat, vatRatePercent, total, taxInclusive, deliverySeparate } = orderBreakdown(
+    order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(order.totalAmount),
+    { vatRate: order.vatRate, shippingAmount: order.shippingAmount }
   );
 
   return {
@@ -160,7 +174,8 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
         .filter(Boolean),
       // Required on the invoice for EU cross-border B2B (reverse charge).
       // Null for buyers who have not supplied one; the template omits the line.
-      vatId: order.user.vatNumber,
+      // The VAT id the order was taxed under (lib/vat), else the account's.
+      vatId: order.buyerVatNumber ?? order.user.vatNumber,
     },
     lines,
     subtotal,
@@ -169,6 +184,9 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
     shipping,
     vat,
     vatRatePercent,
+    vatTreatment: order.vatTreatment,
+    taxInclusive,
+    deliverySeparate,
     total,
     currency: "EUR",
   };

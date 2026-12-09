@@ -24,6 +24,8 @@ import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import FgasDocumentPicker, { type PickedDocument } from "./fgas/FgasDocumentPicker";
 import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
 import { hasAdminWhatsApp } from "@/lib/whatsapp";
+import { DELIVERY_COUNTRIES, countryCodeOf, countryName } from "@/lib/countries";
+import { vatTreatmentFor, type VatTreatment } from "@/lib/vat";
 
 /**
  * /checkout — step 2 of 3, in the cart's language: the single-row header
@@ -215,7 +217,22 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   // CTA (lib/adsConversions trackBeginCheckout), not here: guests are sent to
   // /auth before this page ever mounts.
   const totalLines = shownItems.map((i) => pricingLineFor(i, quote ? null : bySku.get(i.sku)));
-  const { count, subtotal, depositUnits, deposit, shipping, vat, total } = calculateCartTotals(totalLines);
+  // VAT from the delivery country + VAT id (lib/vat) — a preview: placing the
+  // order re-decides it on the server, with the EU VIES register for a
+  // foreign EU id. All-in prices keep their total; only the VAT inside moves.
+  const vatCountry = guest ? countryCodeOf(guestForm.country) : (() => {
+        const a = addresses.find((x) => x.id === addressId);
+        return countryCodeOf(a?.country) ?? countryCodeOf(a?.fullAddress?.split(",").pop() ?? null);
+      })();
+  const vatPreview = vatTreatmentFor({ country: vatCountry, vatId: guest ? guestForm.vatNumber : payer.vatNumber });
+  const { count, subtotal, depositUnits, deposit, shipping, vat, total, hasTaxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: vatPreview.rate });
+  const VAT_LABEL: Record<VatTreatment, string> = {
+    EU_B2B: tCart("vatEuB2b"),
+    EXPORT: t("vatExport"),
+    // 20% is partly inside the cylinder price and partly on the ADR freight: one VAT line, the total of both.
+    DOMESTIC: t("vatRate", { rate: 20 }),
+    EU_NO_VAT_ID: t("vatRate", { rate: 20 }),
+  };
 
   // Selection is only real if the row still exists.
   const addressSelected = guest || (addressId !== null && addresses.some((a) => a.id === addressId));
@@ -378,6 +395,26 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                           {t(`guest_${f.key}`)}
                           {"optional" in f && f.optional && <span className="ml-1 font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>}
                         </span>
+                        {f.key === "country" ? (
+                          <select
+                            value={guestForm.country}
+                            onChange={(e) => setGuestField("country", e.target.value)}
+                            autoComplete="country"
+                            aria-invalid={guestErrors.has("country")}
+                            className={`${BIG_INPUT} ${guestErrors.has("country") ? "border-red-500 ring-4 ring-red-500/15" : ""} ${guestForm.country ? "" : "text-slate-400"}`}
+                            data-guest-input="country"
+                          >
+                            <option value="">{t("countryPlaceholder")}</option>
+                            {[...DELIVERY_COUNTRIES]
+                              .map((code) => ({ code, name: countryName(code, locale) }))
+                              .sort((a, b) => a.name.localeCompare(b.name, locale))
+                              .map((c) => (
+                                <option key={c.code} value={c.code}>
+                                  {c.name}
+                                </option>
+                              ))}
+                          </select>
+                        ) : (
                         <input
                           value={guestForm[f.key]}
                           onChange={(e) => setGuestField(f.key, e.target.value.slice(0, f.key === "email" ? 254 : 200))}
@@ -388,6 +425,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                           className={`${BIG_INPUT} ${guestErrors.has(f.key) ? "border-red-500 ring-4 ring-red-500/15" : ""}`}
                           data-guest-input={f.key}
                         />
+                        )}
                       </label>
                     ))}
                   </div>
@@ -650,6 +688,12 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                     <dt className="text-slate-600 dark:text-ink-muted">{tCart("subtotal")} · {tCart("cylinderCountShort", { count })}</dt>
                     <dd className="m-0 font-semibold tabular-nums" data-summary-subtotal>{eur(subtotal)}</dd>
                   </div>
+                  {deposit === 0 && hasTaxInclusive && (
+                    <div className="flex items-baseline justify-between gap-3" data-summary-deposit="none">
+                      <dt className="text-slate-600 dark:text-ink-muted">{tCart("cylinderDeposit")}</dt>
+                      <dd className="m-0 text-right font-semibold tabular-nums">{eur(0)} <span className="font-normal text-slate-500 dark:text-ink-muted">({tCart("noDeposit")})</span></dd>
+                    </div>
+                  )}
                   {deposit > 0 && (
                     <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                       <dt className="text-slate-600 dark:text-ink-muted">
@@ -661,12 +705,21 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   )}
                   <div className="flex items-baseline justify-between gap-3">
                     <dt className="text-slate-600 dark:text-ink-muted">{tCart("estimatedShipping")}</dt>
-                    <dd className="m-0 font-semibold tabular-nums" data-summary-shipping>{shipping === 0 ? tCart("free") : eur(shipping)}</dd>
+                    <dd className="m-0 text-right font-semibold tabular-nums" data-summary-shipping>
+                      {deliverySeparate ? (
+                        <span className="font-medium text-amber-800 dark:text-amber-300" data-delivery-separate>{tCart("deliverySeparate")}</span>
+                      ) : (
+                        eur(shipping)
+                      )}
+                    </dd>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-slate-600 dark:text-ink-muted">{tCart("vat20")}</dt>
-                    <dd className="m-0 font-semibold tabular-nums" data-summary-vat>{eur(vat)}</dd>
+                  <div className="flex items-baseline justify-between gap-3" data-summary-vat-row={vatPreview.treatment}>
+                    <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{VAT_LABEL[vatPreview.treatment]}</dt>
+                    <dd className="m-0 flex-none font-semibold tabular-nums" data-summary-vat>{eur(vat)}</dd>
                   </div>
+                  <p className="m-0 -mt-1 text-[11.5px] leading-[1.45] text-slate-500 dark:text-ink-muted" data-summary-vat-hint>
+                    {vatPreview.treatment === "EU_B2B" ? t("vatHintVies") : vatPreview.treatment === "EU_NO_VAT_ID" ? t("vatHintAddId") : vatPreview.treatment === "EXPORT" ? t("vatHintExport") : t("vatHintDomestic")}
+                  </p>
                   <div className="flex items-baseline justify-between gap-3" data-summary-payment="bank_transfer">
                     <dt className="text-slate-600 dark:text-ink-muted">{tCart("paymentMethodTitle")}</dt>
                     <dd className="m-0 text-right font-semibold">{t("bankTransferShort")}</dd>

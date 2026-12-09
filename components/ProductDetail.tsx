@@ -498,7 +498,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       >
                         {priced ? eur(unitPrice) : tProducts("priceOnRequest")}
                       </span>
-                      {priced && <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>}
+                      {priced && !product.taxInclusive && <span className="whitespace-nowrap text-[12.5px] font-medium text-slate-500 dark:text-ink-muted">{tProducts("exVatShort")}</span>}
                       {priced && product.pricedPerKg && (
                         <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-600 dark:text-slate-300" data-per-kg>
                           · {tProducts("cardPerKg", { amount: eur(unitPerKg) })}
@@ -507,12 +507,18 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-x-1.5 text-[12px] leading-[1.45] text-slate-500 dark:text-ink-muted">
                       <span className="whitespace-nowrap" data-pack-label>{packOf(product)}</span>
-                      {product.cylinderDeposit > 0 && (
+                      {product.cylinderDeposit > 0 && !product.taxInclusive && (
                         <span className="whitespace-nowrap text-emerald-700 tabular-nums dark:text-emerald-400" data-pdp-deposit>
                           · {tProducts("depositLine", { amount: eur(product.cylinderDeposit) })}
                         </span>
                       )}
                     </div>
+                    {/* Tax-inclusive price (lib/cart): the same final cylinder price for every buyer — 0% VAT for an EU company, VAT inside it otherwise; ADR freight is paid at checkout. */}
+                    {priced && product.taxInclusive && (
+                      <p className="m-0 mt-1.5 text-[13px] font-semibold leading-[1.45] text-emerald-800 dark:text-emerald-300" data-price-all-in>
+                        {tProducts("finalPriceLine")}
+                      </p>
+                    )}
                     {/* Phones get the one-line label (the sentence wraps and pushes "Request quote" under the fold on an iPhone SE). */}
                     {product.priceEstimated && (
                       <p className="m-0 mt-1.5 text-[11.5px] leading-[1.45] text-amber-700 max-md:mt-1 max-md:leading-[1.3] dark:text-amber-300" data-price-estimated>
@@ -1013,7 +1019,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 {priced ? eur(unitPrice * shownQty) : tProducts("priceOnRequest")}
               </div>
               <div className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums dark:text-ink-muted">
-                {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder", { days: leadTimeOf(product) }) : tProducts("exVatShort")}
+                {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder", { days: leadTimeOf(product) }) : product.taxInclusive ? tProducts("finalPriceShort") : tProducts("exVatShort")}
               </div>
             </div>
             {isAvailable ? (

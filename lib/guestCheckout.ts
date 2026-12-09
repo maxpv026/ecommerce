@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { isValidCompanyId } from "@/lib/profilePrefs";
+import { countryCodeOf, countryName } from "@/lib/countries";
 
 /**
  * Guest checkout: an order without signing in.
@@ -76,6 +77,9 @@ export async function resolveGuestBuyer(d: GuestDetailsValue, locale: string): P
         select: { id: true },
       });
 
+  // The checkout sends an ISO code (its country list); the address keeps the readable English name.
+  const code = countryCodeOf(d.country);
+  const country = code ? countryName(code, "en") : d.country;
   const address = await prisma.address.create({
     data: {
       userId: user.id,
@@ -84,9 +88,9 @@ export async function resolveGuestBuyer(d: GuestDetailsValue, locale: string): P
       street: d.street,
       postalCode: d.postalCode,
       city: d.city,
-      country: d.country,
+      country,
       phone: d.phone,
-      fullAddress: `${d.street}, ${d.postalCode} ${d.city}, ${d.country}`,
+      fullAddress: `${d.street}, ${d.postalCode} ${d.city}, ${country}`,
       kind: "SHIPPING",
     },
     select: { id: true },

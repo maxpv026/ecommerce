@@ -38,13 +38,13 @@ async function loadOrders(range: AccountingRange) {
       status: true,
       paymentStatus: true,
       paidAt: true,
-      totalAmount: true,
+      totalAmount: true, vatRate: true, shippingAmount: true, vatTreatment: true, vatCheck: true,
       userId: true,
       user: { select: { name: true, email: true, companyName: true, vatNumber: true } },
       items: {
         select: {
           quantity: true,
-          priceAtPurchase: true,
+          priceAtPurchase: true, taxInclusive: true,
           weightKgAtPurchase: true,
           depositAtPurchase: true,
           co2eKg: true,
@@ -58,8 +58,9 @@ type OrderRows = Awaited<ReturnType<typeof loadOrders>>;
 
 const breakdownOf = (o: OrderRows[number]) =>
   orderBreakdown(
-    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-    Number(o.totalAmount)
+    o.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+    Number(o.totalAmount),
+    { vatRate: o.vatRate, shippingAmount: o.shippingAmount }
   );
 
 // ── 1. Product turnover ──────────────────────────────────────────────────

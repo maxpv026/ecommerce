@@ -113,6 +113,8 @@ export interface PrepareOrderOptions {
    * refusing it with FGAS_UNVERIFIED / FGAS_EXPIRED.
    */
   allowPendingFgas?: boolean;
+  /** The basket's VAT rate (lib/vat vatTreatmentFor). Omitted: the flat VAT_RATE. */
+  vatRate?: number;
 }
 
 /**
@@ -180,7 +182,7 @@ export async function prepareOrder(
   rawInput: unknown,
   options: PrepareOrderOptions = {}
 ): Promise<Result<OrderDraft>> {
-  const { useAccountCertificate = true, allowPendingFgas = false } = options;
+  const { useAccountCertificate = true, allowPendingFgas = false, vatRate } = options;
   if (!userId) return { ok: false, code: "UNAUTHENTICATED" };
 
   const parsed = OrderRequest.safeParse(rawInput);
@@ -293,8 +295,11 @@ export async function prepareOrder(
       pricePerKg: l.product.pricePerKg,
       weightKg: l.product.weightKg,
       qty: l.qty,
-      deposit: Number(l.product.cylinderDeposit),
-    }))
+      // Tax-inclusive: no separate deposit (lib/cart).
+      deposit: l.product.taxInclusive ? 0 : Number(l.product.cylinderDeposit),
+      taxInclusive: l.product.taxInclusive,
+    })),
+    { vatRate }
   );
 
   return { ok: true, value: { userId, addressId, address, lines, totals, quoteId, authorizingCertificate, fgasVerification } };
@@ -334,7 +339,14 @@ export async function commitOrder(
     declarationAt?: Date | null;
     /** The secret link token (lib/orderFgas newLinkToken). */
     uploadToken?: string | null;
-  } = {}
+  } = {},
+  /** The VAT decision this order is taxed under (lib/vat), frozen on the order. */
+  vat: {
+    treatment: string;
+    country: string | null;
+    vatId: string | null;
+    check: "VALID" | "INVALID" | "UNAVAILABLE" | null;
+  } | null = null
 ): Promise<Result<{ id: string; orderNumber: string; totalAmount: number }>> {
   const totalAmount = payment.totalAmount ?? draft.totals.total;
   const shippingAddress = formatDeliveryAddress(draft.address);
@@ -388,6 +400,10 @@ export async function commitOrder(
                 : {}),
             ...(draft.fgasVerification ? { fgasDeclarationAt: fgas.declarationAt ?? null } : {}),
             ...(fgas.uploadToken ? { fgasUploadToken: fgas.uploadToken } : {}),
+            // The VAT snapshot: rate, treatment and freight, so lib/orderTotals reproduces these totals exactly.
+            vatRate: draft.totals.vatRate,
+            shippingAmount: draft.totals.shipping,
+            ...(vat ? { vatTreatment: vat.treatment, buyerCountry: vat.country, buyerVatNumber: vat.vatId, vatCheck: vat.check, vatCheckedAt: vat.check ? new Date() : null } : {}),
             items: {
               create: draft.lines.map(({ product, qty }) => ({
                 productId: product.id,
@@ -396,7 +412,9 @@ export async function commitOrder(
                 priceAtPurchase: cylinderGasPrice(product.pricePerKg, product.weightKg),
                 pricePerKgAtPurchase: product.pricePerKg,
                 weightKgAtPurchase: product.weightKg,
-                depositAtPurchase: product.cylinderDeposit,
+                // Tax-inclusive: the price is final (VAT inside), no deposit.
+                depositAtPurchase: product.taxInclusive ? 0 : product.cylinderDeposit,
+                taxInclusive: product.taxInclusive,
                 // Carbon footprint, frozen the same way the price is. Equipment
                 // has no GWP, so it records null and contributes nothing —
                 // deliberately not 0, which would be indistinguishable from

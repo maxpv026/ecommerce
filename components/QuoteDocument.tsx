@@ -28,6 +28,7 @@ export interface QuoteSeller {
  */
 export default function QuoteDocument({ quote, seller }: { quote: QuoteView; seller: QuoteSeller }) {
   const t = useTranslations("Quotes");
+  const tCart = useTranslations("Cart");
   const format = useFormatter();
   const router = useRouter();
   const items = useCartStore((s) => s.items);
@@ -233,8 +234,8 @@ export default function QuoteDocument({ quote, seller }: { quote: QuoteView; sel
               <dt className="text-slate-600 dark:text-slate-400">{t("subtotal")}</dt>
               <dd className="m-0 text-right tabular-nums">{eur(quote.subtotal)}</dd>
               <dt className="text-slate-600 dark:text-slate-400">{t("shipping")}</dt>
-              <dd className="m-0 text-right tabular-nums">{quote.shippingAmount > 0 ? eur(quote.shippingAmount) : t("shippingFree")}</dd>
-              <dt className="text-slate-600 dark:text-slate-400">{t("vat", { pct: Math.round(VAT_RATE * 100) })}</dt>
+              <dd className="m-0 text-right tabular-nums">{quote.shippingAmount > 0 ? eur(quote.shippingAmount) : tCart("deliverySeparate")}</dd>
+              <dt className="text-slate-600 dark:text-slate-400">{t("vat", { pct: quote.vatAmount > 0 ? Math.round(VAT_RATE * 100) : 0 })}</dt>
               <dd className="m-0 text-right tabular-nums">{eur(quote.vatAmount)}</dd>
               <dt className="text-slate-600 dark:text-slate-400">{t("deposit")}</dt>
               <dd className="m-0 text-right tabular-nums">{eur(quote.depositTotal)}</dd>

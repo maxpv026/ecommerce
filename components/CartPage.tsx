@@ -211,7 +211,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   // figures — the ones checkout will charge for it.
   const quote = hydrated ? cartQuote : null;
   const totalLines = shownItems.map((i) => pricingLineFor(i, quote ? null : bySku.get(i.sku)));
-  const { count, subtotal, depositUnits, deposit, shipping, vat, total } = calculateCartTotals(totalLines);
+  // The cart can't know who is buying, so it shows the EU B2B case — 0% VAT
+  // (intra-Community supply with a valid VAT id). Checkout applies the real
+  // treatment from the delivery country + VAT id (lib/vat); tax-inclusive
+  // prices stay the same either way, only the VAT inside them changes. A
+  // tax-inclusive basket carries no freight line: ADR delivery is arranged
+  // and billed separately (deliverySeparate) — and the row says so.
+  const { count, subtotal, depositUnits, deposit, shipping, vat, total, taxInclusive, hasTaxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: 0 });
 
   // This line's footprint, from the catalog GWP: net kg × qty × GWP.
   const lineCo2eT = (item: { qty: number }, product?: StoreProduct) =>
@@ -727,6 +733,12 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                         <dd className="m-0 font-semibold tabular-nums" data-summary-subtotal>{eur(subtotal)}</dd>
                       </div>
                       {/* mandatory cylinder deposit — its own line, never blended into the gas price */}
+                      {deposit === 0 && hasTaxInclusive && (
+                        <div className="flex items-baseline justify-between gap-3" data-summary-deposit="none">
+                          <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{t("cylinderDeposit")}</dt>
+                          <dd className="m-0 flex-none text-right font-semibold tabular-nums">{eur(0)} <span className="font-normal text-slate-500 dark:text-ink-muted">({t("noDeposit")})</span></dd>
+                        </div>
+                      )}
                       {deposit > 0 && (
                         <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                           <dt className="min-w-0 text-slate-600 dark:text-ink-muted">
@@ -738,13 +750,18 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                       )}
                       <div className="flex items-baseline justify-between gap-3">
                         <dt className="text-slate-600 dark:text-ink-muted">{t("freightAdr")}</dt>
-                        <dd className="m-0 font-semibold tabular-nums" data-summary-shipping>{eur(shipping)}</dd>
+                        <dd className="m-0 text-right font-semibold tabular-nums" data-summary-shipping>
+                          {deliverySeparate ? <span className="font-medium text-amber-800 dark:text-amber-300" data-delivery-separate>{t("deliverySeparate")}</span> : eur(shipping)}
+                        </dd>
                       </div>
-                      <div className="flex items-baseline justify-between gap-3">
-                        <dt className="text-slate-600 dark:text-ink-muted">{t("vat20")}</dt>
-                        <dd className="m-0 font-semibold tabular-nums">{eur(vat)}</dd>
+                      <div className="flex items-baseline justify-between gap-3" data-summary-vat="eu-b2b">
+                        <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{t("vatEuB2b")}</dt>
+                        <dd className="m-0 flex-none font-semibold tabular-nums">{eur(vat)}</dd>
                       </div>
                     </dl>
+                    <p className="m-0 mt-2 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-summary-vat-note>
+                      {taxInclusive ? t("vatNoteAllIn") : t("vatNote")}
+                    </p>
 
                     {/* 2 · total, one baseline */}
                     <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-slate-900/[.08] pt-4 dark:border-white/[.08]" data-summary-total-row>
@@ -849,6 +866,11 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                       {t("proceedToCheckout")}
                       <ArrowRight size={17} strokeWidth={2} />
                     </motion.button>
+                    {!checkoutLocked && (
+                      <p className="m-0 mt-2 text-center text-[12px] leading-[1.45] text-emerald-800 dark:text-emerald-300" data-checkout-reassure>
+                        {t("checkoutReassure")}
+                      </p>
+                    )}
 
                     {/* Secondary: the same basket as a formal 48-hour quote. A
                         basket that already is a quote links back to it. */}

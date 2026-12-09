@@ -6,6 +6,8 @@ import { after } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { calculateCartTotals } from "@/lib/cart";
+import { vatTreatmentFor } from "@/lib/vat";
+import { countryCodeOf } from "@/lib/countries";
 import { cylinderGasPrice, roundMoney } from "@/lib/pricing";
 import { LISTED } from "@/lib/productFamily";
 import { QUOTE_LEAD_TIME_DAYS, isPurchasable, isValidEmail, normalizeEmail } from "@/lib/waitlist";
@@ -64,7 +66,7 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
     // The row, not the session: a stale token can't quote gas after a revocation.
     prisma.user.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, companyName: true, vatNumber: true, fGasStatus: true, fGasExpiresAt: true },
+      select: { name: true, email: true, companyName: true, vatNumber: true, fGasStatus: true, fGasExpiresAt: true, addresses: { where: { isDefault: true }, select: { country: true }, take: 1 } },
     }),
     prisma.quote.count({ where: { userId, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } }),
     prisma.product.findMany({ where: { ...LISTED, sku: { in: [...qtyBySku.keys()] } } }),
@@ -93,13 +95,18 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
   const short = lines.filter((l) => !isPurchasable(l.product) || l.product.stockQuantity < l.qty).map((l) => l.product.sku);
   if (short.length) return { ok: false, code: "OUT_OF_STOCK", skus: short };
 
+  // VAT as the buyer's checkout would charge it (lib/vat) — from their VAT id
+  // and default address; the order re-decides it (with VIES) when placed.
+  const vat = vatTreatmentFor({ country: countryCodeOf(buyer.addresses[0]?.country), vatId: buyer.vatNumber });
   const totals = calculateCartTotals(
     lines.map((l) => ({
       pricePerKg: l.product.pricePerKg,
       weightKg: l.product.weightKg,
       qty: l.qty,
-      deposit: Number(l.product.cylinderDeposit),
-    }))
+      deposit: l.product.taxInclusive ? 0 : Number(l.product.cylinderDeposit),
+      taxInclusive: l.product.taxInclusive,
+    })),
+    { vatRate: vat.rate }
   );
 
   const now = new Date();
@@ -133,7 +140,7 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
                 pricePerKg: product.pricePerKg,
                 weightKg: product.weightKg,
                 unitPrice,
-                deposit: product.cylinderDeposit,
+                deposit: product.taxInclusive ? 0 : product.cylinderDeposit,
                 lineTotal: roundMoney(unitPrice * qty),
               };
             }),

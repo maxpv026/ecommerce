@@ -390,7 +390,14 @@
     "lineStockLimit": "Nur {count} auf Lager",
     "cartRemovedTitle": "Nicht mehr erhältlich",
     "cartRemovedBody": "{items}: nicht mehr im Sortiment. Entfernen Sie den Artikel, um fortzufahren.",
-    "fgasAtCheckout": "F-Gas-Kältemittel: Ihr Zertifikat fügen Sie an der Kasse hinzu — als Foto, PDF oder per WhatsApp."
+    "fgasAtCheckout": "F-Gas-Kältemittel: Ihr Zertifikat fügen Sie an der Kasse hinzu — als Foto, PDF oder per WhatsApp.",
+    "vatEuB2b": "0 % USt. — EU-B2B, Reverse Charge",
+    "vatNote": "0 % USt. für EU-Unternehmen mit gültiger USt-IdNr.; die lokale USt. gilt nur für Inlands- bzw. Bestellungen ohne USt-IdNr. an der Kasse.",
+    "vatNoteAllIn": "0 % USt. für EU-Unternehmen mit gültiger USt-IdNr. Bei Inlands- oder Bestellungen ohne USt-IdNr. sind 20 % USt. bereits im Flaschenpreis enthalten — er bleibt bei 329,00 €.",
+    "checkoutReassure": "Jetzt keine Zahlung nötig — Ihre Bestellung ist bis zur F-Gas-Prüfung und Rechnung reserviert.",
+    "deliverySeparate": "Separat vereinbart & bezahlt (nicht enthalten)",
+    "noDeposit": "kein Pfand",
+    "deliverySeparateNote": "Die ADR-Lieferung wird nach der Auftragsbestätigung separat vereinbart und bezahlt — sie ist nicht im Flaschenpreis von 329,00 € enthalten."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 KONFORMITÄTSPRÜFUNG",
@@ -785,7 +792,14 @@
     "guestEmailNote": "Die Bestätigung ging an {email}. Bewahren Sie die E-Mail auf — ihr Link führt zurück zu dieser Bestellung.",
     "status_fgas": "F-Gas-Zertifikatsprüfung",
     "reserveCta": "Bestellung reservieren",
-    "reserveNote": "Noch nichts zu bezahlen: Wir prüfen Ihr F-Gas-Zertifikat und senden dann die Rechnung mit den Bankdaten."
+    "reserveNote": "Noch nichts zu bezahlen: Wir prüfen Ihr F-Gas-Zertifikat und senden dann die Rechnung mit den Bankdaten.",
+    "vatExport": "0 % USt. — Ausfuhr außerhalb der EU",
+    "vatRate": "USt. {rate} %",
+    "vatHintVies": "Ihre USt-IdNr. wird bei der Bestellung im EU-Register VIES geprüft.",
+    "vatHintAddId": "Geben Sie Ihre EU-USt-IdNr. an für 0 % USt.",
+    "vatHintExport": "Lieferung außerhalb der EU: keine EU-USt.",
+    "vatHintDomestic": "Lieferung in Bulgarien: 20 % USt.",
+    "countryPlaceholder": "Land wählen"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1048,7 +1062,9 @@
     "bulkImportShort": "BOM / CSV importieren",
     "viewTableShort": "Tabelle",
     "priceEstimated": "Geschätzter EU-B2B-Marktpreis",
-    "requestQuote": "Angebot anfordern"
+    "requestQuote": "Angebot anfordern",
+    "finalPriceLine": "Endpreis je Flasche (inkl. USt.) · 0 % USt. EU-Reverse-Charge mit USt-IdNr. · ADR-Lieferung wird separat angeboten & bezahlt",
+    "finalPriceShort": "inkl. USt. · ADR-Lieferung separat bezahlt"
   },
   "ProductDetail": {
     "crumbRoot": "Produktliste",
@@ -2434,7 +2450,9 @@
     "ledgerTotal": "Gesamt",
     "ledgerDepositNote": "Das Flaschenpfand ist umsatzsteuerfrei und wird vollständig zurückerstattet, wenn die Flaschen unbeschädigt zurückgegeben werden.",
     "badgeSecurity": "Sicherheit",
-    "reasonSecurity": "Sicherheits-E-Mails zu Ihrem Konto werden immer gesendet, unabhängig von Ihren Benachrichtigungseinstellungen."
+    "reasonSecurity": "Sicherheits-E-Mails zu Ihrem Konto werden immer gesendet, unabhängig von Ihren Benachrichtigungseinstellungen.",
+    "ledgerFreightSeparate": "Separat vereinbart & bezahlt",
+    "ledgerDeliveryNote": "Die ADR-Lieferung wird nach der Auftragsbestätigung separat vereinbart und berechnet — sie ist nicht in diesem Betrag enthalten."
   },
   "OtpEmail": {
     "subjectTail": "Ihr My Energy Bestätigungscode",

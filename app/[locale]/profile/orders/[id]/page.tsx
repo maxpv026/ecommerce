@@ -58,8 +58,9 @@ export default async function OrderPage({ params }: OrderPageProps) {
     // Shipping and VAT were charged but never stored as columns: recovered
     // from the frozen total exactly as the invoice PDF does (lib/orderTotals).
     breakdown: orderBreakdown(
-      order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase) })),
-      Number(order.totalAmount)
+      order.items.map((i) => ({ priceAtPurchase: Number(i.priceAtPurchase), quantity: i.quantity, depositAtPurchase: Number(i.depositAtPurchase), taxInclusive: i.taxInclusive })),
+      Number(order.totalAmount),
+      { vatRate: order.vatRate, shippingAmount: order.shippingAmount }
     ),
     // Frozen at checkout (lib/orders); null on orders with no F-Gas line and
     // on orders placed before the snapshot existed.

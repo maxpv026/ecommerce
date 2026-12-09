@@ -140,7 +140,7 @@ function MoneyRow({ label, note, value, name, amount }: { label: string; note?: 
         {label}
         {note && <span className="mt-0.5 block text-[11px] leading-[1.4] text-slate-400 dark:text-slate-500">{note}</span>}
       </span>
-      <span className="flex-none font-semibold tracking-[-.015em] tabular-nums">{value}</span>
+      <span className="max-w-[55%] flex-none text-right font-semibold tracking-[-.015em] tabular-nums">{value}</span>
     </div>
   );
 }
@@ -524,13 +524,14 @@ export default function OrderDetailView({ order, bank }: OrderDetailViewProps) {
                   name="shipping"
                   amount={breakdown.shipping}
                   label={t("shippingAdr")}
-                  value={breakdown.shipping > 0 ? eur(breakdown.shipping) : t("shippingFree")}
+                  value={breakdown.deliverySeparate ? tCart("deliverySeparate") : eur(breakdown.shipping)}
+                  note={breakdown.deliverySeparate ? tCart("deliverySeparateNote") : undefined}
                 />
                 <MoneyRow
                   name="vat"
                   amount={breakdown.vat}
                   label={t("vatLine", { rate: breakdown.vatRatePercent })}
-                  note={t("vatNote")}
+                  note={breakdown.deliverySeparate ? undefined : t("vatNote")}
                   value={eur(breakdown.vat)}
                 />
                 <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-slate-900/[.08] pt-3.5 dark:border-white/[.08]" data-breakdown="total" data-amount={breakdown.total.toFixed(2)}>

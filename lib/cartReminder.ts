@@ -7,7 +7,7 @@ import { unsubscribeUrl } from "@/lib/unsubscribe";
 import { emailContext } from "@/lib/email/context";
 import type { ItemLine } from "@/lib/email/design";
 import { emailPacker } from "@/lib/email/pack";
-import { calculateCartTotals, VAT_RATE, type CartPricingLine } from "@/lib/cart";
+import { calculateCartTotals, type CartPricingLine } from "@/lib/cart";
 import { cylinderGasPrice } from "@/lib/pricing";
 import { LISTED } from "@/lib/productFamily";
 import { parseSavedItems } from "@/lib/savedCart";
@@ -132,7 +132,7 @@ export async function sendCartReminderEmail(userId: string, options: { test?: bo
 
   const products = await prisma.product.findMany({
     where: { ...LISTED, sku: { in: items.map((i) => i.sku) } },
-    select: { sku: true, name: true, gwpClass: true, gwp: true, pricePerKg: true, weightKg: true, containerType: true, category: true, cylinderDeposit: true, inStock: true, stockQuantity: true },
+    select: { sku: true, name: true, gwpClass: true, gwp: true, pricePerKg: true, weightKg: true, containerType: true, category: true, cylinderDeposit: true, taxInclusive: true, inStock: true, stockQuantity: true },
   });
   const bySku = new Map(products.map((p) => [p.sku, p]));
 
@@ -153,7 +153,7 @@ export async function sendCartReminderEmail(userId: string, options: { test?: bo
         : p.stockQuantity < item.qty
           ? { label: c.t("stockLow", { count: p.stockQuantity }), tone: "warning" as const }
           : { label: c.t("stockIn"), tone: "success" as const };
-      if (available) priced.push({ pricePerKg: p.pricePerKg, weightKg: p.weightKg, qty: item.qty, deposit: Number(p.cylinderDeposit) });
+      if (available) priced.push({ pricePerKg: p.pricePerKg, weightKg: p.weightKg, qty: item.qty, deposit: p.taxInclusive ? 0 : Number(p.cylinderDeposit), taxInclusive: p.taxInclusive });
       else excluded += 1;
       const compliance = [p.gwpClass?.trim(), p.gwp ? c.s("gwp", { value: p.gwp }) : ""].filter(Boolean).join(" · ");
       lines.push({
@@ -169,7 +169,8 @@ export async function sendCartReminderEmail(userId: string, options: { test?: bo
 
     // The checkout's own arithmetic (lib/cart), so the reminder quotes what
     // the buyer will actually be charged — freight and VAT included.
-    const totals = calculateCartTotals(priced);
+    // The cart's own view: the EU B2B case, 0% VAT (checkout applies the real treatment).
+    const totals = calculateCartTotals(priced, { vatRate: 0 });
     const count = lines.reduce((n, l) => n + (l.qty ?? 0), 0);
     const oneClick = unsubscribeUrl(userId, "abandonedCart");
     const subject = (options.test ? "[TEST] " : "") + c.t("subject", { count });
@@ -189,11 +190,11 @@ export async function sendCartReminderEmail(userId: string, options: { test?: bo
           rows: [
             { label: c.s("ledgerSubtotal"), value: c.money(totals.subtotal) },
             ...(totals.deposit > 0 ? [{ label: c.s("ledgerDeposit", { count: totals.depositUnits }), value: c.money(totals.deposit) }] : []),
-            { label: c.s("ledgerFreight"), value: c.money(totals.shipping) },
-            { label: c.s("ledgerVat", { rate: Math.round(VAT_RATE * 100) }), value: c.money(totals.vat) },
+            { label: c.s("ledgerFreight"), value: totals.deliverySeparate ? c.s("ledgerFreightSeparate") : c.money(totals.shipping) },
+            { label: c.s("ledgerVat", { rate: Math.round(totals.vatRate * 100) }), value: c.money(totals.vat) },
           ],
           total: { label: c.s("ledgerTotal"), value: c.money(totals.total) },
-          note: excluded > 0 ? c.t("ledgerNoteExcluded") : c.t("ledgerNote"),
+          note: [excluded > 0 ? c.t("ledgerNoteExcluded") : c.t("ledgerNote"), totals.deliverySeparate ? c.s("ledgerDeliveryNote") : ""].filter(Boolean).join(" "),
         },
         { kind: "cta", label: c.t("cta"), href: c.url("/cart?restore=1"), note: c.t("ctaNote") },
       ],
