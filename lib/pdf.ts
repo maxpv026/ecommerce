@@ -122,21 +122,9 @@ export async function buildInvoiceData(orderId: string): Promise<InvoiceDocument
 
   if (!order || !order.invoice) throw new InvoiceNotFoundError(orderId);
 
-  // Tax-inclusive lines (lib/cart) carry their FINAL price; the invoice shows them
-  // net. Net is taken on the tax-inclusive total (as checkout did) and spread over
-  // the lines, the last absorbing any cent, so Σ lines = the goods subtotal.
-  const rate = order.vatRate === null ? null : Number(order.vatRate);
-  const inclusiveGross = order.items.filter((i) => i.taxInclusive).reduce((n, i) => n + Number(i.priceAtPurchase) * i.quantity, 0);
-  let inclusiveNetLeft = rate === null ? 0 : round(round(inclusiveGross) / (1 + rate));
-  const lastInclusive = order.items.map((i) => i.taxInclusive).lastIndexOf(true);
-  const lines: InvoiceLine[] = order.items.map((item, index) => {
+  // Every line is net: a tax-inclusive line's final price carries 0% VAT (lib/cart).
+  const lines: InvoiceLine[] = order.items.map((item) => {
     const gross = Number(item.priceAtPurchase);
-    if (item.taxInclusive && rate !== null) {
-      const lineTotal = index === lastInclusive ? round(inclusiveNetLeft) : round((gross * item.quantity) / (1 + rate));
-      inclusiveNetLeft -= lineTotal;
-      const unitPrice = lineTotal / item.quantity;
-      return { name: item.product.name, sku: item.product.sku, variant: item.product.weight, quantity: item.quantity, unitPrice, lineTotal, unitDecimals: Number.isInteger(Math.round(unitPrice * 1e6) / 1e4) ? 2 : 4 };
-    }
     return {
       name: item.product.name,
       sku: item.product.sku,

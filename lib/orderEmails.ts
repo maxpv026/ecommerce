@@ -96,7 +96,7 @@ function ledger(c: EmailContext, b: ReturnType<typeof breakdownOf>): Block {
       { label: c.s("ledgerVat", { rate: b.vatRatePercent }), value: c.money(b.vat) },
     ],
     total: { label: c.s("ledgerTotal"), value: c.money(b.total) },
-    note: b.deliverySeparate ? c.s("ledgerDeliveryNote") : b.deposit > 0 ? c.s("ledgerDepositNote") : undefined,
+    note: [b.deposit > 0 ? c.s("ledgerDepositNote") : "", b.deliverySeparate ? c.s("ledgerDeliveryNote") : ""].filter(Boolean).join(" ") || undefined,
   };
 }
 

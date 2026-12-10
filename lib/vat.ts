@@ -14,8 +14,9 @@ import { EU_COUNTRIES, isEuCountry } from "@/lib/countries";
  *   EU_NO_VAT_ID   another member state, no valid VAT id              20%
  *   EXPORT         delivered outside the EU (Art. 146)                0%
  *
- * Tax-inclusive prices (Product.taxInclusive) are FINAL: the rate decides only how
- * much of 329,00 € is VAT, never the total (lib/cart). Not modelled: OSS
+ * Tax-inclusive lines (Product.taxInclusive) are sold WITHOUT VAT (0%) to every
+ * buyer: the treatment still decides the invoice's legal wording (Art. 138 /
+ * Art. 146 / "sold without VAT") and the VIES flag, never their rate (lib/cart). Not modelled: OSS
  * destination VAT on EU B2C distance sales above €10 000 a year.
  */
 export const SELLER_COUNTRY = "BG";

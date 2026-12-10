@@ -92,7 +92,7 @@ export async function orderFgasCard(orderId: string): Promise<{ text: string; ke
     `✉️ ${esc(o.user.email ?? "—")}`,
     ...o.items.map((i) => ` • ${esc(i.product.name)} ${i.product.weightKg} кг × <b>${i.quantity}</b>`),
     `💶 Разом: <b>${eur(b.total)}</b> (без ПДВ ${eur(b.total - b.vat)})`,
-    b.deliverySeparate ? "🚚 ADR-доставка не входить у суму — узгодити й виставити рахунок окремо" : "",
+    b.deliverySeparate ? "🚚 ADR-доставка не входить у суму — оплачується окремо за тарифами перевізника" : "",
     `📄 № сертифіката: ${o.fgasCertificateNumber ? `<code>${esc(o.fgasCertificateNumber)}</code>` : "—"}`,
     o.fgasVerificationMethod === "WHATSAPP" && !o.fgasCertificateName ? "📲 Клієнт надішле документ у WhatsApp / менеджеру" : o.fgasCertificateName ? `📎 ${esc(o.fgasCertificateName)}` : "",
     o.paymentStatus === "FAILED" ? "🚫 Замовлення скасовано" : "",

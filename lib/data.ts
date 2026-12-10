@@ -67,7 +67,7 @@ export interface StoreProduct {
   quoteOnly: boolean;
   /** Days while on order (Product.leadTimeDays); null → the shop default. */
   leadTimeDays: number | null;
-  /** Final tax-inclusive cylinder price: VAT inside (when it applies), no deposit; ADR freight paid at checkout (Product.taxInclusive, lib/cart). */
+  /** Final cylinder price sold without VAT (0%) to every buyer, + the refundable deposit; ADR paid separately at carrier rates (Product.taxInclusive, lib/cart). */
   taxInclusive: boolean;
   /** Catalog category slug: cylinders | blends | equipment | recovery. */
   category: string;
@@ -119,7 +119,7 @@ function toStoreProduct(product: {
     inStock: product.inStock,
     stockQuantity: product.stockQuantity ?? 0,
     // Tax-inclusive (lib/cart): no separate deposit, so the storefront shows and charges none.
-    cylinderDeposit: product.taxInclusive || product.cylinderDeposit == null ? 0 : Number(product.cylinderDeposit),
+    cylinderDeposit: product.cylinderDeposit == null ? 0 : Number(product.cylinderDeposit),
     gwpClass: product.gwpClass,
     purity: product.purity == null ? null : Number(product.purity),
     gwp: product.gwp ?? null,

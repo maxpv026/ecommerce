@@ -219,20 +219,26 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const totalLines = shownItems.map((i) => pricingLineFor(i, quote ? null : bySku.get(i.sku)));
   // VAT from the delivery country + VAT id (lib/vat) — a preview: placing the
   // order re-decides it on the server, with the EU VIES register for a
-  // foreign EU id. All-in prices keep their total; only the VAT inside moves.
+  // foreign EU id. Tax-inclusive lines are 0% whoever buys (lib/cart): the
+  // treatment then only names the legal basis (reverse charge / export).
   const vatCountry = guest ? countryCodeOf(guestForm.country) : (() => {
         const a = addresses.find((x) => x.id === addressId);
         return countryCodeOf(a?.country) ?? countryCodeOf(a?.fullAddress?.split(",").pop() ?? null);
       })();
   const vatPreview = vatTreatmentFor({ country: vatCountry, vatId: guest ? guestForm.vatNumber : payer.vatNumber });
-  const { count, subtotal, depositUnits, deposit, shipping, vat, total, hasTaxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: vatPreview.rate });
+  const { count, subtotal, depositUnits, deposit, shipping, vat, total, taxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: vatPreview.rate });
   const VAT_LABEL: Record<VatTreatment, string> = {
     EU_B2B: tCart("vatEuB2b"),
     EXPORT: t("vatExport"),
-    // 20% is partly inside the cylinder price and partly on the ADR freight: one VAT line, the total of both.
-    DOMESTIC: t("vatRate", { rate: 20 }),
-    EU_NO_VAT_ID: t("vatRate", { rate: 20 }),
+    // Standard goods: 20% on the goods and the ADR freight. Tax-inclusive lines only: 0%, sold without VAT.
+    DOMESTIC: taxInclusive ? tCart("vatZero") : t("vatRate", { rate: 20 }),
+    EU_NO_VAT_ID: taxInclusive ? tCart("vatZero") : t("vatRate", { rate: 20 }),
   };
+  const vatHint =
+    vatPreview.treatment === "EU_B2B" ? t("vatHintVies")
+    : vatPreview.treatment === "EXPORT" ? t("vatHintExport")
+    : taxInclusive ? t("vatHintZero")
+    : vatPreview.treatment === "EU_NO_VAT_ID" ? t("vatHintAddId") : t("vatHintDomestic");
 
   // Selection is only real if the row still exists.
   const addressSelected = guest || (addressId !== null && addresses.some((a) => a.id === addressId));
@@ -688,12 +694,6 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                     <dt className="text-slate-600 dark:text-ink-muted">{tCart("subtotal")} · {tCart("cylinderCountShort", { count })}</dt>
                     <dd className="m-0 font-semibold tabular-nums" data-summary-subtotal>{eur(subtotal)}</dd>
                   </div>
-                  {deposit === 0 && hasTaxInclusive && (
-                    <div className="flex items-baseline justify-between gap-3" data-summary-deposit="none">
-                      <dt className="text-slate-600 dark:text-ink-muted">{tCart("cylinderDeposit")}</dt>
-                      <dd className="m-0 text-right font-semibold tabular-nums">{eur(0)} <span className="font-normal text-slate-500 dark:text-ink-muted">({tCart("noDeposit")})</span></dd>
-                    </div>
-                  )}
                   {deposit > 0 && (
                     <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                       <dt className="text-slate-600 dark:text-ink-muted">
@@ -718,7 +718,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                     <dd className="m-0 flex-none font-semibold tabular-nums" data-summary-vat>{eur(vat)}</dd>
                   </div>
                   <p className="m-0 -mt-1 text-[11.5px] leading-[1.45] text-slate-500 dark:text-ink-muted" data-summary-vat-hint>
-                    {vatPreview.treatment === "EU_B2B" ? t("vatHintVies") : vatPreview.treatment === "EU_NO_VAT_ID" ? t("vatHintAddId") : vatPreview.treatment === "EXPORT" ? t("vatHintExport") : t("vatHintDomestic")}
+                    {vatHint}
                   </p>
                   <div className="flex items-baseline justify-between gap-3" data-summary-payment="bank_transfer">
                     <dt className="text-slate-600 dark:text-ink-muted">{tCart("paymentMethodTitle")}</dt>

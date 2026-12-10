@@ -103,7 +103,7 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
       pricePerKg: l.product.pricePerKg,
       weightKg: l.product.weightKg,
       qty: l.qty,
-      deposit: l.product.taxInclusive ? 0 : Number(l.product.cylinderDeposit),
+      deposit: Number(l.product.cylinderDeposit),
       taxInclusive: l.product.taxInclusive,
     })),
     { vatRate: vat.rate }
@@ -140,7 +140,7 @@ export async function createQuote(cartItems: unknown): Promise<CreateQuoteResult
                 pricePerKg: product.pricePerKg,
                 weightKg: product.weightKg,
                 unitPrice,
-                deposit: product.taxInclusive ? 0 : product.cylinderDeposit,
+                deposit: product.cylinderDeposit,
                 lineTotal: roundMoney(unitPrice * qty),
               };
             }),

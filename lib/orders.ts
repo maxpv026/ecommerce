@@ -296,7 +296,7 @@ export async function prepareOrder(
       weightKg: l.product.weightKg,
       qty: l.qty,
       // Tax-inclusive: no separate deposit (lib/cart).
-      deposit: l.product.taxInclusive ? 0 : Number(l.product.cylinderDeposit),
+      deposit: Number(l.product.cylinderDeposit),
       taxInclusive: l.product.taxInclusive,
     })),
     { vatRate }
@@ -413,7 +413,7 @@ export async function commitOrder(
                 pricePerKgAtPurchase: product.pricePerKg,
                 weightKgAtPurchase: product.weightKg,
                 // Tax-inclusive: the price is final (VAT inside), no deposit.
-                depositAtPurchase: product.taxInclusive ? 0 : product.cylinderDeposit,
+                depositAtPurchase: product.cylinderDeposit,
                 taxInclusive: product.taxInclusive,
                 // Carbon footprint, frozen the same way the price is. Equipment
                 // has no GWP, so it records null and contributes nothing —

@@ -364,7 +364,7 @@
     "fgasVerifiedLineId": "Certyfikat F-gazowy zweryfikowany · {certId}",
     "fgasGuestVerifiedLine": "Certyfikat gościa {certId} zweryfikowany — zaloguj się przy kasie, aby go zapisać",
     "fgasLockedAria": "Kasa jest zablokowana do czasu weryfikacji certyfikatu F-gazowego",
-    "cylinderDeposit": "Kaucja za butlę",
+    "cylinderDeposit": "Kaucja zwrotna za butlę",
     "cylinderDepositDetail": "{count, plural, one {# butla zwrotna} few {# butle zwrotne} many {# butli zwrotnych} other {# butli zwrotnej}} · zwracana przy oddaniu butli",
     "lineBreakdown": "{perKg} / kg × {weight} = {cylinder} za butlę",
     "depositEach": "+ {amount} kaucji za butlę",
@@ -393,11 +393,11 @@
     "fgasAtCheckout": "Czynniki F-Gas: certyfikat dodasz przy składaniu zamówienia — jako zdjęcie, PDF lub przez WhatsApp.",
     "vatEuB2b": "0% VAT — UE B2B, odwrotne obciążenie",
     "vatNote": "0% VAT dla firm z UE z ważnym numerem VAT UE; lokalny VAT dotyczy tylko zamówień krajowych / bez numeru VAT przy składaniu zamówienia.",
-    "vatNoteAllIn": "0% VAT dla firm z UE z ważnym numerem VAT UE. Przy zamówieniach krajowych lub bez numeru VAT 20% VAT jest już wliczone w cenę butli — pozostaje 329,00 €.",
     "checkoutReassure": "Teraz nic nie płacisz — zamówienie jest zarezerwowane do weryfikacji F-Gas i wystawienia faktury.",
-    "deliverySeparate": "Ustalana i opłacana osobno (nie wliczona)",
-    "noDeposit": "bez kaucji",
-    "deliverySeparateNote": "Dostawa ADR jest ustalana i opłacana osobno po potwierdzeniu zamówienia — nie jest wliczona w cenę butli 329,00 €."
+    "deliverySeparate": "Według stawek przewoźnika",
+    "deliverySeparateNote": "Dostawa ADR jest opłacana osobno według stawek przewoźnika — nie jest wliczona w tę kwotę.",
+    "vatZero": "VAT 0% — sprzedaż bez VAT",
+    "vatNoteZero": "Sprzedaż bez VAT (0%) dla każdego kupującego — VAT nie jest doliczany, z numerem VAT lub bez."
   },
   "FgasModal": {
     "poweredBy": "ZGODNOŚĆ Z ROZPORZĄDZENIEM UE 2024/573",
@@ -799,7 +799,9 @@
     "vatHintAddId": "Podaj numer VAT UE firmy, aby uzyskać 0% VAT.",
     "vatHintExport": "Dostawa poza UE: bez VAT UE.",
     "vatHintDomestic": "Dostawa w Bułgarii: obowiązuje 20% VAT.",
-    "countryPlaceholder": "Wybierz kraj"
+    "countryPlaceholder": "Wybierz kraj",
+    "vatHintZero": "Sprzedaż bez VAT (0%) — numer VAT jest opcjonalny (dane do faktury firmowej).",
+    "amountHintZero": "Zawiera w 100% zwrotną kaucję za butlę; VAT 0%. Dostawa ADR jest opłacana osobno według stawek przewoźnika."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1063,8 +1065,8 @@
     "viewTableShort": "Tabela",
     "priceEstimated": "Szac. cena rynkowa B2B w UE",
     "requestQuote": "Zapytaj o wycenę",
-    "finalPriceLine": "Cena końcowa za butlę (z VAT) · 0% VAT – odwrotne obciążenie w UE z numerem VAT · Dostawa ADR wyceniana i opłacana osobno",
-    "finalPriceShort": "z VAT · dostawa ADR płatna osobno"
+    "finalPriceLine": "Cena końcowa bez VAT · +15 € zwrotnej kaucji za butlę · Dostawa ADR według stawek przewoźnika",
+    "finalPriceShort": "bez VAT · +15 € kaucji"
   },
   "ProductDetail": {
     "crumbRoot": "Lista produktów",
@@ -1136,7 +1138,9 @@
     "trustDocsOnRequest": "Karta charakterystyki i CoA na życzenie",
     "specCas": "Numer CAS",
     "specUn": "Numer UN",
-    "specRegulation": "Rozporządzenie UE w sprawie F-gazów"
+    "specRegulation": "Rozporządzenie UE w sprawie F-gazów",
+    "trustVatZero": "Faktura UE · VAT 0%",
+    "priceVatNoteZero": "Sprzedaż bez VAT (0%) — w koszyku VAT nie jest doliczany. Dostawa ADR jest opłacana osobno według stawek przewoźnika."
   },
   "HomeMobile": {
     "notificationsAria": "Powiadomienia",
@@ -2451,8 +2455,8 @@
     "badgeSecurity": "Bezpieczeństwo",
     "reasonSecurity": "E-maile dotyczące bezpieczeństwa Twojego konta są zawsze wysyłane, niezależnie od preferencji powiadomień.",
     "ledgerDeposit": "Kaucja za zwrotną butlę ({count, plural, one {# butla} few {# butle} many {# butli} other {# butli}})",
-    "ledgerFreightSeparate": "Ustalana i opłacana osobno",
-    "ledgerDeliveryNote": "Dostawa ADR jest ustalana i fakturowana osobno po potwierdzeniu zamówienia — nie jest wliczona w tę kwotę."
+    "ledgerFreightSeparate": "Według stawek przewoźnika",
+    "ledgerDeliveryNote": "Dostawa ADR jest opłacana osobno według stawek przewoźnika — nie jest wliczona w tę kwotę."
   },
   "OtpEmail": {
     "subjectTail": "Twój kod weryfikacyjny My Energy",

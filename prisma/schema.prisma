@@ -672,12 +672,13 @@ model Product {
   // price — deliberately NOT folded into `price` (see lib/cart.ts). 0 for
   // equipment that isn't a returnable cylinder.
   cylinderDeposit Decimal @default(15.00) @db.Decimal(10, 2)
-  /// Tax-inclusive price (lib/cart): the cylinder price is the FINAL handover
-  /// price — VAT (when it applies) is inside it, never added on top — and no
-  /// separate cylinder deposit is charged. ADR delivery is NOT included and NOT
-  /// free: a basket of only such lines carries no freight line (shipping 0);
-  /// delivery is arranged and billed separately after order confirmation.
-  /// 329,00 € is 329,00 € for every buyer; only the VAT shown inside differs.
+  /// "Tax-inclusive" (name kept from the first rollout; lib/cart): the price is
+  /// FINAL and sold WITHOUT VAT (0%) to every buyer — VAT is never added on
+  /// top nor carved out, whatever the country or VAT id (the VAT treatment
+  /// only picks the invoice's legal wording). The refundable cylinder deposit
+  /// is charged as usual. ADR delivery is NOT included and NOT free: a basket
+  /// of only such lines has no freight line — it is paid separately at
+  /// carrier rates.
   taxInclusive    Boolean @default(false)
 
   // Product-list facets (My Energy Products design): batch purity %, GWP
@@ -849,11 +850,13 @@ model Order {
   // exactly what checkout showed from these and the items.
   // vatRate 0.2 (Bulgaria / EU buyer without a valid VAT id) or 0
   // (intra-Community supply to a VIES-valid foreign EU VAT id, or export).
+  // Always 0 on an order of tax-inclusive lines only (sold without VAT);
+  // vatTreatment then only picks the invoice wording.
   vatRate        Decimal?  @db.Decimal(5, 4)
   // "DOMESTIC" | "EU_B2B" (Art. 138, 0%) | "EU_NO_VAT_ID" | "EXPORT" (0%)
   vatTreatment   String?
   // ADR freight charged (net); VAT on it at vatRate, like the goods. 0 on a
-  // tax-inclusive-only order: its delivery is arranged and billed separately.
+  // tax-inclusive-only order: its delivery is paid separately at carrier rates.
   shippingAmount Decimal?  @db.Decimal(10, 2)
   // Delivery country (ISO 3166-1 alpha-2) and the buyer's VAT id as used.
   buyerCountry   String?
@@ -964,9 +967,9 @@ model OrderItem {
   // time), so the confirmation can show it as its own row.
   depositAtPurchase    Decimal @default(0) @db.Decimal(10, 2)
   // Tax-inclusive line (Product.taxInclusive at purchase): priceAtPurchase is
-  // the FINAL unit price with any VAT inside it (Order.vatRate), no deposit;
-  // ADR delivery is billed separately (not on this order). False: priceAtPurchase is net and
-  // VAT is added on top.
+  // the FINAL unit price, sold without VAT (0%); the deposit is charged as
+  // usual; ADR delivery is paid separately at carrier rates (not on this
+  // order). False: priceAtPurchase is net and VAT is added on top.
   taxInclusive         Boolean @default(false)
   // How many of `quantity` were NOT on the shelf when the order was placed
   // ("available on order"): checkout reserves what stock there is and orders

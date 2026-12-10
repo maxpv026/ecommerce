@@ -253,7 +253,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                   <span className={`text-[20px] font-semibold ${MONO}`} data-amount-value>{eur(b.total)}</span>
                   <CopyChip id="amount" value={amountPlain} label={t("copyAmount")} done={t("copied")} copy={copy} copied={copied} />
                 </div>
-                <p className="m-0 mt-2 text-[12px] leading-[1.5] text-slate-600 dark:text-slate-300">{b.deliverySeparate ? tCart("deliverySeparateNote") : t("amountHint")}</p>
+                <p className="m-0 mt-2 text-[12px] leading-[1.5] text-slate-600 dark:text-slate-300">{b.taxInclusive ? t("amountHintZero") : t("amountHint")}</p>
               </div>
             </div>
 
@@ -383,12 +383,11 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                 {[
                   { k: "subtotal", label: tCart("subtotal"), v: b.subtotal },
                   ...(b.deposit > 0 ? [{ k: "deposit", label: tCart("cylinderDeposit"), v: b.deposit }] : []),
-                  ...(b.deposit === 0 && b.taxInclusive ? [{ k: "deposit", label: tCart("cylinderDeposit"), v: 0, note: tCart("noDeposit") }] : []),
                   { k: "shipping", label: tCart("estimatedShipping"), v: b.shipping, separate: b.deliverySeparate },
                   {
                     k: "vat",
                     label:
-                      order.vatTreatment === "EU_B2B" ? tCart("vatEuB2b") : order.vatTreatment === "EXPORT" ? t("vatExport") : t("vatRate", { rate: b.vatRatePercent }),
+                      order.vatTreatment === "EU_B2B" ? tCart("vatEuB2b") : order.vatTreatment === "EXPORT" ? t("vatExport") : b.taxInclusive ? tCart("vatZero") : t("vatRate", { rate: b.vatRatePercent }),
                     v: b.vat,
                   },
                 ].map((r) => (
@@ -398,10 +397,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                       {"separate" in r && r.separate ? (
                         <span className="font-normal text-slate-600 dark:text-ink-muted" data-delivery-separate>{tCart("deliverySeparate")}</span>
                       ) : (
-                        <>
-                          {eur(r.v)}
-                          {"note" in r && r.note && <span className="font-normal text-slate-600 dark:text-ink-muted"> ({r.note})</span>}
-                        </>
+                        eur(r.v)
                       )}
                     </dd>
                   </div>

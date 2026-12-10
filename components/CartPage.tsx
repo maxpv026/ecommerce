@@ -217,7 +217,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   // prices stay the same either way, only the VAT inside them changes. A
   // tax-inclusive basket carries no freight line: ADR delivery is arranged
   // and billed separately (deliverySeparate) — and the row says so.
-  const { count, subtotal, depositUnits, deposit, shipping, vat, total, taxInclusive, hasTaxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: 0 });
+  const { count, subtotal, depositUnits, deposit, shipping, vat, total, taxInclusive, deliverySeparate } = calculateCartTotals(totalLines, { vatRate: 0 });
 
   // This line's footprint, from the catalog GWP: net kg × qty × GWP.
   const lineCo2eT = (item: { qty: number }, product?: StoreProduct) =>
@@ -733,12 +733,6 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                         <dd className="m-0 font-semibold tabular-nums" data-summary-subtotal>{eur(subtotal)}</dd>
                       </div>
                       {/* mandatory cylinder deposit — its own line, never blended into the gas price */}
-                      {deposit === 0 && hasTaxInclusive && (
-                        <div className="flex items-baseline justify-between gap-3" data-summary-deposit="none">
-                          <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{t("cylinderDeposit")}</dt>
-                          <dd className="m-0 flex-none text-right font-semibold tabular-nums">{eur(0)} <span className="font-normal text-slate-500 dark:text-ink-muted">({t("noDeposit")})</span></dd>
-                        </div>
-                      )}
                       {deposit > 0 && (
                         <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                           <dt className="min-w-0 text-slate-600 dark:text-ink-muted">
@@ -754,13 +748,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                           {deliverySeparate ? <span className="font-medium text-amber-800 dark:text-amber-300" data-delivery-separate>{t("deliverySeparate")}</span> : eur(shipping)}
                         </dd>
                       </div>
-                      <div className="flex items-baseline justify-between gap-3" data-summary-vat="eu-b2b">
-                        <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{t("vatEuB2b")}</dt>
+                      <div className="flex items-baseline justify-between gap-3" data-summary-vat={taxInclusive ? "zero" : "eu-b2b"}>
+                        <dt className="min-w-0 text-slate-600 dark:text-ink-muted">{taxInclusive ? t("vatZero") : t("vatEuB2b")}</dt>
                         <dd className="m-0 flex-none font-semibold tabular-nums">{eur(vat)}</dd>
                       </div>
                     </dl>
                     <p className="m-0 mt-2 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-summary-vat-note>
-                      {taxInclusive ? t("vatNoteAllIn") : t("vatNote")}
+                      {taxInclusive ? t("vatNoteZero") : t("vatNote")}
                     </p>
 
                     {/* 2 · total, one baseline */}

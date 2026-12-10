@@ -364,7 +364,7 @@
     "fgasVerifiedLineId": "F-Gas-Zertifikat geprüft · {certId}",
     "fgasGuestVerifiedLine": "Gastzertifikat {certId} geprüft — melden Sie sich an der Kasse an, um es zu hinterlegen",
     "fgasLockedAria": "Die Kasse ist gesperrt, bis ein F-Gas-Zertifikat geprüft wurde",
-    "cylinderDeposit": "Flaschenpfand",
+    "cylinderDeposit": "Flaschenpfand (rückzahlbar)",
     "cylinderDepositDetail": "{count, plural, one {# Mehrwegflasche} other {# Mehrwegflaschen}} · bei Rückgabe erstattet",
     "lineBreakdown": "{perKg} / kg × {weight} = {cylinder} pro Flasche",
     "depositEach": "+ {amount} Pfand pro Flasche",
@@ -393,11 +393,11 @@
     "fgasAtCheckout": "F-Gas-Kältemittel: Ihr Zertifikat fügen Sie an der Kasse hinzu — als Foto, PDF oder per WhatsApp.",
     "vatEuB2b": "0 % USt. — EU-B2B, Reverse Charge",
     "vatNote": "0 % USt. für EU-Unternehmen mit gültiger USt-IdNr.; die lokale USt. gilt nur für Inlands- bzw. Bestellungen ohne USt-IdNr. an der Kasse.",
-    "vatNoteAllIn": "0 % USt. für EU-Unternehmen mit gültiger USt-IdNr. Bei Inlands- oder Bestellungen ohne USt-IdNr. sind 20 % USt. bereits im Flaschenpreis enthalten — er bleibt bei 329,00 €.",
     "checkoutReassure": "Jetzt keine Zahlung nötig — Ihre Bestellung ist bis zur F-Gas-Prüfung und Rechnung reserviert.",
-    "deliverySeparate": "Separat vereinbart & bezahlt (nicht enthalten)",
-    "noDeposit": "kein Pfand",
-    "deliverySeparateNote": "Die ADR-Lieferung wird nach der Auftragsbestätigung separat vereinbart und bezahlt — sie ist nicht im Flaschenpreis von 329,00 € enthalten."
+    "deliverySeparate": "Nach Speditionstarif",
+    "deliverySeparateNote": "Die ADR-Lieferung wird separat nach Speditionstarif bezahlt — sie ist nicht in diesem Betrag enthalten.",
+    "vatZero": "0 % USt. — Verkauf ohne USt.",
+    "vatNoteZero": "Verkauf ohne USt. (0 %) an alle Käufer — es wird keine USt. aufgeschlagen, mit oder ohne USt-IdNr."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 KONFORMITÄTSPRÜFUNG",
@@ -799,7 +799,9 @@
     "vatHintAddId": "Geben Sie Ihre EU-USt-IdNr. an für 0 % USt.",
     "vatHintExport": "Lieferung außerhalb der EU: keine EU-USt.",
     "vatHintDomestic": "Lieferung in Bulgarien: 20 % USt.",
-    "countryPlaceholder": "Land wählen"
+    "countryPlaceholder": "Land wählen",
+    "vatHintZero": "Verkauf ohne USt. (0 %) — die USt-IdNr. ist optional (für die Firmenrechnung).",
+    "amountHintZero": "Enthält das 100 % rückzahlbare Flaschenpfand; 0 % USt. Die ADR-Lieferung wird separat nach Speditionstarif bezahlt."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1063,8 +1065,8 @@
     "viewTableShort": "Tabelle",
     "priceEstimated": "Geschätzter EU-B2B-Marktpreis",
     "requestQuote": "Angebot anfordern",
-    "finalPriceLine": "Endpreis je Flasche (inkl. USt.) · 0 % USt. EU-Reverse-Charge mit USt-IdNr. · ADR-Lieferung wird separat angeboten & bezahlt",
-    "finalPriceShort": "inkl. USt. · ADR-Lieferung separat bezahlt"
+    "finalPriceLine": "Endpreis ohne USt. · +15 € rückzahlbares Flaschenpfand · ADR-Lieferung nach Speditionstarif",
+    "finalPriceShort": "ohne USt. · +15 € Pfand"
   },
   "ProductDetail": {
     "crumbRoot": "Produktliste",
@@ -1136,7 +1138,9 @@
     "trustDocsOnRequest": "SDB & CoA auf Anfrage",
     "specCas": "CAS-Nummer",
     "specUn": "UN-Nummer",
-    "specRegulation": "EU-F-Gase-Verordnung"
+    "specRegulation": "EU-F-Gase-Verordnung",
+    "trustVatZero": "EU-Rechnung · 0 % USt.",
+    "priceVatNoteZero": "Verkauf ohne USt. (0 %) — im Warenkorb wird keine USt. hinzugerechnet. Die ADR-Lieferung wird separat nach Speditionstarif bezahlt."
   },
   "HomeMobile": {
     "notificationsAria": "Benachrichtigungen",
@@ -2451,8 +2455,8 @@
     "ledgerDepositNote": "Das Flaschenpfand ist umsatzsteuerfrei und wird vollständig zurückerstattet, wenn die Flaschen unbeschädigt zurückgegeben werden.",
     "badgeSecurity": "Sicherheit",
     "reasonSecurity": "Sicherheits-E-Mails zu Ihrem Konto werden immer gesendet, unabhängig von Ihren Benachrichtigungseinstellungen.",
-    "ledgerFreightSeparate": "Separat vereinbart & bezahlt",
-    "ledgerDeliveryNote": "Die ADR-Lieferung wird nach der Auftragsbestätigung separat vereinbart und berechnet — sie ist nicht in diesem Betrag enthalten."
+    "ledgerFreightSeparate": "Nach Speditionstarif",
+    "ledgerDeliveryNote": "Die ADR-Lieferung wird separat nach Speditionstarif bezahlt — sie ist nicht in diesem Betrag enthalten."
   },
   "OtpEmail": {
     "subjectTail": "Ihr My Energy Bestätigungscode",

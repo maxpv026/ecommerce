@@ -364,7 +364,7 @@
     "fgasVerifiedLineId": "Certifikát F-plynů ověřen · {certId}",
     "fgasGuestVerifiedLine": "Certifikát hosta {certId} ověřen — přihlaste se u pokladny, aby zůstal uložený",
     "fgasLockedAria": "Pokladna je uzamčena, dokud nebude ověřen certifikát F-plynů",
-    "cylinderDeposit": "Záloha na láhev",
+    "cylinderDeposit": "Vratná záloha za láhev",
     "cylinderDepositDetail": "{count, plural, one {# vratná láhev} few {# vratné láhve} other {# vratných lahví}} · vrácena při vrácení láhve",
     "lineBreakdown": "{perKg} / kg × {weight} = {cylinder} za láhev",
     "depositEach": "+ {amount} záloha za láhev",
@@ -393,11 +393,11 @@
     "fgasAtCheckout": "Chladiva F-Gas: certifikát přidáte v pokladně — jako fotku, PDF nebo přes WhatsApp.",
     "vatEuB2b": "DPH 0 % — EU B2B, přenesená daňová povinnost",
     "vatNote": "0 % DPH pro firmy z EU s platným DIČ; místní DPH se uplatní jen u tuzemských objednávek / bez DIČ v pokladně.",
-    "vatNoteAllIn": "0 % DPH pro firmy z EU s platným DIČ. U tuzemských objednávek nebo bez DIČ je 20 % DPH už v ceně lahve — zůstává 329,00 €.",
     "checkoutReassure": "Teď nic neplatíte — objednávka je rezervována do ověření F-Gas a vystavení faktury.",
-    "deliverySeparate": "Sjednává se a platí zvlášť (není zahrnuto)",
-    "noDeposit": "bez zálohy",
-    "deliverySeparateNote": "Doprava ADR se sjednává a platí zvlášť po potvrzení objednávky — není zahrnuta v ceně lahve 329,00 €."
+    "deliverySeparate": "Dle sazeb dopravce",
+    "deliverySeparateNote": "Doprava ADR se platí zvlášť dle sazeb dopravce — není zahrnuta v této částce.",
+    "vatZero": "DPH 0 % — prodej bez DPH",
+    "vatNoteZero": "Prodej bez DPH (0 %) pro každého kupujícího — DPH se nepřičítá, s DIČ i bez něj."
   },
   "FgasModal": {
     "poweredBy": "KONTROLA SOULADU EU 2024/573",
@@ -799,7 +799,9 @@
     "vatHintAddId": "Pro 0 % DPH zadejte DIČ firmy v EU.",
     "vatHintExport": "Doručení mimo EU: bez DPH EU.",
     "vatHintDomestic": "Doručení v Bulharsku: platí DPH 20 %.",
-    "countryPlaceholder": "Vyberte zemi"
+    "countryPlaceholder": "Vyberte zemi",
+    "vatHintZero": "Prodej bez DPH (0 %) — DIČ je nepovinné (údaje pro firemní fakturu).",
+    "amountHintZero": "Zahrnuje 100% vratnou zálohu za láhev; DPH 0 %. Doprava ADR se platí zvlášť dle sazeb dopravce."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1063,8 +1065,8 @@
     "viewTableShort": "Tabulka",
     "priceEstimated": "Odhad. tržní cena B2B v EU",
     "requestQuote": "Poptat cenu",
-    "finalPriceLine": "Konečná cena za lahev (vč. DPH) · 0 % DPH – přenesená daňová povinnost v EU s DIČ · Doprava ADR se nacení a platí zvlášť",
-    "finalPriceShort": "vč. DPH · doprava ADR se platí zvlášť"
+    "finalPriceLine": "Konečná cena bez DPH · +15 € vratná záloha za láhev · Doprava ADR dle sazeb dopravce",
+    "finalPriceShort": "bez DPH · +15 € záloha"
   },
   "ProductDetail": {
     "crumbRoot": "Seznam produktů",
@@ -1136,7 +1138,9 @@
     "trustDocsOnRequest": "Bezpečnostní list a CoA na vyžádání",
     "specCas": "Číslo CAS",
     "specUn": "Číslo UN",
-    "specRegulation": "Nařízení EU o F-plynech"
+    "specRegulation": "Nařízení EU o F-plynech",
+    "trustVatZero": "Faktura EU · DPH 0 %",
+    "priceVatNoteZero": "Prodej bez DPH (0 %) — v košíku se DPH nepřičítá. Doprava ADR se platí zvlášť dle sazeb dopravce."
   },
   "HomeMobile": {
     "notificationsAria": "Oznámení",
@@ -2451,8 +2455,8 @@
     "badgeSecurity": "Bezpečnost",
     "reasonSecurity": "Bezpečnostní e-maily o vašem účtu jsou vždy zasílány, bez ohledu na vaše nastavení oznámení.",
     "ledgerDeposit": "Vratná záloha na lahev ({count, plural, one {# lahev} few {# lahve} many {# lahví} other {# lahví}})",
-    "ledgerFreightSeparate": "Sjednává se a platí zvlášť",
-    "ledgerDeliveryNote": "Doprava ADR se sjednává a fakturuje zvlášť po potvrzení objednávky — není zahrnuta v této částce."
+    "ledgerFreightSeparate": "Dle sazeb dopravce",
+    "ledgerDeliveryNote": "Doprava ADR se platí zvlášť dle sazeb dopravce — není zahrnuta v této částce."
   },
   "OtpEmail": {
     "subjectTail": "váš ověřovací kód My Energy",

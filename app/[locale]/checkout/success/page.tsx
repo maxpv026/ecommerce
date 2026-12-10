@@ -140,10 +140,10 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
     })),
   };
 
-  // Google Ads conversion: the order's NET amount — what the invoice totals
-  // before VAT (gas, ADR freight and the cylinder deposit) — keyed by the
-  // order id so Ads counts it once.
-  const conversion = { orderId: order.id, valueNet: Math.round((breakdown.total - breakdown.vat) * 100) / 100 };
+  // Google Ads conversion: the same clean gas subtotal as the GA4 purchase
+  // (net goods only — no VAT, ADR freight or refundable deposit), keyed by
+  // the order id so Ads counts it once.
+  const conversion = { orderId: order.id, valueNet: breakdown.subtotal };
 
   return (
     <AppChrome>

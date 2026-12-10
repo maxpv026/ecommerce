@@ -153,7 +153,7 @@ export async function sendCartReminderEmail(userId: string, options: { test?: bo
         : p.stockQuantity < item.qty
           ? { label: c.t("stockLow", { count: p.stockQuantity }), tone: "warning" as const }
           : { label: c.t("stockIn"), tone: "success" as const };
-      if (available) priced.push({ pricePerKg: p.pricePerKg, weightKg: p.weightKg, qty: item.qty, deposit: p.taxInclusive ? 0 : Number(p.cylinderDeposit), taxInclusive: p.taxInclusive });
+      if (available) priced.push({ pricePerKg: p.pricePerKg, weightKg: p.weightKg, qty: item.qty, deposit: Number(p.cylinderDeposit), taxInclusive: p.taxInclusive });
       else excluded += 1;
       const compliance = [p.gwpClass?.trim(), p.gwp ? c.s("gwp", { value: p.gwp }) : ""].filter(Boolean).join(" · ");
       lines.push({

@@ -364,7 +364,7 @@
     "fgasVerifiedLineId": "F-Gas certificate verified · {certId}",
     "fgasGuestVerifiedLine": "Guest certificate {certId} verified — sign in at checkout to keep it on file",
     "fgasLockedAria": "Checkout is locked until an F-Gas certificate is verified",
-    "cylinderDeposit": "Cylinder deposit",
+    "cylinderDeposit": "Cylinder deposit (100% refundable)",
     "cylinderDepositDetail": "{count, plural, one {# refillable cylinder} other {# refillable cylinders}} · refundable on return",
     "lineBreakdown": "{perKg} / kg × {weight} = {cylinder} per cylinder",
     "depositEach": "+ {amount} deposit per cylinder",
@@ -393,11 +393,11 @@
     "fgasAtCheckout": "F-Gas refrigerants: you’ll add your certificate at checkout — a photo, a PDF or via WhatsApp.",
     "vatEuB2b": "0% VAT — EU B2B reverse charge",
     "vatNote": "0% VAT for EU companies with a valid VAT ID; local VAT applies only to domestic/non-VAT orders at checkout.",
-    "vatNoteAllIn": "0% VAT for EU companies with a valid VAT ID. For domestic or non-VAT orders, 20% VAT is already included in the cylinder price — it stays 329,00 €.",
     "checkoutReassure": "No payment required now — your order is reserved until the F-Gas check and invoice.",
-    "deliverySeparate": "Arranged & paid separately (not included)",
-    "noDeposit": "no deposit",
-    "deliverySeparateNote": "ADR delivery is arranged and paid separately after order confirmation — it is not included in the 329,00 € cylinder total."
+    "deliverySeparate": "At carrier rates",
+    "deliverySeparateNote": "ADR delivery is paid separately at carrier rates — not included in this total.",
+    "vatZero": "VAT 0% — sold without VAT",
+    "vatNoteZero": "Sold without VAT (0%) to every buyer — no VAT is added, with or without a VAT ID."
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -799,7 +799,9 @@
     "vatHintAddId": "Add your EU VAT ID (company) for 0% VAT.",
     "vatHintExport": "Delivery outside the EU: no EU VAT.",
     "vatHintDomestic": "Delivery in Bulgaria: 20% VAT applies.",
-    "countryPlaceholder": "Select country"
+    "countryPlaceholder": "Select country",
+    "vatHintZero": "Sold without VAT (0%) — the VAT ID is optional (company invoice details).",
+    "amountHintZero": "Includes the 100% refundable cylinder deposit; 0% VAT. ADR delivery is paid separately at carrier rates."
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1063,8 +1065,8 @@
     "viewTableShort": "Table",
     "priceEstimated": "Est. EU B2B market price",
     "requestQuote": "Request quote",
-    "finalPriceLine": "Final price per cylinder (incl. VAT) · 0% VAT EU Reverse Charge with VAT ID · ADR delivery quoted & paid separately",
-    "finalPriceShort": "incl. VAT · ADR delivery paid separately"
+    "finalPriceLine": "Final price without VAT · +15 € refundable cylinder deposit · ADR delivery at carrier rates",
+    "finalPriceShort": "without VAT · +15 € deposit"
   },
   "ProductDetail": {
     "crumbRoot": "Product List",
@@ -1136,7 +1138,9 @@
     "trustDocsOnRequest": "SDS & CoA on request",
     "specCas": "CAS number",
     "specUn": "UN number",
-    "specRegulation": "EU F-Gas Regulation"
+    "specRegulation": "EU F-Gas Regulation",
+    "trustVatZero": "EU invoice · 0% VAT",
+    "priceVatNoteZero": "Sold without VAT (0%) — no VAT is added in the cart. ADR delivery is paid separately at carrier rates."
   },
   "HomeMobile": {
     "notificationsAria": "Notifications",
@@ -2450,8 +2454,8 @@
     "ledgerDepositNote": "The cylinder deposit is VAT-exempt and refunded in full when the cylinders are returned undamaged.",
     "badgeSecurity": "Security",
     "reasonSecurity": "Security emails about your account are always sent, whatever your notification preferences.",
-    "ledgerFreightSeparate": "Arranged & paid separately",
-    "ledgerDeliveryNote": "ADR delivery is arranged and billed separately after order confirmation — it is not included in this total."
+    "ledgerFreightSeparate": "At carrier rates",
+    "ledgerDeliveryNote": "ADR delivery is paid separately at carrier rates — not included in this total."
   },
   "OtpEmail": {
     "subjectTail": "your My Energy verification code",

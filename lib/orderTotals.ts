@@ -45,7 +45,7 @@ export interface OrderBreakdownLine {
   quantity: number;
   /** Per-cylinder deposit at purchase; 0 for non-returnable lines. */
   depositAtPurchase: number;
-  /** OrderItem.taxInclusive: priceAtPurchase is the final price, VAT inside it. */
+  /** OrderItem.taxInclusive: priceAtPurchase is the final price, sold without VAT (0%). */
   taxInclusive?: boolean;
 }
 
@@ -85,7 +85,7 @@ export function orderBreakdown(lines: OrderBreakdownLine[], totalAmount: number,
     );
     const total = cents(totalAmount);
     // The stored total is the truth; VAT absorbs any cent of float noise so the lines always add up.
-    return { subtotal: t.subtotal, deposit: t.deposit, depositUnits: t.depositUnits, shipping: t.shipping, vat: cents(total - t.subtotal - t.deposit - t.shipping), vatRatePercent: Math.round(rate * 100), total, taxInclusive: t.taxInclusive, deliverySeparate: t.deliverySeparate };
+    return { subtotal: t.subtotal, deposit: t.deposit, depositUnits: t.depositUnits, shipping: t.shipping, vat: cents(total - t.subtotal - t.deposit - t.shipping), vatRatePercent: Math.round(t.vatRate * 100), total, taxInclusive: t.taxInclusive, deliverySeparate: t.deliverySeparate };
   }
   const subtotal = cents(lines.reduce((n, l) => n + cents(l.priceAtPurchase * l.quantity), 0));
   const deposit = cents(lines.reduce((n, l) => n + l.depositAtPurchase * l.quantity, 0));

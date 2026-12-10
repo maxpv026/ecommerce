@@ -513,7 +513,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                         </span>
                       )}
                     </div>
-                    {/* Tax-inclusive price (lib/cart): the same final cylinder price for every buyer — 0% VAT for an EU company, VAT inside it otherwise; ADR freight is paid at checkout. */}
+                    {/* Tax-inclusive price (lib/cart): the same final cylinder price for every buyer, sold without VAT; the line names the refundable deposit (so the deposit pill above is skipped) and ADR at carrier rates. */}
                     {priced && product.taxInclusive && (
                       <p className="m-0 mt-1.5 text-[13px] font-semibold leading-[1.45] text-emerald-800 dark:text-emerald-300" data-price-all-in>
                         {tProducts("finalPriceLine")}
@@ -640,7 +640,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       ADR freight on every gas shipment, and this product's own documents. */}
                   <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-1.5 border-t border-slate-900/[.07] p-0 pt-3.5 dark:border-hairline" data-pdp-trust>
                     {[
-                      { label: t("trustVat"), icon: Receipt },
+                      { label: product.taxInclusive ? t("trustVatZero") : t("trustVat"), icon: Receipt },
                       { label: t("trustAdr"), icon: Truck },
                       { label: docsIncluded ? t("trustDocs") : t("trustDocsOnRequest"), icon: FileText },
                     ].map(({ label, icon: Icon }) => (
@@ -653,7 +653,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     ))}
                   </ul>
                   <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-pdp-vat-note>
-                    {t("priceVatNote")}
+                    {product.taxInclusive ? t("priceVatNoteZero") : t("priceVatNote")}
                     {product.cylinderDeposit > 0 && <> {t("depositLabel")}: {t("depositNote")}.</>}
                   </p>
 
