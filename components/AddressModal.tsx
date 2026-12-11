@@ -134,6 +134,7 @@ export default function AddressModal({ open, address, onClose, onSaved }: Addres
     <AnimatePresence>
       {open && (
         <motion.div
+          data-clarity-mask="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

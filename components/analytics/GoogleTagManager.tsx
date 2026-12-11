@@ -3,6 +3,7 @@ import Script from "next/script";
 import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { ADS_TAG_ID } from "@/lib/adsConversions";
 import { GA4_ID } from "@/lib/analytics";
+import { CONSENT_TAGS_INIT, hasConsentTags } from "@/lib/consentTags";
 
 /**
  * Google Tag Manager container GTM-T6377ZDK, loaded once from the locale
@@ -76,6 +77,16 @@ window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 export function GoogleTagInit() {
   if (!gtmEnabled()) return null;
   return <script id="gtm-init" dangerouslySetInnerHTML={{ __html: INIT }} />;
+}
+
+/**
+ * Meta Pixel + Microsoft Clarity loader (lib/consentTags), right after the
+ * Google bootstrap. Nothing at all unless an id is set; the tags themselves
+ * load only once the visitor has accepted cookies.
+ */
+export function ConsentTagsInit() {
+  if (!gtmEnabled() || !hasConsentTags()) return null;
+  return <script id="consent-tags-init" dangerouslySetInnerHTML={{ __html: CONSENT_TAGS_INIT }} />;
 }
 
 export default function GoogleTagManager() {

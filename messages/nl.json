@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Cookies",
-    "body": "Analytische en advertentiecookies (Google Analytics, Google Ads) plaatsen we alleen met uw toestemming. Noodzakelijke cookies houden de winkel en uw aanmelding werkend.",
+    "body": "Analytische en advertentiecookies ({providers}) plaatsen we alleen met uw toestemming. Noodzakelijke cookies houden de winkel en uw aanmelding werkend.",
     "accept": "Alles accepteren",
     "necessary": "Alleen noodzakelijk"
   },

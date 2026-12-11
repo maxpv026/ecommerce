@@ -1,7 +1,9 @@
 import { Suspense } from "react";
-import GoogleTagManager, { GoogleTagInit, GoogleTagManagerNoScript, gtmEnabled } from "@/components/analytics/GoogleTagManager";
+import GoogleTagManager, { ConsentTagsInit, GoogleTagInit, GoogleTagManagerNoScript, gtmEnabled } from "@/components/analytics/GoogleTagManager";
 import CookieConsent from "@/components/analytics/CookieConsent";
 import B2BClickTracker from "@/components/analytics/B2BClickTracker";
+import ConsentTags from "@/components/analytics/ConsentTags";
+import { hasConsentTags } from "@/lib/consentTags";
 import RequestQuoteModal from "@/components/RequestQuoteModal";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -81,6 +83,7 @@ export default async function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <GoogleTagInit />
+        <ConsentTagsInit />
       </head>
       {/* Color intentionally omitted here: globals.css's `body { background:
           var(--background); color: var(--foreground); }` already applies
@@ -113,6 +116,8 @@ export default async function RootLayout({
               {gtmEnabled() && <CookieConsent />}
               {/* Contact (mailto / tel / WhatsApp) and SDS / CoA link clicks → GA4 micro-conversions. */}
               {gtmEnabled() && <B2BClickTracker />}
+              {/* Meta Pixel / Clarity: consent changes + one Meta PageView per route change. */}
+              {gtmEnabled() && hasConsentTags() && <ConsentTags />}
             </CartCountProvider>
           </AuthProvider>
         </NextIntlClientProvider>

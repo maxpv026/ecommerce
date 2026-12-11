@@ -21,6 +21,8 @@
  * view_item → add_to_cart → begin_checkout → purchase funnel lines up per size.
  */
 
+import { metaTrack } from "@/lib/consentTags";
+
 const RAW_GA4_ID = process.env.NEXT_PUBLIC_GA4_ID?.trim();
 
 /** The GA4 measurement id, or undefined when GA4 is not configured. Validated: it is written into an inline <script>. */
@@ -66,19 +68,52 @@ export function sendGa4Event(name: string, params: Record<string, unknown>): voi
   }
 }
 
-/** A GA4 e-commerce event; every value, price and quantity goes out as a number. */
+/** GA4 e-commerce events that have a Meta Pixel standard-event twin (lib/consentTags). */
+const META_EVENT: Partial<Record<EcommerceEvent, string>> = {
+  view_item: "ViewContent",
+  add_to_cart: "AddToCart",
+  begin_checkout: "InitiateCheckout",
+  purchase: "Purchase",
+};
+
+/**
+ * A GA4 e-commerce event; every value, price and quantity goes out as a
+ * number. The funnel steps are mirrored to the Meta Pixel with the SAME
+ * value (EUR, net, gas only) — a no-op unless the Pixel id is set and the
+ * visitor accepted cookies.
+ */
 export function trackEvent(event: EcommerceEvent, ecommerce: EcommercePayload): void {
+  const items = ecommerce.items.map((item) => ({
+    ...item,
+    price: money(item.price),
+    quantity: Math.max(0, Math.round(Number(item.quantity) || 0)),
+  }));
+  const value = money(ecommerce.value);
   sendGa4Event(event, {
     ...ecommerce,
-    value: money(ecommerce.value),
+    value,
     ...(ecommerce.tax !== undefined ? { tax: money(ecommerce.tax) } : {}),
     ...(ecommerce.shipping !== undefined ? { shipping: money(ecommerce.shipping) } : {}),
-    items: ecommerce.items.map((item) => ({
-      ...item,
-      price: money(item.price),
-      quantity: Math.max(0, Math.round(Number(item.quantity) || 0)),
-    })),
+    items,
   });
+
+  const metaEvent = META_EVENT[event];
+  if (metaEvent) {
+    metaTrack(
+      metaEvent,
+      {
+        content_ids: items.map((i) => i.item_id),
+        contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity, item_price: i.price })),
+        content_type: "product",
+        ...(items.length === 1 ? { content_name: items[0].item_name } : {}),
+        ...(event === "begin_checkout" || event === "purchase" ? { num_items: items.reduce((n, i) => n + i.quantity, 0) } : {}),
+        value,
+        currency: "EUR",
+      },
+      // Lets Meta drop a repeated Purchase for the same order.
+      event === "purchase" && ecommerce.transaction_id ? `purchase_${ecommerce.transaction_id}` : undefined,
+    );
+  }
 }
 
 /** A cart line (lib/store/cart) as a GA4 item: one cylinder's gas price, net of VAT. */

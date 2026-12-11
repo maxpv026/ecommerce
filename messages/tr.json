@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Çerezler",
-    "body": "Analiz ve reklam çerezlerini (Google Analytics, Google Ads) yalnızca onayınızla kullanırız. Gerekli çerezler mağazanın ve oturumunuzun çalışmasını sağlar.",
+    "body": "Analiz ve reklam çerezlerini ({providers}) yalnızca onayınızla kullanırız. Gerekli çerezler mağazanın ve oturumunuzun çalışmasını sağlar.",
     "accept": "Tümünü kabul et",
     "necessary": "Yalnızca gerekli"
   },

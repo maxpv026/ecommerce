@@ -9,6 +9,7 @@
  * Google Ads → Goals → Conversions.
  */
 import { cartItem, itemsValue, sendGa4Event, trackEvent } from "@/lib/analytics";
+import { metaTrack } from "@/lib/consentTags";
 
 /** The Google tag (gtag.js) for the Ads account; loaded by components/analytics/GoogleTagManager. */
 export const ADS_TAG_ID = "AW-18597677644";
@@ -47,13 +48,17 @@ export function sendAdsConversion(sendTo: string, { value, transactionId }: { va
 }
 
 /**
- * Secondary Ads conversions for B2B micro-interactions. No matching actions
- * exist in Google Ads yet, so these are null and the helpers below only send
- * their GA4 events (lib/analytics sendGa4Event, GA4 only). Once a Secondary action is created, put its
- * "AW-18597677644/<label>" here — keep it Secondary (observation only).
+ * Secondary Ads conversions for B2B micro-interactions. Null = no action in
+ * Google Ads, and the helpers below only send their GA4 events (lib/analytics
+ * sendGa4Event, GA4 only).
+ *
+ * contactClick — "B2B Contact Click (WhatsApp)": Secondary, category Contact,
+ * count One. Always sent with an explicit value 0 + EUR: Google Ads has no
+ * "don't use a value" any more and books €1 when the value is left out.
+ * Keep both Secondary (observation only).
  */
 export const ADS_MICRO_SEND_TO: { contactClick: string | null; sdsDownload: string | null } = {
-  contactClick: null,
+  contactClick: "AW-18597677644/fCXjCM6DucodEMyUiKRF",
   sdsDownload: null,
 };
 
@@ -99,10 +104,16 @@ export function trackBeginCheckout(lines: CheckoutBasketLine[], { valueNet, quot
 
 export type ContactMethod = "whatsapp" | "email" | "phone";
 
-/** GA4 `b2b_contact_click` (+ the Ads action once ADS_MICRO_SEND_TO.contactClick is set). */
+/**
+ * One contact click (components/analytics/B2BClickTracker — every mailto: /
+ * tel: / WhatsApp link): GA4 `b2b_contact_click`, the Ads "B2B Contact Click"
+ * action once ADS_MICRO_SEND_TO.contactClick is set, and Meta `Contact` when
+ * the Pixel is on and the visitor accepted cookies.
+ */
 export function trackContactClick(contactMethod: ContactMethod, location: string): void {
   sendGa4Event("b2b_contact_click", { contact_method: contactMethod, location });
   if (ADS_MICRO_SEND_TO.contactClick) sendAdsConversion(ADS_MICRO_SEND_TO.contactClick, { value: 0 });
+  metaTrack("Contact", { contact_method: contactMethod, location });
 }
 
 export type ComplianceDocumentType = "sds" | "coa";

@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Cookie-uri",
-    "body": "Folosim cookie-uri de analiză și publicitate (Google Analytics, Google Ads) doar cu acordul dvs. Cookie-urile necesare mențin funcționarea magazinului și a autentificării.",
+    "body": "Folosim cookie-uri de analiză și publicitate ({providers}) doar cu acordul dvs. Cookie-urile necesare mențin funcționarea magazinului și a autentificării.",
     "accept": "Acceptă toate",
     "necessary": "Doar necesare"
   },

@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Evästeet",
-    "body": "Käytämme analytiikka- ja mainosevästeitä (Google Analytics, Google Ads) vain suostumuksellasi. Välttämättömät evästeet pitävät kaupan ja kirjautumisen toiminnassa.",
+    "body": "Käytämme analytiikka- ja mainosevästeitä ({providers}) vain suostumuksellasi. Välttämättömät evästeet pitävät kaupan ja kirjautumisen toiminnassa.",
     "accept": "Hyväksy kaikki",
     "necessary": "Vain välttämättömät"
   },

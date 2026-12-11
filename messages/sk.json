@@ -3493,7 +3493,7 @@
   },
   "CookieConsent": {
     "title": "Cookies",
-    "body": "Analytické a reklamné cookies (Google Analytics, Google Ads) používame len s vaším súhlasom. Nevyhnutné cookies zabezpečujú fungovanie obchodu a prihlásenia.",
+    "body": "Analytické a reklamné cookies ({providers}) používame len s vaším súhlasom. Nevyhnutné cookies zabezpečujú fungovanie obchodu a prihlásenia.",
     "accept": "Prijať všetko",
     "necessary": "Len nevyhnutné"
   },

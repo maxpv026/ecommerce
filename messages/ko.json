@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "쿠키",
-    "body": "분석 및 광고 쿠키(Google Analytics, Google Ads)는 동의하신 경우에만 사용합니다. 필수 쿠키는 쇼핑몰과 로그인 기능을 유지합니다.",
+    "body": "분석 및 광고 쿠키({providers})는 동의하신 경우에만 사용합니다. 필수 쿠키는 쇼핑몰과 로그인 기능을 유지합니다.",
     "accept": "모두 허용",
     "necessary": "필수만 허용"
   },

@@ -90,7 +90,7 @@ export default function FgasUploadForm({ token, order, buyer }: Props) {
           </div>
           <label className="mt-4 block">
             <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">{tProof("numberLabel")}</span>
-            <input value={number} onChange={(e) => setNumber(e.target.value.slice(0, 80))} placeholder={tProof("numberPlaceholder")} className={BIG_INPUT} data-fgas-number />
+            <input value={number} onChange={(e) => setNumber(e.target.value.slice(0, 80))} placeholder={tProof("numberPlaceholder")} className={BIG_INPUT} data-fgas-number data-clarity-mask="true" />
           </label>
           {error && <p role="alert" className="m-0 mt-3 text-[14px] font-semibold text-red-700 dark:text-red-400" data-fgas-upload-error>{error}</p>}
           <button type="button" onClick={submit} disabled={sending} className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-blue-700 px-5 text-[16px] font-semibold text-white hover:bg-blue-800 disabled:opacity-60" data-fgas-upload-submit>

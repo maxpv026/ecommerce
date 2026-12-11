@@ -3406,7 +3406,7 @@
   },
   "CookieConsent": {
     "title": "Cookies",
-    "body": "Nużaw cookies analitiċi u ta’ reklamar (Google Analytics, Google Ads) biss bil-kunsens tiegħek. Il-cookies meħtieġa jżommu l-ħanut u l-login tiegħek jaħdmu.",
+    "body": "Nużaw cookies analitiċi u ta’ reklamar ({providers}) biss bil-kunsens tiegħek. Il-cookies meħtieġa jżommu l-ħanut u l-login tiegħek jaħdmu.",
     "accept": "Aċċetta kollha",
     "necessary": "Meħtieġa biss"
   },

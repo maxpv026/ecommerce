@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Küpsised",
-    "body": "Kasutame analüüsi- ja reklaamiküpsiseid (Google Analytics, Google Ads) ainult teie nõusolekul. Vajalikud küpsised hoiavad poe ja sisselogimise töös.",
+    "body": "Kasutame analüüsi- ja reklaamiküpsiseid ({providers}) ainult teie nõusolekul. Vajalikud küpsised hoiavad poe ja sisselogimise töös.",
     "accept": "Nõustu kõigiga",
     "necessary": "Ainult vajalikud"
   },

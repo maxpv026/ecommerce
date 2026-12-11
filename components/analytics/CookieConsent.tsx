@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Cookie } from "lucide-react";
 import { OPEN_CONSENT_EVENT, readConsent, saveConsent, subscribeConsent, type ConsentStatus } from "@/lib/consent";
+import { consentTagProviders } from "@/lib/consentTags";
+
+/** Every tag the one "Accept all" covers — Clarity / Meta only when their id is set. */
+const PROVIDERS = ["Google Analytics", "Google Ads", ...consentTagProviders()];
 
 /**
  * The cookie banner (Google Consent Mode v2). Two equal choices — "Accept
@@ -25,6 +29,7 @@ const NO_DECISION_NEEDED = "server" as const;
 
 export default function CookieConsent() {
   const t = useTranslations("CookieConsent");
+  const locale = useLocale();
   const stored = useSyncExternalStore<ConsentStatus | null | typeof NO_DECISION_NEEDED>(subscribeConsent, readConsent, () => NO_DECISION_NEEDED);
   const [reopened, setReopened] = useState(false);
 
@@ -61,7 +66,7 @@ export default function CookieConsent() {
               {t("title")}
             </p>
             <p id="cookie-consent-body" className="m-0 mt-1 text-[12.5px] leading-[1.5] text-slate-600 dark:text-slate-300">
-              {t("body")}
+              {t("body", { providers: PROVIDERS.join(locale === "zh" ? "、" : ", ") })}
             </p>
           </div>
         </div>

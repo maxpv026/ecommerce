@@ -381,7 +381,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
         ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* ── Left: one divided surface ── */}
-            <div className={`min-w-0 lg:col-span-8 ${SURFACE} divide-y divide-slate-900/[.06] dark:divide-white/[.06]`} data-checkout-surface>
+            <div className={`min-w-0 lg:col-span-8 ${SURFACE} divide-y divide-slate-900/[.06] dark:divide-white/[.06]`} data-checkout-surface data-clarity-mask="true">
               {/* 1 · Guest: contact + delivery address, typed here */}
               {guest && (
                 <section className="px-5 py-5" data-guest-block>

@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Cookie",
-    "body": "仅在您同意后，我们才使用分析和广告 Cookie（Google Analytics、Google Ads）。必要 Cookie 用于保障商店和登录正常运行。",
+    "body": "仅在您同意后，我们才使用分析和广告 Cookie（{providers}）。必要 Cookie 用于保障商店和登录正常运行。",
     "accept": "全部接受",
     "necessary": "仅必要"
   },

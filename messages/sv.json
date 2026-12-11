@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Kakor",
-    "body": "Vi använder analys- och annonskakor (Google Analytics, Google Ads) endast med ditt samtycke. Nödvändiga kakor håller butiken och din inloggning igång.",
+    "body": "Vi använder analys- och annonskakor ({providers}) endast med ditt samtycke. Nödvändiga kakor håller butiken och din inloggning igång.",
     "accept": "Godkänn alla",
     "necessary": "Endast nödvändiga"
   },

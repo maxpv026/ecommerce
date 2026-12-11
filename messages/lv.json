@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Sīkdatnes",
-    "body": "Analītikas un reklāmas sīkdatnes (Google Analytics, Google Ads) izmantojam tikai ar jūsu piekrišanu. Nepieciešamās sīkdatnes nodrošina veikala un pieteikšanās darbību.",
+    "body": "Analītikas un reklāmas sīkdatnes ({providers}) izmantojam tikai ar jūsu piekrišanu. Nepieciešamās sīkdatnes nodrošina veikala un pieteikšanās darbību.",
     "accept": "Pieņemt visas",
     "necessary": "Tikai nepieciešamās"
   },

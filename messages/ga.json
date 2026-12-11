@@ -3406,7 +3406,7 @@
   },
   "CookieConsent": {
     "title": "Fianáin",
-    "body": "Ní úsáidimid fianáin anailíse ná fógraíochta (Google Analytics, Google Ads) ach le do thoiliú. Coinníonn fianáin riachtanacha an siopa agus do logáil isteach ag obair.",
+    "body": "Ní úsáidimid fianáin anailíse ná fógraíochta ({providers}) ach le do thoiliú. Coinníonn fianáin riachtanacha an siopa agus do logáil isteach ag obair.",
     "accept": "Glac le gach ceann",
     "necessary": "Riachtanacha amháin"
   },

@@ -209,7 +209,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
               <p className="m-0 mt-5 rounded-[12px] bg-slate-900/[.04] px-3.5 py-3 text-[14px] leading-[1.55] text-slate-700 dark:bg-white/[.05] dark:text-slate-200" data-fgas-no-payment>
                 {t("fgasNoPaymentYet")}
               </p>
-              {guest && buyer?.email && <p className="m-0 mt-3 text-[13.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-guest-email-note>{t("guestEmailNote", { email: buyer.email })}</p>}
+              {guest && buyer?.email && <p className="m-0 mt-3 text-[13.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-guest-email-note data-clarity-mask="true">{t("guestEmailNote", { email: buyer.email })}</p>}
             </section>
           )}
 
@@ -414,7 +414,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
               )}
 
               {order.shippingAddress && (
-                <div className="mt-4 border-t border-slate-900/[.08] pt-3.5 dark:border-white/[.08]" data-success-address>
+                <div className="mt-4 border-t border-slate-900/[.08] pt-3.5 dark:border-white/[.08]" data-success-address data-clarity-mask="true">
                   <p className={`m-0 ${LABEL} flex items-center gap-1.5`}>
                     <MapPin size={12} strokeWidth={2.2} />
                     {t("shipTo")}

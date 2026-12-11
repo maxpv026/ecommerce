@@ -6,6 +6,8 @@ import { openQuoteRequest } from "@/lib/quoteRequest";
 import { GAS_SAFETY } from "@/lib/sdsLibrary";
 import { normalizeMark } from "@/lib/gasMarks";
 import { showSizeInUrl } from "@/lib/productFamily";
+import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
+import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import MobileTopBar from "./MobileTopBar";
 import StockNotifyBlock from "./StockNotifyBlock";
 import StockNotifyModal from "./StockNotifyModal";
@@ -24,6 +26,7 @@ import {
   Download,
   FileText,
   FlaskConical,
+  MessageCircle,
   Minus,
   Plus,
   Receipt,
@@ -85,6 +88,12 @@ const DOCS = [
 ] as const satisfies readonly { id: ProductDocumentType; nameKey: string; icon: unknown }[];
 
 const QUICK_QTY = [1, 5, 10] as const;
+
+/** Standard / regulation names ("F-Gas", "T-PED", "EN 13322-1", "F-Gase-VO") never split across lines. */
+const TERM = /(EN \d+-\d+|\b[FT]-\p{L}+(?:-\p{L}+)?)/u;
+function keepTerms(text: string) {
+  return text.split(TERM).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
+}
 
 /** "Request quote" — the primary action for a size that is available on order (no cart). */
 function RequestQuoteButton({ onClick, label, className = "" }: { onClick: () => void; label: string; className?: string }) {
@@ -225,6 +234,37 @@ export default function ProductDetail({ product: initialProduct, related, varian
 
   // "SDS & CoA included" only when this product really has both files.
   const docsIncluded = Boolean(productDocument("sds", product) && productDocument("coa", product));
+
+  // "Ask / order via WhatsApp": the chat opens with this product, its size,
+  // its price (net — the same figure as on the page) and a question about
+  // ADR delivery, in the page's language. A plain wa.me link inside
+  // [data-contact-location="pdp"], so B2BClickTracker reports it once
+  // (GA4 b2b_contact_click, Ads contactClick, Meta Contact) — not tracked here too.
+  const waPrice = (v: number) =>
+    format.number(v, { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+  const waSize = `${format.number(product.weightKg, { maximumFractionDigits: 2 })} kg`;
+  const waHref = hasAdminWhatsApp()
+    ? adminWhatsAppLink(
+        priced
+          ? t("waMessage", { name: product.name, size: waSize, price: waPrice(unitPrice) })
+          : t("waMessageNoPrice", { name: product.name, size: waSize })
+      )
+    : null;
+
+  // Ordering facts — each shown only where it holds for this size:
+  //  • compliance: the T-PED / EN 13322-1 claim only on refillable (deposit)
+  //    cylinders of 10 kg and up — certification of the smaller sizes isn't
+  //    confirmed — with the SDS & CoA line under it; elsewhere SDS & CoA alone.
+  //    "included" only when both files exist (docsIncluded), else "on request";
+  //  • guest checkout and stock only when it can go in the cart;
+  //  • the F-Gas check only for gases that need one.
+  const docsLabel = docsIncluded ? t("trustDocs") : t("trustDocsOnRequest");
+  const tped = product.containerType === "Cylinder" && product.cylinderDeposit > 0 && product.weightKg >= 10;
+  const facts: { key: string; title: string; detail?: string; icon: typeof Check }[] = [
+    tped ? { key: "Tped", title: t("factTped"), detail: t("factTpedDetail", { docs: docsLabel }), icon: ShieldCheck } : { key: "Docs", title: docsLabel, icon: FileText },
+    ...(isAvailable ? [{ key: "Guest", title: t("factGuest"), detail: t("factGuestDetail"), icon: Check }, { key: "Stock", title: t("factStock"), detail: t("factStockDetail"), icon: Truck }] : []),
+    ...(requiresFgasCertificate(product) ? [{ key: "Fgas", title: t("factFgas"), detail: t("factFgasDetail"), icon: ShieldCheck }] : []),
+  ];
 
   // CAS / UN from the SDS library (lib/sdsLibrary — sourced per cell); blends list each component's CAS.
   const safetyRow = GAS_SAFETY.find((g) => normalizeMark(g.key) === normalizeMark(product.type)) ?? null;
@@ -620,6 +660,20 @@ export default function ProductDetail({ product: initialProduct, related, varian
                           </button>
                         ))}
                       </div>
+                      {waHref && (
+                        <div data-contact-location="pdp" className="mt-2.5">
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-pdp-whatsapp
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[#128C4B]/35 bg-white/60 px-4 text-[14px] font-semibold text-[#0d7a3e] transition-colors hover:border-[#128C4B]/60 hover:bg-[#128C4B]/[.06] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 max-md:h-10 max-md:text-[13.5px] dark:border-emerald-400/30 dark:bg-transparent dark:text-emerald-300 dark:hover:bg-emerald-400/[.08]"
+                          >
+                            <MessageCircle size={17} strokeWidth={2.2} className="flex-none" />
+                            <span className="truncate">{t("waOrder")}</span>
+                          </a>
+                        </div>
+                      )}
                       {/* Not on the shelf: say what a quote request leads to, and keep the waitlist one tap away. */}
                       {quoteOnly && (
                         <div className="mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
@@ -636,22 +690,40 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     <StockNotifyBlock productId={product.id} className="mt-[22px]" />
                   )}
 
-                  {/* B2B trust strip — each a claim the platform backs: the VAT invoice every order gets,
-                      ADR freight on every gas shipment, and this product's own documents. */}
-                  <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-1.5 border-t border-slate-900/[.07] p-0 pt-3.5 dark:border-hairline" data-pdp-trust>
-                    {[
-                      { label: product.taxInclusive ? t("trustVatZero") : t("trustVat"), icon: Receipt },
-                      { label: t("trustAdr"), icon: Truck },
-                      { label: docsIncluded ? t("trustDocs") : t("trustDocsOnRequest"), icon: FileText },
-                    ].map(({ label, icon: Icon }) => (
-                      <li key={label} className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium leading-[1.25] text-slate-600 max-md:flex-col max-md:text-center max-md:text-[11px] dark:text-ink-muted">
-                        <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-blue-700/[.07] dark:bg-blue-400/[.12]">
-                          <Icon size={14} strokeWidth={2} className="text-blue-700 dark:text-blue-400" />
-                        </span>
-                        {label}
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Ordering facts (see `facts`). Where fewer than two hold, the older
+                      VAT / ADR / documents strip below stands in. */}
+                  {facts.length >= 2 ? (
+                    <ul aria-label={t("factsLabel")} className="m-0 mt-4 grid list-none grid-cols-2 gap-x-3 gap-y-2.5 border-t border-slate-900/[.07] p-0 pt-3.5 dark:border-hairline" data-pdp-facts>
+                      {facts.map(({ key, title, detail, icon: Icon }) => (
+                        <li key={key} className="flex min-w-0 items-start gap-2" data-pdp-fact={key}>
+                          <span className="mt-px flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-blue-700/[.07] dark:bg-blue-400/[.12]">
+                            <Icon size={13} strokeWidth={2.2} className="text-blue-700 dark:text-blue-400" />
+                          </span>
+                          <span className="min-w-0 text-[11.5px] leading-[1.3] max-md:text-[11px]">
+                            <span className="block font-semibold text-slate-800 dark:text-slate-100">{keepTerms(title)}</span>
+                            {detail && <span className="block text-slate-500 dark:text-ink-muted">{keepTerms(detail)}</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    /* B2B trust strip — each a claim the platform backs: the VAT invoice every order gets,
+                        ADR freight on every gas shipment, and this product's own documents. */
+                    <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-1.5 border-t border-slate-900/[.07] p-0 pt-3.5 dark:border-hairline" data-pdp-trust>
+                      {[
+                        { label: product.taxInclusive ? t("trustVatZero") : t("trustVat"), icon: Receipt },
+                        { label: t("trustAdr"), icon: Truck },
+                        { label: docsIncluded ? t("trustDocs") : t("trustDocsOnRequest"), icon: FileText },
+                      ].map(({ label, icon: Icon }) => (
+                        <li key={label} className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium leading-[1.25] text-slate-600 max-md:flex-col max-md:text-center max-md:text-[11px] dark:text-ink-muted">
+                          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-blue-700/[.07] dark:bg-blue-400/[.12]">
+                            <Icon size={14} strokeWidth={2} className="text-blue-700 dark:text-blue-400" />
+                          </span>
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-pdp-vat-note>
                     {product.taxInclusive ? t("priceVatNoteZero") : t("priceVatNote")}
                     {product.cylinderDeposit > 0 && <> {t("depositLabel")}: {t("depositNote")}.</>}

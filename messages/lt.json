@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Slapukai",
-    "body": "Analitinius ir reklaminius slapukus (Google Analytics, Google Ads) naudojame tik gavę jūsų sutikimą. Būtinieji slapukai užtikrina parduotuvės ir prisijungimo veikimą.",
+    "body": "Analitinius ir reklaminius slapukus ({providers}) naudojame tik gavę jūsų sutikimą. Būtinieji slapukai užtikrina parduotuvės ir prisijungimo veikimą.",
     "accept": "Priimti visus",
     "necessary": "Tik būtinieji"
   },

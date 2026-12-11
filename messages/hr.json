@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Kolačići",
-    "body": "Analitičke i oglašivačke kolačiće (Google Analytics, Google Ads) koristimo samo uz vašu privolu. Nužni kolačići omogućuju rad trgovine i prijave.",
+    "body": "Analitičke i oglašivačke kolačiće ({providers}) koristimo samo uz vašu privolu. Nužni kolačići omogućuju rad trgovine i prijave.",
     "accept": "Prihvati sve",
     "necessary": "Samo nužni"
   },

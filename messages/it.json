@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Cookie",
-    "body": "Usiamo cookie analitici e pubblicitari (Google Analytics, Google Ads) solo con il suo consenso. I cookie necessari fanno funzionare il negozio e l’accesso.",
+    "body": "Usiamo cookie analitici e pubblicitari ({providers}) solo con il suo consenso. I cookie necessari fanno funzionare il negozio e l’accesso.",
     "accept": "Accetta tutti",
     "necessary": "Solo necessari"
   },

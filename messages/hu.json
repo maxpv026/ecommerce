@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Sütik",
-    "body": "Analitikai és hirdetési sütiket (Google Analytics, Google Ads) csak az Ön hozzájárulásával használunk. A szükséges sütik a bolt és a bejelentkezés működéséhez kellenek.",
+    "body": "Analitikai és hirdetési sütiket ({providers}) csak az Ön hozzájárulásával használunk. A szükséges sütik a bolt és a bejelentkezés működéséhez kellenek.",
     "accept": "Összes elfogadása",
     "necessary": "Csak a szükségesek"
   },

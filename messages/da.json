@@ -3411,7 +3411,7 @@
   },
   "CookieConsent": {
     "title": "Cookies",
-    "body": "Vi bruger analyse- og annoncecookies (Google Analytics, Google Ads) kun med dit samtykke. Nødvendige cookies holder butikken og dit login kørende.",
+    "body": "Vi bruger analyse- og annoncecookies ({providers}) kun med dit samtykke. Nødvendige cookies holder butikken og dit login kørende.",
     "accept": "Accepter alle",
     "necessary": "Kun nødvendige"
   },
