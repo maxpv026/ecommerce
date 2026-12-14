@@ -265,7 +265,8 @@
     "badgeAdr": "Logistika ADR",
     "badgePurity": "Čistost ≥ 99,9 %",
     "devCredit": "Razvoj: {name}",
-    "cookieSettings": "Nastavitve piškotkov"
+    "cookieSettings": "Nastavitve piškotkov",
+    "linkPrivacy": "Zasebnost"
   },
   "Pdp": {
     "addToCart": "Dodaj v košarico",
@@ -323,7 +324,7 @@
     "headEmpty": "Tu še ni ničesar",
     "sublineEmpty": "Dodajte jeklenko — revizija skladnosti je en klik stran.",
     "sublineCount": "{count, plural, one {# izdelek} two {# izdelka} few {# izdelki} other {# izdelkov}} · pripravljeno na takojšnjo revizijo F-plinov",
-    "emptyBody": "Prebrskajte tovarniško zapečatena hladiva, mešanice in opremo — vsako naročilo potuje s certifikatom analize.",
+    "emptyBody": "Oglejte si tovarniško zapečatena hladiva in mešanice — certifikat analize serije na zahtevo.",
     "exploreProducts": "Razišči izdelke",
     "suggestKicker": "DODATKI, KI JIH PREDLAGA AI",
     "dismiss": "Opusti",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Storitev revizije trenutno ni na voljo — poskusite kmalu znova.",
     "clearCart": "Izprazni košarico",
     "freightAdr": "Prevoz (ADR)",
-    "assuranceCoa": "Certifikat analize sledljiv po serijah",
-    "assuranceFreight": "Zavarovan prevoz skladen z ADR",
+    "assuranceCoa": "VL in CoA na zahtevo",
+    "assuranceFreight": "Dostava skladno z ADR",
     "assuranceFgas": "Certifikat F-plinov preverjen ob plačilu",
     "itemCountShort": "{count, plural, one {# izdelek} two {# izdelka} few {# izdelki} other {# izdelkov}}",
-    "emptyBodyShort": "Vsako naročilo potuje s certifikatom analize svoje serije.",
+    "emptyBodyShort": "Certifikat analize serije na zahtevo.",
     "swipeHint": "Povlecite kartico levo, da jo odstranite",
     "recKicker": "DODATKI, KI JIH PRIPOROČA AI",
     "auditKickerShort": "AI REVIZIJA SKLADNOSTI",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# artikel} two {# artikla} few {# artikli} other {# artiklov}}",
     "metaNetKg": "{kg} neto",
     "depositUnitsShort": "{count, plural, one {# jeklenka} two {# jeklenki} few {# jeklenke} other {# jeklenk}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Zavarovano po ADR",
+    "trustCoa": "VL in CoA na zahtevo",
+    "trustAdr": "Dostava skladno z ADR",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: ni več na zalogi — samo po naročilu ({days}+ dni). Zahtevajte ponudbo in odstranite izdelek za nadaljevanje na blagajno.",
     "lineStockLimit": "Na zalogi samo {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "SEZNAM IZDELKOV",
     "title": "Hladiva in oprema",
-    "subtitle": "Vsaka jeklenka je dostavljena s certifikatom analize za serijo in prevozom po ADR.",
+    "subtitle": "Vsaka jeklenka se pošlje kot nevarno blago ADR — certifikat analize serije na zahtevo.",
     "filters": "FILTRI",
     "reset": "Ponastavi",
     "groupCategory": "KATEGORIJA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Zmanjšaj količino",
     "qtyInc": "Povečaj količino",
     "addedToCart": "Dodano v košarico",
-    "blurb_cylinders": "Tovarniško zapečatena, certificirana AHRI-700 in sledljiva po serijah — dostavljena s certifikatom analize serije.",
-    "blurb_blends": "Mešanica po specifikaciji s certifikatom analize za vsako serijo, zmešana in zapečatena v našem laboratoriju.",
+    "blurb_cylinders": "Tovarniško zapečatena jeklenka hladiva — certifikat analize (CoA) serije na zahtevo.",
+    "blurb_blends": "Mešanica hladiv v zapečateni jeklenki — certifikat analize (CoA) serije na zahtevo.",
     "blurb_equipment": "Profesionalna servisna oprema HVAC, kalibrirana in pripravljena za A2L.",
     "blurb_recovery": "Oprema za zajem in prevzem hladiva ob koncu življenjske dobe, popolnoma dokumentirano po F-plinih.",
     "aiTitle": "Vprašaj AI: ali ustreza mojemu sistemu?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "jeklenka",
     "container_Drum": "bobn",
     "container_Isotank": "izotank",
-    "container_Can": "pločevinka"
+    "container_Can": "pločevinka",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Iskanje",
@@ -3413,7 +3415,16 @@
     "title": "Piškotki",
     "body": "Analitične in oglaševalske piškotke ({providers}) uporabljamo le z vašo privolitvijo. Nujni piškotki omogočajo delovanje trgovine in prijave.",
     "accept": "Sprejmi vse",
-    "necessary": "Samo nujni"
+    "necessary": "Samo nujni",
+    "customize": "Prilagodi",
+    "save": "Shrani izbiro",
+    "privacyLink": "Politika zasebnosti",
+    "necessaryLabel": "Nujni",
+    "necessaryDesc": "Prijava, košarica, jezik in varnost. Vedno vklopljeni.",
+    "analyticsLabel": "Analitika",
+    "analyticsDesc": "Merjenje uporabe za izboljšanje trgovine ({providers}).",
+    "marketingLabel": "Trženje",
+    "marketingDesc": "Merjenje naših oglasov in njihovih konverzij ({providers})."
   },
   "QuoteRequest": {
     "title": "Povpraševanje za ponudbo B2B",

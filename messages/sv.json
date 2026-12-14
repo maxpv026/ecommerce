@@ -265,7 +265,8 @@
     "badgeAdr": "ADR-logistik",
     "badgePurity": "Renhet ≥ 99,9 %",
     "devCredit": "Utveckling: {name}",
-    "cookieSettings": "Kakinställningar"
+    "cookieSettings": "Kakinställningar",
+    "linkPrivacy": "Integritet"
   },
   "Pdp": {
     "addToCart": "Lägg i varukorg",
@@ -323,7 +324,7 @@
     "headEmpty": "Inget här ännu",
     "sublineEmpty": "Lägg till en cylinder — efterlevnadsgranskningen är ett klick bort.",
     "sublineCount": "{count, plural, one {# artikel} other {# artiklar}} · redo för en direkt F-gasgranskning",
-    "emptyBody": "Bläddra bland fabriksförseglade köldmedier, blandningar och utrustning — varje order skickas med analyscertifikat.",
+    "emptyBody": "Utforska fabriksförseglade köldmedier och blandningar — analyscertifikat för batchen på begäran.",
     "exploreProducts": "Utforska produkter",
     "suggestKicker": "AI-FÖRESLAGNA TILLÄGG",
     "dismiss": "Avfärda",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Granskningstjänsten är inte tillgänglig just nu — försök snart igen.",
     "clearCart": "Töm varukorgen",
     "freightAdr": "Frakt (ADR)",
-    "assuranceCoa": "Batchspårbart analyscertifikat",
-    "assuranceFreight": "ADR-förenlig försäkrad frakt",
+    "assuranceCoa": "SDB och CoA på begäran",
+    "assuranceFreight": "ADR-anpassad leverans",
     "assuranceFgas": "F-gascertifikat verifieras i kassan",
     "itemCountShort": "{count, plural, one {# artikel} other {# artiklar}}",
-    "emptyBodyShort": "Varje order skickas med partiets analyscertifikat.",
+    "emptyBodyShort": "Analyscertifikat för batchen på begäran.",
     "swipeHint": "Svep ett kort åt vänster för att ta bort det",
     "recKicker": "AI-REKOMMENDERADE TILLÄGG",
     "auditKickerShort": "AI-EFTERLEVNADSGRANSKNING",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# artikel} other {# artiklar}}",
     "metaNetKg": "{kg} netto",
     "depositUnitsShort": "{count, plural, one {# cylinder} other {# cylindrar}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR-försäkrad",
+    "trustCoa": "SDB och CoA på begäran",
+    "trustAdr": "ADR-anpassad leverans",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: inte längre i lager — endast beställningsvara ({days}+ dagar). Begär en offert och ta bort varan för att gå till kassan.",
     "lineStockLimit": "Endast {count} i lager",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "PRODUKTLISTA",
     "title": "Köldmedier & utrustning",
-    "subtitle": "Varje cylinder levereras med partispecifikt analyscertifikat och ADR-förenlig frakt.",
+    "subtitle": "Varje flaska skickas som ADR-farligt gods — analyscertifikat för batchen på begäran.",
     "filters": "FILTER",
     "reset": "Återställ",
     "groupCategory": "KATEGORI",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Minska antal",
     "qtyInc": "Öka antal",
     "addedToCart": "Tillagd i varukorgen",
-    "blurb_cylinders": "Fabriksförseglad, AHRI-700-certifierad och spårbar per batch — levereras med batchens analyscertifikat.",
-    "blurb_blends": "Blandning enligt specifikation med analyscertifikat per parti, blandad och förseglad i vårt labb.",
+    "blurb_cylinders": "Fabriksförseglad köldmedieflaska — analyscertifikat (CoA) för batchen på begäran.",
+    "blurb_blends": "Köldmedieblandning i förseglad flaska — analyscertifikat (CoA) för batchen på begäran.",
     "blurb_equipment": "Professionell HVAC-serviceutrustning, kalibrerad och A2L-redo direkt.",
     "blurb_recovery": "Återvinningsutrustning och återtagstjänst för uttjänta köldmedier, fullt F-gasdokumenterad.",
     "aiTitle": "Fråga AI: passar den mitt system?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "cylinder",
     "container_Drum": "tunna",
     "container_Isotank": "isotank",
-    "container_Can": "burk"
+    "container_Can": "burk",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Sök",
@@ -3413,7 +3415,16 @@
     "title": "Kakor",
     "body": "Vi använder analys- och annonskakor ({providers}) endast med ditt samtycke. Nödvändiga kakor håller butiken och din inloggning igång.",
     "accept": "Godkänn alla",
-    "necessary": "Endast nödvändiga"
+    "necessary": "Endast nödvändiga",
+    "customize": "Anpassa",
+    "save": "Spara val",
+    "privacyLink": "Integritetspolicy",
+    "necessaryLabel": "Nödvändiga",
+    "necessaryDesc": "Inloggning, varukorg, språk och säkerhet. Alltid på.",
+    "analyticsLabel": "Statistik",
+    "analyticsDesc": "Mätning av användning för att förbättra butiken ({providers}).",
+    "marketingLabel": "Marknadsföring",
+    "marketingDesc": "Mätning av våra annonser och deras konverteringar ({providers})."
   },
   "QuoteRequest": {
     "title": "Begär B2B-offert",

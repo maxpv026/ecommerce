@@ -265,7 +265,8 @@
     "badgeAdr": "ADR logistika",
     "badgePurity": "Grynumas ≥ 99,9 %",
     "devCredit": "Kūrimas: {name}",
-    "cookieSettings": "Slapukų nustatymai"
+    "cookieSettings": "Slapukų nustatymai",
+    "linkPrivacy": "Privatumas"
   },
   "Pdp": {
     "addToCart": "Į krepšelį",
@@ -323,7 +324,7 @@
     "headEmpty": "Čia dar nieko nėra",
     "sublineEmpty": "Pridėkite balioną — atitikties auditas už vieno paspaudimo.",
     "sublineCount": "{count, plural, one {# prekė} few {# prekės} other {# prekių}} · paruošta momentiniam F-dujų auditui",
-    "emptyBody": "Naršykite gamykloje užplombuotus šaltnešius, mišinius ir įrangą — kiekvienas užsakymas keliauja su analizės sertifikatu.",
+    "emptyBody": "Peržiūrėkite gamykloje užplombuotus šaltnešius ir mišinius — partijos analizės sertifikatas pagal pageidavimą.",
     "exploreProducts": "Naršyti produktus",
     "suggestKicker": "AI SIŪLOMI PAPILDYMAI",
     "dismiss": "Atmesti",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Audito paslauga šiuo metu nepasiekiama — netrukus bandykite dar kartą.",
     "clearCart": "Išvalyti krepšelį",
     "freightAdr": "Gabenimas (ADR)",
-    "assuranceCoa": "Pagal partiją atsekamas analizės sertifikatas",
-    "assuranceFreight": "Apdraustas ADR atitinkantis gabenimas",
+    "assuranceCoa": "SDL ir CoA pagal užklausą",
+    "assuranceFreight": "ADR reikalavimus atitinkantis pristatymas",
     "assuranceFgas": "F-dujų sertifikatas tikrinamas atsiskaitant",
     "itemCountShort": "{count, plural, one {# prekė} few {# prekės} other {# prekių}}",
-    "emptyBodyShort": "Kiekvienas užsakymas keliauja su savo partijos analizės sertifikatu.",
+    "emptyBodyShort": "Partijos analizės sertifikatas pagal pageidavimą.",
     "swipeHint": "Braukite kortelę kairėn, kad pašalintumėte",
     "recKicker": "AI REKOMENDUOJAMI PRIEDAI",
     "auditKickerShort": "AI ATITIKTIES AUDITAS",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# prekė} few {# prekės} many {# prekių} other {# prekių}}",
     "metaNetKg": "{kg} grynasis",
     "depositUnitsShort": "{count, plural, one {# balionas} few {# balionai} many {# balionų} other {# balionų}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR apdraustas",
+    "trustCoa": "SDL ir CoA pagal užklausą",
+    "trustAdr": "ADR reikalavimus atitinkantis pristatymas",
     "trustFgas": "ES 2024/573",
     "cartQuoteOnlyBody": "{items}: sandėlyje nebėra — tik užsakymui ({days}+ dienų). Prašykite pasiūlymo ir pašalinkite prekę, kad galėtumėte apmokėti.",
     "lineStockLimit": "Sandėlyje tik {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "PRODUKTŲ SĄRAŠAS",
     "title": "Šaltnešiai ir įranga",
-    "subtitle": "Kiekvienas balionas siunčiamas su partijos analizės sertifikatu ir ADR reikalavimus atitinkančiu gabenimu.",
+    "subtitle": "Kiekvienas balionas siunčiamas kaip ADR pavojingas krovinys — partijos analizės sertifikatas pagal pageidavimą.",
     "filters": "FILTRAI",
     "reset": "Atstatyti",
     "groupCategory": "KATEGORIJA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Sumažinti kiekį",
     "qtyInc": "Padidinti kiekį",
     "addedToCart": "Įdėta į krepšelį",
-    "blurb_cylinders": "Gamykloje užplombuotas, AHRI-700 sertifikuotas ir atsekamas pagal partiją — pristatomas su partijos analizės sertifikatu.",
-    "blurb_blends": "Mišinys pagal specifikaciją su analizės sertifikatu kiekvienai partijai, maišytas ir užplombuotas mūsų laboratorijoje.",
+    "blurb_cylinders": "Gamykloje užplombuotas šaltnešio balionas — partijos analizės sertifikatas (CoA) pagal pageidavimą.",
+    "blurb_blends": "Šaltnešių mišinys užplombuotame balione — partijos analizės sertifikatas (CoA) pagal pageidavimą.",
     "blurb_equipment": "Profesionali HVAC serviso įranga, kalibruota ir iškart paruošta A2L.",
     "blurb_recovery": "Surinkimo įranga ir eksploatuoti nebetinkamo šaltnešio priėmimo paslauga su visa F-dujų dokumentacija.",
     "aiTitle": "Klausk AI: ar tinka mano sistemai?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "balionas",
     "container_Drum": "bakas",
     "container_Isotank": "izotankas",
-    "container_Can": "skardinė"
+    "container_Can": "skardinė",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Ieškoti",
@@ -3413,7 +3415,16 @@
     "title": "Slapukai",
     "body": "Analitinius ir reklaminius slapukus ({providers}) naudojame tik gavę jūsų sutikimą. Būtinieji slapukai užtikrina parduotuvės ir prisijungimo veikimą.",
     "accept": "Priimti visus",
-    "necessary": "Tik būtinieji"
+    "necessary": "Tik būtinieji",
+    "customize": "Tinkinti",
+    "save": "Išsaugoti pasirinkimą",
+    "privacyLink": "Privatumo politika",
+    "necessaryLabel": "Būtini",
+    "necessaryDesc": "Prisijungimas, krepšelis, kalba ir saugumas. Visada įjungti.",
+    "analyticsLabel": "Analitika",
+    "analyticsDesc": "Naudojimo matavimas parduotuvei tobulinti ({providers}).",
+    "marketingLabel": "Rinkodara",
+    "marketingDesc": "Mūsų reklamų ir jų konversijų matavimas ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B kainos užklausa",

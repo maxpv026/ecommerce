@@ -265,7 +265,8 @@
     "badgeAdr": "ADR loģistika",
     "badgePurity": "Tīrība ≥ 99,9 %",
     "devCredit": "Izstrāde: {name}",
-    "cookieSettings": "Sīkdatņu iestatījumi"
+    "cookieSettings": "Sīkdatņu iestatījumi",
+    "linkPrivacy": "Privātums"
   },
   "Pdp": {
     "addToCart": "Pievienot grozam",
@@ -323,7 +324,7 @@
     "headEmpty": "Šeit vēl nekā nav",
     "sublineEmpty": "Pievienojiet balonu — atbilstības audits ir viena klikšķa attālumā.",
     "sublineCount": "{count, plural, one {# prece} other {# preces}} · gatavs tūlītējam F-gāzu auditam",
-    "emptyBody": "Pārlūkojiet rūpnīcā noslēgtus aukstumaģentus, maisījumus un aprīkojumu — katrs pasūtījums ceļo ar analīzes sertifikātu.",
+    "emptyBody": "Apskatiet rūpnīcā noplombētus aukstumaģentus un maisījumus — partijas analīzes sertifikāts pēc pieprasījuma.",
     "exploreProducts": "Izpētīt produktus",
     "suggestKicker": "AI IETEIKTIE PAPILDINĀJUMI",
     "dismiss": "Noraidīt",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Audita serviss šobrīd nav pieejams — mēģiniet drīz vēlreiz.",
     "clearCart": "Iztukšot grozu",
     "freightAdr": "Pārvadājums (ADR)",
-    "assuranceCoa": "Pa partijām izsekojams analīzes sertifikāts",
-    "assuranceFreight": "Apdrošināts ADR atbilstošs pārvadājums",
+    "assuranceCoa": "DDL un CoA pēc pieprasījuma",
+    "assuranceFreight": "ADR prasībām atbilstoša piegāde",
     "assuranceFgas": "F-gāzu sertifikāts tiek pārbaudīts pie kases",
     "itemCountShort": "{count, plural, one {# prece} other {# preces}}",
-    "emptyBodyShort": "Katrs pasūtījums ceļo ar savas partijas analīzes sertifikātu.",
+    "emptyBodyShort": "Partijas analīzes sertifikāts pēc pieprasījuma.",
     "swipeHint": "Pavelciet karti pa kreisi, lai to noņemtu",
     "recKicker": "AI IETEIKTIE PAPILDINĀJUMI",
     "auditKickerShort": "AI ATBILSTĪBAS AUDITS",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, zero {# vienības} one {# vienība} other {# vienības}}",
     "metaNetKg": "{kg} neto",
     "depositUnitsShort": "{count, plural, zero {# baloni} one {# balons} other {# baloni}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR apdrošināts",
+    "trustCoa": "DDL un CoA pēc pieprasījuma",
+    "trustAdr": "ADR prasībām atbilstoša piegāde",
     "trustFgas": "ES 2024/573",
     "cartQuoteOnlyBody": "{items}: vairs nav noliktavā — tikai pēc pasūtījuma ({days}+ dienas). Pieprasiet cenu un noņemiet preci, lai noformētu pasūtījumu.",
     "lineStockLimit": "Noliktavā tikai {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "PRODUKTU SARAKSTS",
     "title": "Aukstumaģenti un aprīkojums",
-    "subtitle": "Katrs balons tiek piegādāts ar partijas analīzes sertifikātu un ADR prasībām atbilstošu pārvadājumu.",
+    "subtitle": "Katrs balons tiek nosūtīts kā ADR bīstamā krava — partijas analīzes sertifikāts pēc pieprasījuma.",
     "filters": "FILTRI",
     "reset": "Atiestatīt",
     "groupCategory": "KATEGORIJA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Samazināt daudzumu",
     "qtyInc": "Palielināt daudzumu",
     "addedToCart": "Pievienots grozam",
-    "blurb_cylinders": "Rūpnīcā noslēgts, AHRI-700 sertificēts un izsekojams pa partijām — tiek piegādāts ar partijas analīzes sertifikātu.",
-    "blurb_blends": "Maisījums pēc specifikācijas ar analīzes sertifikātu katrai partijai, sajaukts un noslēgts mūsu laboratorijā.",
+    "blurb_cylinders": "Rūpnīcā noplombēts aukstumaģenta balons — partijas analīzes sertifikāts (CoA) pēc pieprasījuma.",
+    "blurb_blends": "Aukstumaģentu maisījums noplombētā balonā — partijas analīzes sertifikāts (CoA) pēc pieprasījuma.",
     "blurb_equipment": "Profesionāls HVAC servisa aprīkojums, kalibrēts un A2L gatavs.",
     "blurb_recovery": "Atgūšanas aprīkojums un nolietotā aukstumaģenta pieņemšanas serviss ar pilnu F-gāzu dokumentāciju.",
     "aiTitle": "Jautā AI: vai der manai sistēmai?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "balons",
     "container_Drum": "bungas",
     "container_Isotank": "isotanks",
-    "container_Can": "bundža"
+    "container_Can": "bundža",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Meklēt",
@@ -3413,7 +3415,16 @@
     "title": "Sīkdatnes",
     "body": "Analītikas un reklāmas sīkdatnes ({providers}) izmantojam tikai ar jūsu piekrišanu. Nepieciešamās sīkdatnes nodrošina veikala un pieteikšanās darbību.",
     "accept": "Pieņemt visas",
-    "necessary": "Tikai nepieciešamās"
+    "necessary": "Tikai nepieciešamās",
+    "customize": "Pielāgot",
+    "save": "Saglabāt izvēli",
+    "privacyLink": "Privātuma politika",
+    "necessaryLabel": "Nepieciešamās",
+    "necessaryDesc": "Pieteikšanās, grozs, valoda un drošība. Vienmēr ieslēgtas.",
+    "analyticsLabel": "Analītika",
+    "analyticsDesc": "Lietojuma mērīšana veikala uzlabošanai ({providers}).",
+    "marketingLabel": "Mārketings",
+    "marketingDesc": "Mūsu reklāmu un to konversiju mērīšana ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B cenas pieprasījums",

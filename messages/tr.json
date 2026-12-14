@@ -265,7 +265,8 @@
     "badgeAdr": "ADR lojistiği",
     "badgePurity": "Saflık ≥ %99,9",
     "devCredit": "Geliştirme: {name}",
-    "cookieSettings": "Çerez ayarları"
+    "cookieSettings": "Çerez ayarları",
+    "linkPrivacy": "Gizlilik"
   },
   "Pdp": {
     "addToCart": "Sepete Ekle",
@@ -323,7 +324,7 @@
     "headEmpty": "Henüz burada bir şey yok",
     "sublineEmpty": "Bir tüp ekleyin — uygunluk denetimi bir tık uzağınızda.",
     "sublineCount": "{count, plural, one {# ürün} other {# ürün}} · anında F-Gas denetimine hazır",
-    "emptyBody": "Fabrika mühürlü soğutucu akışkanlara, karışımlara ve ekipmana göz atın — her sipariş analiz sertifikasıyla gönderilir.",
+    "emptyBody": "Fabrikada mühürlenmiş soğutucu akışkanlara ve karışımlara göz atın — parti analiz sertifikası talep üzerine.",
     "exploreProducts": "Ürünleri Keşfet",
     "suggestKicker": "AI ÖNERİLEN EKLEMELER",
     "dismiss": "Kapat",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Denetim hizmeti şu anda kullanılamıyor — kısa süre sonra tekrar deneyin.",
     "clearCart": "Sepeti Temizle",
     "freightAdr": "Taşıma (ADR)",
-    "assuranceCoa": "Lot bazında izlenebilir analiz sertifikası",
-    "assuranceFreight": "ADR uyumlu sigortalı taşıma",
+    "assuranceCoa": "GBF ve CoA talep üzerine",
+    "assuranceFreight": "ADR'ye uygun teslimat",
     "assuranceFgas": "F-Gas sertifikası ödeme sırasında doğrulanır",
     "itemCountShort": "{count, plural, one {# ürün} other {# ürün}}",
-    "emptyBodyShort": "Her sipariş, lotunun analiz sertifikasıyla gönderilir.",
+    "emptyBodyShort": "Parti analiz sertifikası talep üzerine.",
     "swipeHint": "Kaldırmak için kartı sola kaydırın",
     "recKicker": "AI ÖNERİLEN EKLER",
     "auditKickerShort": "AI UYGUNLUK DENETİMİ",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# ürün} other {# ürün}}",
     "metaNetKg": "{kg} net",
     "depositUnitsShort": "{count, plural, one {# tüp} other {# tüp}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR sigortalı",
+    "trustCoa": "GBF ve CoA talep üzerine",
+    "trustAdr": "ADR'ye uygun teslimat",
     "trustFgas": "AB 2024/573",
     "cartQuoteOnlyBody": "{items}: artık stokta yok — yalnızca siparişe özel ({days}+ gün). Teklif isteyin ve ödemeye geçmek için ürünü kaldırın.",
     "lineStockLimit": "Stokta yalnızca {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "ÜRÜN LİSTESİ",
     "title": "Soğutucu akışkanlar & ekipman",
-    "subtitle": "Her tüp, lota özel analiz sertifikası ve ADR uyumlu taşıma ile gönderilir.",
+    "subtitle": "Her tüp ADR tehlikeli madde olarak gönderilir — parti analiz sertifikası talep üzerine.",
     "filters": "FİLTRELER",
     "reset": "Sıfırla",
     "groupCategory": "KATEGORİ",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Adedi azalt",
     "qtyInc": "Adedi artır",
     "addedToCart": "Sepete eklendi",
-    "blurb_cylinders": "Fabrika mühürlü, AHRI-700 sertifikalı ve parti bazında izlenebilir — partinin analiz sertifikasıyla gönderilir.",
-    "blurb_blends": "Her lot için analiz sertifikalı, spesifikasyona göre karışım; laboratuvarımızda karıştırılıp mühürlenir.",
+    "blurb_cylinders": "Fabrikada mühürlenmiş soğutucu akışkan tüpü — parti analiz sertifikası (CoA) talep üzerine.",
+    "blurb_blends": "Mühürlü tüpte soğutucu akışkan karışımı — parti analiz sertifikası (CoA) talep üzerine.",
     "blurb_equipment": "Profesyonel HVAC servis ekipmanı, kalibre edilmiş ve A2L'ye hazır.",
     "blurb_recovery": "Ömrünü tamamlamış akışkan için geri kazanım ekipmanı ve iade hizmeti, eksiksiz F-Gas belgeli.",
     "aiTitle": "AI'ya sor: Sistemime uyar mı?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "tüp",
     "container_Drum": "drum",
     "container_Isotank": "isotank",
-    "container_Can": "kutular"
+    "container_Can": "kutular",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Ara",
@@ -3413,7 +3415,16 @@
     "title": "Çerezler",
     "body": "Analiz ve reklam çerezlerini ({providers}) yalnızca onayınızla kullanırız. Gerekli çerezler mağazanın ve oturumunuzun çalışmasını sağlar.",
     "accept": "Tümünü kabul et",
-    "necessary": "Yalnızca gerekli"
+    "necessary": "Yalnızca gerekli",
+    "customize": "Özelleştir",
+    "save": "Seçimleri kaydet",
+    "privacyLink": "Gizlilik politikası",
+    "necessaryLabel": "Gerekli",
+    "necessaryDesc": "Oturum açma, sepet, dil ve güvenlik. Her zaman açık.",
+    "analyticsLabel": "Analitik",
+    "analyticsDesc": "Mağazayı geliştirmek için kullanım ölçümü ({providers}).",
+    "marketingLabel": "Pazarlama",
+    "marketingDesc": "Reklamlarımızın ve dönüşümlerinin ölçümü ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B teklif talebi",

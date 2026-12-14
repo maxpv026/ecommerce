@@ -265,7 +265,8 @@
     "badgeAdr": "Lóistíocht ADR",
     "badgePurity": "Íonacht ≥ 99.9%",
     "devCredit": "Forbairt: {name}",
-    "cookieSettings": "Socruithe fianán"
+    "cookieSettings": "Socruithe fianán",
+    "linkPrivacy": "Príobháideacht"
   },
   "Pdp": {
     "addToCart": "Cuir sa Chairt",
@@ -323,7 +324,7 @@
     "headEmpty": "Níl aon rud anseo fós",
     "sublineEmpty": "Cuir sorcóir leis — níl san iniúchadh comhlíonta ach cliceáil amháin.",
     "sublineCount": "{count, plural, one {# mhír} two {# mhír} few {# mhír} many {# mír} other {# mír}} · réidh d'iniúchadh F-Gás láithreach",
-    "emptyBody": "Brabhsáil cuisneáin séalaithe ón monarcha, meascáin agus trealamh — seoltar gach ordú lena theastas anailíse.",
+    "emptyBody": "Brabhsáil cuisneáin agus cumaisc séalaithe sa mhonarcha — teastas anailíse na baisce ar iarratas.",
     "exploreProducts": "Féach ar na táirgí",
     "suggestKicker": "BREISEANNA MOLTA AG AI",
     "dismiss": "Díbhe",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Níl an tseirbhís iniúchta ar fáil faoi láthair — bain triail eile as ar ball.",
     "clearCart": "Folmhaigh an tralaí",
     "freightAdr": "Lastas (ADR)",
-    "assuranceCoa": "Teastas anailíse inrianaithe de réir baisce",
-    "assuranceFreight": "Lastas árachaithe comhlíontach le ADR",
+    "assuranceCoa": "SDS agus CoA ar iarratas",
+    "assuranceFreight": "Seachadadh de réir ADR",
     "assuranceFgas": "Teastas F-Gás fíoraithe ag an seiceáil amach",
     "itemCountShort": "{count, plural, one {# mhír} two {# mhír} few {# mhír} many {# mír} other {# mír}}",
-    "emptyBodyShort": "Seoltar gach ordú le teastas anailíse a bhaisc.",
+    "emptyBodyShort": "Teastas anailíse na baisce ar iarratas.",
     "swipeHint": "Svaidhpeáil cárta ar chlé chun é a bhaint",
     "recKicker": "BREISEANNA MOLTA AG AI",
     "auditKickerShort": "INIÚCHADH COMHLÍONTA AI",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# mhír} two {# mhír} few {# mhír} many {# mír} other {# mír}}",
     "metaNetKg": "{kg} glan",
     "depositUnitsShort": "{count, plural, one {# sorcóir} two {# sorcóir} few {# sorcóir} many {# sorcóir} other {# sorcóir}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Árachaithe ADR",
+    "trustCoa": "SDS agus CoA ar iarratas",
+    "trustAdr": "Seachadadh de réir ADR",
     "trustFgas": "AE 2024/573",
     "cartQuoteOnlyBody": "{items}: níl sé i stoc a thuilleadh — ar ordú amháin ({days}+ lá). Iarr luachan agus bain an earra chun dul chuig an tseiceáil amach.",
     "lineStockLimit": "Níl ach {count} i stoc",
@@ -872,7 +873,7 @@
   "Products": {
     "eyebrow": "LIOSTA TÁIRGÍ",
     "title": "Cuisneáin & trealamh",
-    "subtitle": "Seoltar gach sorcóir le teastas anailíse baisc-shonrach agus lasta atá comhlíontach le ADR.",
+    "subtitle": "Seoltar gach sorcóir mar earraí contúirteacha ADR — teastas anailíse na baisce ar iarratas.",
     "filters": "SCAGAIRÍ",
     "reset": "Athshocraigh",
     "groupCategory": "CATAGÓIR",
@@ -1027,8 +1028,8 @@
     "qtyDec": "Laghdaigh an méid",
     "qtyInc": "Méadaigh an méid",
     "addedToCart": "Curtha sa tralai",
-    "blurb_cylinders": "Séalaithe ón monarcha, deimhnithe AHRI-700 agus inrianaithe de réir baisce — seoltar é le teastas anailíse an bhaisc.",
-    "blurb_blends": "Meascán de réir sonraíochta le teastas anailíse in aghaidh an bhaisc, measctha agus séalaithe inár saotharlann.",
+    "blurb_cylinders": "Sorcóir cuisneáin séalaithe sa mhonarcha — teastas anailíse (CoA) na baisce ar iarratas.",
+    "blurb_blends": "Cumasc cuisneán i sorcóir séalaithe — teastas anailíse (CoA) na baisce ar iarratas.",
     "blurb_equipment": "Trealamh seirbhíse HVAC gairmiúil, calabraithe agus réidh do A2L.",
     "blurb_recovery": "Trealamh aisghabhála agus seirbhís glactha ar ais do chuisneán ag deireadh a shaoil, doiciméadaithe go hiomlán F-Gás.",
     "aiTitle": "Fiafraigh den AI: an n-oireann sé do mo chóras?",
@@ -3240,7 +3241,8 @@
     "container_Cylinder": "sorcóir",
     "container_Drum": "druma",
     "container_Isotank": "isotank",
-    "container_Can": "can"
+    "container_Can": "can",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Cuardaigh",
@@ -3408,7 +3410,16 @@
     "title": "Fianáin",
     "body": "Ní úsáidimid fianáin anailíse ná fógraíochta ({providers}) ach le do thoiliú. Coinníonn fianáin riachtanacha an siopa agus do logáil isteach ag obair.",
     "accept": "Glac le gach ceann",
-    "necessary": "Riachtanacha amháin"
+    "necessary": "Riachtanacha amháin",
+    "customize": "Saincheap",
+    "save": "Sábháil roghanna",
+    "privacyLink": "Beartas príobháideachais",
+    "necessaryLabel": "Riachtanach",
+    "necessaryDesc": "Síniú isteach, cairt, teanga agus slándáil. Ar siúl i gcónaí.",
+    "analyticsLabel": "Anailísíocht",
+    "analyticsDesc": "Úsáid a thomhas chun an siopa a fheabhsú ({providers}).",
+    "marketingLabel": "Margaíocht",
+    "marketingDesc": "Ár bhfógraí agus a dtiontuithe a thomhas ({providers})."
   },
   "QuoteRequest": {
     "title": "Iarratas ar luachan B2B",

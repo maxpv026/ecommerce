@@ -265,7 +265,8 @@
     "badgeAdr": "ADR logistika",
     "badgePurity": "Čistoća ≥ 99,9 %",
     "devCredit": "Razvoj: {name}",
-    "cookieSettings": "Postavke kolačića"
+    "cookieSettings": "Postavke kolačića",
+    "linkPrivacy": "Privatnost"
   },
   "Pdp": {
     "addToCart": "Dodaj u košaricu",
@@ -323,7 +324,7 @@
     "headEmpty": "Ovdje još nema ničega",
     "sublineEmpty": "Dodajte bocu — revizija usklađenosti je jedan klik daleko.",
     "sublineCount": "{count, plural, one {# artikl} few {# artikla} other {# artikala}} · spremno za trenutačnu reviziju F-plinova",
-    "emptyBody": "Pregledajte tvornički zapečaćena rashladna sredstva, mješavine i opremu — svaka narudžba putuje s certifikatom analize.",
+    "emptyBody": "Pregledajte tvornički zapečaćena rashladna sredstva i mješavine — certifikat analize šarže na zahtjev.",
     "exploreProducts": "Istraži proizvode",
     "suggestKicker": "DODACI KOJE PREDLAŽE AI",
     "dismiss": "Odbaci",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Usluga revizije trenutačno nije dostupna — pokušajte uskoro ponovno.",
     "clearCart": "Isprazni košaricu",
     "freightAdr": "Prijevoz (ADR)",
-    "assuranceCoa": "Certifikat analize sljediv po seriji",
-    "assuranceFreight": "Osigurani prijevoz sukladan ADR-u",
+    "assuranceCoa": "STL i CoA na upit",
+    "assuranceFreight": "Isporuka u skladu s ADR-om",
     "assuranceFgas": "F-Gas certifikat provjeren pri plaćanju",
     "itemCountShort": "{count, plural, one {# artikl} few {# artikla} other {# artikala}}",
-    "emptyBodyShort": "Svaka narudžba putuje s certifikatom analize svoje serije.",
+    "emptyBodyShort": "Certifikat analize šarže na zahtjev.",
     "swipeHint": "Povucite karticu ulijevo da je uklonite",
     "recKicker": "DODACI KOJE PREPORUČUJE AI",
     "auditKickerShort": "AI REVIZIJA USKLAĐENOSTI",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# stavka} few {# stavke} other {# stavki}}",
     "metaNetKg": "{kg} neto",
     "depositUnitsShort": "{count, plural, one {# boca} few {# boce} other {# boca}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Osigurano prema ADR-u",
+    "trustCoa": "STL i CoA na upit",
+    "trustAdr": "Isporuka u skladu s ADR-om",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: više nije na zalihi — samo po narudžbi ({days}+ dana). Zatražite ponudu i uklonite artikl kako biste dovršili kupnju.",
     "lineStockLimit": "Na zalihi samo {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "POPIS PROIZVODA",
     "title": "Rashladna sredstva i oprema",
-    "subtitle": "Svaka boca isporučuje se s certifikatom analize za seriju i prijevozom sukladnim ADR-u.",
+    "subtitle": "Svaka boca šalje se kao opasna roba ADR — certifikat analize šarže na zahtjev.",
     "filters": "FILTRI",
     "reset": "Poništi",
     "groupCategory": "KATEGORIJA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Smanji količinu",
     "qtyInc": "Povećaj količinu",
     "addedToCart": "Dodano u košaricu",
-    "blurb_cylinders": "Tvornički zapečaćena, certificirana AHRI-700 i sljediva po seriji — isporučuje se s certifikatom analize serije.",
-    "blurb_blends": "Mješavina prema specifikaciji s certifikatom analize po seriji, miješana i zapečaćena u našem laboratoriju.",
+    "blurb_cylinders": "Tvornički zapečaćena boca s rashladnim sredstvom — certifikat analize (CoA) šarže na zahtjev.",
+    "blurb_blends": "Mješavina rashladnih sredstava u zapečaćenoj boci — certifikat analize (CoA) šarže na zahtjev.",
     "blurb_equipment": "Profesionalna HVAC servisna oprema, kalibrirana i spremna za A2L.",
     "blurb_recovery": "Oprema za oporabu i preuzimanje rashladnog sredstva na kraju vijeka, potpuno F-Gas dokumentirano.",
     "aiTitle": "Pitaj AI: odgovara li mom sustavu?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "boca",
     "container_Drum": "bure",
     "container_Isotank": "isotank",
-    "container_Can": "limenka"
+    "container_Can": "limenka",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Pretraživanje",
@@ -3413,7 +3415,16 @@
     "title": "Kolačići",
     "body": "Analitičke i oglašivačke kolačiće ({providers}) koristimo samo uz vašu privolu. Nužni kolačići omogućuju rad trgovine i prijave.",
     "accept": "Prihvati sve",
-    "necessary": "Samo nužni"
+    "necessary": "Samo nužni",
+    "customize": "Prilagodi",
+    "save": "Spremi odabir",
+    "privacyLink": "Pravila privatnosti",
+    "necessaryLabel": "Nužni",
+    "necessaryDesc": "Prijava, košarica, jezik i sigurnost. Uvijek uključeni.",
+    "analyticsLabel": "Analitika",
+    "analyticsDesc": "Mjerenje korištenja radi poboljšanja trgovine ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Mjerenje naših oglasa i njihovih konverzija ({providers})."
   },
   "QuoteRequest": {
     "title": "Zahtjev za B2B ponudu",

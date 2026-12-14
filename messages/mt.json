@@ -265,7 +265,8 @@
     "badgeAdr": "Loġistika ADR",
     "badgePurity": "Purità ≥ 99.9%",
     "devCredit": "Żvilupp: {name}",
-    "cookieSettings": "Settings tal-cookies"
+    "cookieSettings": "Settings tal-cookies",
+    "linkPrivacy": "Privatezza"
   },
   "Pdp": {
     "addToCart": "Żid mal-Karrettun",
@@ -323,7 +324,7 @@
     "headEmpty": "Għad m'hawn xejn",
     "sublineEmpty": "Żid ċilindru — l-awditu tal-konformità huwa klikk 'il bogħod.",
     "sublineCount": "{count, plural, one {# oġġett} other {# oġġetti}} · lest għal awditu F-Gas immedjat",
-    "emptyBody": "Fittex refriġeranti ssiġillati mill-fabbrika, taħlitiet u tagħmir — kull ordni tivvjaġġa biċ-ċertifikat tal-analiżi.",
+    "emptyBody": "Esplora refriġeranti u taħlitiet issiġillati fil-fabbrika — ċertifikat tal-analiżi tal-lott fuq talba.",
     "exploreProducts": "Esplora l-prodotti",
     "suggestKicker": "ŻIDIET SUĠĠERITI MILL-AI",
     "dismiss": "Warrab",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Is-servizz tal-awditu mhux disponibbli bħalissa — erġa' pprova dalwaqt.",
     "clearCart": "Battal il-karrettun",
     "freightAdr": "Trasport (ADR)",
-    "assuranceCoa": "Ċertifikat tal-analiżi traċċabbli skont il-lott",
-    "assuranceFreight": "Trasport assigurat konformi mal-ADR",
+    "assuranceCoa": "SDS u CoA fuq talba",
+    "assuranceFreight": "Kunsinna konformi mal-ADR",
     "assuranceFgas": "Ċertifikat F-Gas ivverifikat mal-ħlas",
     "itemCountShort": "{count, plural, one {# oġġett} other {# oġġetti}}",
-    "emptyBodyShort": "Kull ordni tivvjaġġa biċ-ċertifikat tal-analiżi tal-lott tagħha.",
+    "emptyBodyShort": "Ċertifikat tal-analiżi tal-lott fuq talba.",
     "swipeHint": "Imsaħ karta lejn ix-xellug biex tneħħiha",
     "recKicker": "ŻIDIET RAKKOMANDATI MILL-AI",
     "auditKickerShort": "AWDITU TAL-KONFORMITÀ AI",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# oġġett} two {# oġġetti} few {# oġġetti} many {# oġġetti} other {# oġġetti}}",
     "metaNetKg": "{kg} nett",
     "depositUnitsShort": "{count, plural, one {# ċilindru} two {# ċilindri} few {# ċilindri} many {# ċilindri} other {# ċilindri}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Assigurat ADR",
+    "trustCoa": "SDS u CoA fuq talba",
+    "trustAdr": "Kunsinna konformi mal-ADR",
     "trustFgas": "UE 2024/573",
     "cartQuoteOnlyBody": "{items}: m’għadux fl-istokk — fuq ordni biss ({days}+ jum). Itlob kwotazzjoni u neħħi l-oġġett biex tkompli għall-ħlas.",
     "lineStockLimit": "{count} biss fl-istokk",
@@ -872,7 +873,7 @@
   "Products": {
     "eyebrow": "LISTA TAL-PRODOTTI",
     "title": "Refriġeranti u tagħmir",
-    "subtitle": "Kull ċilindru jintbagħat b'ċertifikat tal-analiżi speċifiku għal-lott u trasport konformi mal-ADR.",
+    "subtitle": "Kull ċilindru jintbagħat bħala oġġetti perikolużi ADR — ċertifikat tal-analiżi tal-lott fuq talba.",
     "filters": "FILTRI",
     "reset": "Irrisettja",
     "groupCategory": "KATEGORIJA",
@@ -1027,8 +1028,8 @@
     "qtyDec": "Naqqas il-kwantità",
     "qtyInc": "Żid il-kwantità",
     "addedToCart": "Miżjud fil-karrettun",
-    "blurb_cylinders": "Issiġillat mill-fabbrika, iċċertifikat AHRI-700 u traċċabbli skont il-lott — jintbagħat maċ-ċertifikat tal-analiżi tal-lott.",
-    "blurb_blends": "Taħlita skont l-ispeċifikazzjoni b'ċertifikat tal-analiżi għal kull lott, imħallta u ssiġillata fil-laboratorju tagħna.",
+    "blurb_cylinders": "Ċilindru tar-refriġerant issiġillat fil-fabbrika — ċertifikat tal-analiżi (CoA) tal-lott fuq talba.",
+    "blurb_blends": "Taħlita ta’ refriġeranti f’ċilindru ssiġillat — ċertifikat tal-analiżi (CoA) tal-lott fuq talba.",
     "blurb_equipment": "Tagħmir professjonali tas-servizz HVAC, ikkalibrat u lest għal A2L.",
     "blurb_recovery": "Tagħmir tal-irkupru u servizz ta' teħid lura tar-refriġerant fi tmiem ħajtu, dokumentat bis-sħiħ F-Gas.",
     "aiTitle": "Staqsi lill-AI: jgħodd għas-sistema tiegħi?",
@@ -3240,7 +3241,8 @@
     "container_Cylinder": "ċilindru",
     "container_Drum": "drum",
     "container_Isotank": "isotank",
-    "container_Can": "kanna"
+    "container_Can": "kanna",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Fittex",
@@ -3408,7 +3410,16 @@
     "title": "Cookies",
     "body": "Nużaw cookies analitiċi u ta’ reklamar ({providers}) biss bil-kunsens tiegħek. Il-cookies meħtieġa jżommu l-ħanut u l-login tiegħek jaħdmu.",
     "accept": "Aċċetta kollha",
-    "necessary": "Meħtieġa biss"
+    "necessary": "Meħtieġa biss",
+    "customize": "Ippersonalizza",
+    "save": "Issejvja l-għażliet",
+    "privacyLink": "Politika tal-privatezza",
+    "necessaryLabel": "Meħtieġa",
+    "necessaryDesc": "Dħul, karrettun, lingwa u sigurtà. Dejjem attivi.",
+    "analyticsLabel": "Analitika",
+    "analyticsDesc": "Kejl tal-użu biex intejbu l-ħanut ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Kejl tar-reklami tagħna u l-konverżjonijiet tagħhom ({providers})."
   },
   "QuoteRequest": {
     "title": "Talba għal kwotazzjoni B2B",

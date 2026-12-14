@@ -265,7 +265,8 @@
     "badgeAdr": "Logistika ADR",
     "badgePurity": "Čistota ≥ 99,9 %",
     "devCredit": "Vývoj: {name}",
-    "cookieSettings": "Nastavenia cookies"
+    "cookieSettings": "Nastavenia cookies",
+    "linkPrivacy": "Ochrana súkromia"
   },
   "Pdp": {
     "addToCart": "Pridať do košíka",
@@ -323,7 +324,7 @@
     "headEmpty": "Zatiaľ tu nič nie je",
     "sublineEmpty": "Pridajte fľašu — audit zhody je na jedno kliknutie.",
     "sublineCount": "{count, plural, one {# položka} few {# položky} many {# položky} other {# položiek}} · pripravené na okamžitý F-plynový audit",
-    "emptyBody": "Prezerajte továrensky plombované chladivá, zmesi a vybavenie — každá objednávka ide s certifikátom analýzy.",
+    "emptyBody": "Prezrite si továrensky zapečatené chladivá a zmesi — certifikát analýzy šarže na požiadanie.",
     "exploreProducts": "Preskúmať produkty",
     "suggestKicker": "DOPLNKY NAVRHNUTÉ AI",
     "dismiss": "Zavrieť",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Auditná služba je momentálne nedostupná — skúste to o chvíľu.",
     "clearCart": "Vyprázdniť košík",
     "freightAdr": "Doprava (ADR)",
-    "assuranceCoa": "Certifikát analýzy sledovateľný po šaržiach",
-    "assuranceFreight": "Poistená preprava podľa ADR",
+    "assuranceCoa": "Karta bezpečnostných údajov a CoA na vyžiadanie",
+    "assuranceFreight": "Doprava v súlade s ADR",
     "assuranceFgas": "F-plynový certifikát overený pri platbe",
     "itemCountShort": "{count, plural, one {# položka} few {# položky} many {# položky} other {# položiek}}",
-    "emptyBodyShort": "Každá objednávka ide s certifikátom analýzy svojej šarže.",
+    "emptyBodyShort": "Certifikát analýzy šarže na požiadanie.",
     "swipeHint": "Potiahnite kartu doľava na odstránenie",
     "recKicker": "DOPLNKY ODPORÚČANÉ AI",
     "auditKickerShort": "AI AUDIT ZHODY",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# položka} few {# položky} many {# položiek} other {# položiek}}",
     "metaNetKg": "{kg} netto",
     "depositUnitsShort": "{count, plural, one {# fľaša} few {# fľaše} many {# fliaš} other {# fliaš}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Poistenie ADR",
+    "trustCoa": "Karta bezpečnostných údajov a CoA na vyžiadanie",
+    "trustAdr": "Doprava v súlade s ADR",
     "trustFgas": "EÚ 2024/573",
     "cartQuoteOnlyBody": "{items}: už nie je na sklade — iba na objednávku ({days}+ dní). Vyžiadajte si cenu a položku odstráňte, aby ste mohli pokračovať k pokladni.",
     "lineStockLimit": "Na sklade iba {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "ZOZNAM PRODUKTOV",
     "title": "Chladivá a vybavenie",
-    "subtitle": "Každá fľaša sa dodáva s certifikátom analýzy pre danú šaržu a prepravou podľa ADR.",
+    "subtitle": "Každá fľaša sa odosiela ako nebezpečný tovar ADR — certifikát analýzy šarže na požiadanie.",
     "filters": "FILTRE",
     "reset": "Resetovať",
     "groupCategory": "KATEGÓRIA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Znížiť množstvo",
     "qtyInc": "Zvýšiť množstvo",
     "addedToCart": "Pridané do košíka",
-    "blurb_cylinders": "Továrensky zaplombovaná, certifikovaná AHRI-700 a sledovateľná po šaržiach — dodávaná s certifikátom analýzy šarže.",
-    "blurb_blends": "Zmes podľa špecifikácie s certifikátom analýzy pre každú šaržu, miešaná a plombovaná v našom laboratóriu.",
+    "blurb_cylinders": "Továrensky zapečatená fľaša s chladivom — certifikát analýzy (CoA) šarže na požiadanie.",
+    "blurb_blends": "Zmes chladív v zapečatenej fľaši — certifikát analýzy (CoA) šarže na požiadanie.",
     "blurb_equipment": "Profesionálna servisná technika HVAC, kalibrovaná a pripravená na A2L.",
     "blurb_recovery": "Technika na recykláciu a spätný odber chladiva na konci životnosti, plne dokumentované podľa F-plynov.",
     "aiTitle": "Spýtať sa AI: hodí sa k môjmu systému?",
@@ -3327,7 +3328,8 @@
     "container_Cylinder": "fľaša",
     "container_Drum": "sud",
     "container_Isotank": "izotank",
-    "container_Can": "plechovka"
+    "container_Can": "plechovka",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Hľadať",
@@ -3495,7 +3497,16 @@
     "title": "Cookies",
     "body": "Analytické a reklamné cookies ({providers}) používame len s vaším súhlasom. Nevyhnutné cookies zabezpečujú fungovanie obchodu a prihlásenia.",
     "accept": "Prijať všetko",
-    "necessary": "Len nevyhnutné"
+    "necessary": "Len nevyhnutné",
+    "customize": "Prispôsobiť",
+    "save": "Uložiť výber",
+    "privacyLink": "Zásady ochrany osobných údajov",
+    "necessaryLabel": "Nevyhnutné",
+    "necessaryDesc": "Prihlásenie, košík, jazyk a zabezpečenie. Vždy zapnuté.",
+    "analyticsLabel": "Analytika",
+    "analyticsDesc": "Meranie používania na zlepšenie obchodu ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Meranie našich reklám a ich konverzií ({providers})."
   },
   "QuoteRequest": {
     "title": "Dopyt na B2B cenu",

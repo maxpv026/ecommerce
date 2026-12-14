@@ -48,15 +48,17 @@ export interface GasSafety {
   un: string;
   /** Contains fluorine: decomposes to hydrogen fluoride in a fire. */
   fluorinated: boolean;
+  /** Name in Annex I of Regulation (EU) 2024/573, for single-substance HFCs ("HFC-134a"). */
+  annex?: string;
 }
 
 const CAS = { R32: "75-10-5", R125: "354-33-6", R143a: "420-46-2", R134a: "811-97-2", R1234yf: "754-12-1", R1234zeE: "29118-24-9", R600a: "75-28-5" } as const;
 
 // R-448A: ASHRAE 34 composition; GWP 1387 (AR4); UN 3163 like the other non-flammable blends.
 export const GAS_SAFETY: readonly GasSafety[] = [
-  { key: "R32", label: "R-32", formula: "CH₂F₂", blend: null, cas: [CAS.R32], safety: "A2L", gwp: 675, un: "3252", fluorinated: true },
+  { key: "R32", label: "R-32", formula: "CH₂F₂", blend: null, cas: [CAS.R32], safety: "A2L", gwp: 675, un: "3252", fluorinated: true, annex: "HFC-32" },
   { key: "R410A", label: "R-410A", formula: null, blend: { parts: "R-32 / R-125", shares: "50 / 50" }, cas: [CAS.R32, CAS.R125], safety: "A1", gwp: 2088, un: "3163", fluorinated: true },
-  { key: "R134a", label: "R-134a", formula: "CH₂FCF₃", blend: null, cas: [CAS.R134a], safety: "A1", gwp: 1430, un: "3159", fluorinated: true },
+  { key: "R134a", label: "R-134a", formula: "CH₂FCF₃", blend: null, cas: [CAS.R134a], safety: "A1", gwp: 1430, un: "3159", fluorinated: true, annex: "HFC-134a" },
   { key: "R404A", label: "R-404A", formula: null, blend: { parts: "R-125 / R-143a / R-134a", shares: "44 / 52 / 4" }, cas: [CAS.R125, CAS.R143a, CAS.R134a], safety: "A1", gwp: 3922, un: "3337", fluorinated: true },
   { key: "R407C", label: "R-407C", formula: null, blend: { parts: "R-32 / R-125 / R-134a", shares: "23 / 25 / 52" }, cas: [CAS.R32, CAS.R125, CAS.R134a], safety: "A1", gwp: 1774, un: "3340", fluorinated: true },
   { key: "R422D", label: "R-422D", formula: null, blend: { parts: "R-125 / R-134a / R-600a", shares: "65.1 / 31.5 / 3.4" }, cas: [CAS.R125, CAS.R134a, CAS.R600a], safety: "A1", gwp: 2729, un: "3163", fluorinated: true },

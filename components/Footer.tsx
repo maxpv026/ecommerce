@@ -45,6 +45,7 @@ const COLUMNS: { heading: string; links: { key: string; href: string }[] }[] = [
       { key: "linkHub", href: "/hub" },
       // /compliance is the section root and redirects to the SDS library.
       { key: "linkSdsFgas", href: "/compliance" },
+      { key: "linkShipping", href: "/shipping" },
     ],
   },
   {
@@ -149,6 +150,12 @@ export default function Footer() {
             </Link>
             <Link href="/legal/terms" data-footer-link="/legal/terms" className={SMALL_LINK_CLASSES}>
               {t("termsOfService")}
+            </Link>
+            <Link href="/legal/impressum" data-footer-link="/legal/impressum" className={SMALL_LINK_CLASSES}>
+              {t("linkImpressum")}
+            </Link>
+            <Link href="/legal/privacy" data-footer-link="/legal/privacy" className={SMALL_LINK_CLASSES}>
+              {t("linkPrivacy")}
             </Link>
             {/* Withdrawing consent must be as easy as giving it: reopens the cookie banner. */}
             <button type="button" onClick={openConsentSettings} data-footer-cookies className={SMALL_LINK_CLASSES}>

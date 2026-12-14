@@ -11,9 +11,10 @@ import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
  * configured number.
  *
  * Analytics: a plain wa.me link inside [data-contact-location], so the
- * site-wide B2BClickTracker sends GA4 `b2b_contact_click` (contact_method
- * "whatsapp", this location) — GA4 only (send_to), never a purchase, never
- * Google Ads. Not tracked here as well, or it would count twice.
+ * site-wide B2BClickTracker reports it once (lib/adsConversions
+ * trackContactClick: GA4 `b2b_contact_click` with contact_method "whatsapp"
+ * and this location, the Ads contactClick action at value 0, Meta Contact) —
+ * never a purchase. Not tracked here as well, or it would count twice.
  */
 export default function WhatsAppAdminButton({ message, location, className = "" }: { message: string; location: string; className?: string }) {
   const t = useTranslations("FgasProof");

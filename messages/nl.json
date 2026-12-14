@@ -265,7 +265,8 @@
     "badgeAdr": "ADR-logistiek",
     "badgePurity": "Zuiverheid ≥ 99,9%",
     "devCredit": "Ontwikkeling: {name}",
-    "cookieSettings": "Cookie-instellingen"
+    "cookieSettings": "Cookie-instellingen",
+    "linkPrivacy": "Privacy"
   },
   "Pdp": {
     "addToCart": "Toevoegen aan winkelwagen",
@@ -323,7 +324,7 @@
     "headEmpty": "Nog niets hier",
     "sublineEmpty": "Voeg een cilinder toe — de compliance-audit is één klik verwijderd.",
     "sublineCount": "{count, plural, one {# artikel} other {# artikelen}} · klaar voor een directe F-gassen-audit",
-    "emptyBody": "Bekijk fabrieksverzegelde koudemiddelen, mengsels en apparatuur — elke bestelling wordt geleverd met analysecertificaat.",
+    "emptyBody": "Bekijk fabrieksverzegelde koudemiddelen en mengsels — analysecertificaat van de batch op aanvraag.",
     "exploreProducts": "Producten bekijken",
     "suggestKicker": "AI-VOORGESTELDE TOEVOEGINGEN",
     "dismiss": "Verbergen",
@@ -343,11 +344,11 @@
     "auditUnavailable": "De auditservice is momenteel niet beschikbaar — probeer het zo opnieuw.",
     "clearCart": "Winkelwagen legen",
     "freightAdr": "Vracht (ADR)",
-    "assuranceCoa": "Batch-traceerbaar analysecertificaat",
-    "assuranceFreight": "ADR-conforme verzekerde vracht",
+    "assuranceCoa": "VIB en CoA op aanvraag",
+    "assuranceFreight": "ADR-conforme levering",
     "assuranceFgas": "F-gassencertificaat geverifieerd bij afrekenen",
     "itemCountShort": "{count, plural, one {# artikel} other {# artikelen}}",
-    "emptyBodyShort": "Elke bestelling wordt geleverd met het analysecertificaat van de batch.",
+    "emptyBodyShort": "Analysecertificaat van de batch op aanvraag.",
     "swipeHint": "Veeg een kaart naar links om te verwijderen",
     "recKicker": "AI-AANBEVOLEN EXTRA'S",
     "auditKickerShort": "AI-COMPLIANCE-AUDIT",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# item} other {# items}}",
     "metaNetKg": "{kg} netto",
     "depositUnitsShort": "{count, plural, one {# cilinder} other {# cilinders}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR verzekerd",
+    "trustCoa": "VIB en CoA op aanvraag",
+    "trustAdr": "ADR-conforme levering",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: niet meer op voorraad — alleen op bestelling ({days}+ dagen). Vraag een offerte aan en verwijder het artikel om af te rekenen.",
     "lineStockLimit": "Nog maar {count} op voorraad",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "PRODUCTLIJST",
     "title": "Koudemiddelen & apparatuur",
-    "subtitle": "Elke cilinder wordt geleverd met een batchspecifiek analysecertificaat en ADR-conform transport.",
+    "subtitle": "Elke fles wordt verzonden als ADR-gevaarlijke stof — analysecertificaat van de batch op aanvraag.",
     "filters": "FILTERS",
     "reset": "Reset",
     "groupCategory": "CATEGORIE",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Aantal verlagen",
     "qtyInc": "Aantal verhogen",
     "addedToCart": "Toegevoegd aan winkelwagen",
-    "blurb_cylinders": "Fabrieksverzegeld, AHRI-700-gecertificeerd en traceerbaar per batch — geleverd met het analysecertificaat van de batch.",
-    "blurb_blends": "Mengsel op specificatie met analysecertificaat per partij, gemengd en verzegeld in ons lab.",
+    "blurb_cylinders": "Fabrieksverzegelde koudemiddelfles — analysecertificaat (CoA) van de batch op aanvraag.",
+    "blurb_blends": "Koudemiddelmengsel in verzegelde fles — analysecertificaat (CoA) van de batch op aanvraag.",
     "blurb_equipment": "Professionele HVAC-serviceapparatuur, gekalibreerd en direct A2L-klaar.",
     "blurb_recovery": "Terugwinapparatuur en innameservice voor koudemiddel aan het einde van de levensduur, volledig F-gassen-gedocumenteerd.",
     "aiTitle": "Vraag AI: past dit bij mijn systeem?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "cilinder",
     "container_Drum": "drum",
     "container_Isotank": "isotank",
-    "container_Can": "blik"
+    "container_Can": "blik",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Zoeken",
@@ -3413,7 +3415,16 @@
     "title": "Cookies",
     "body": "Analytische en advertentiecookies ({providers}) plaatsen we alleen met uw toestemming. Noodzakelijke cookies houden de winkel en uw aanmelding werkend.",
     "accept": "Alles accepteren",
-    "necessary": "Alleen noodzakelijk"
+    "necessary": "Alleen noodzakelijk",
+    "customize": "Aanpassen",
+    "save": "Keuze opslaan",
+    "privacyLink": "Privacybeleid",
+    "necessaryLabel": "Noodzakelijk",
+    "necessaryDesc": "Inloggen, winkelwagen, taal en beveiliging. Altijd aan.",
+    "analyticsLabel": "Statistieken",
+    "analyticsDesc": "Gebruiksmeting om de shop te verbeteren ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Meting van onze advertenties en hun conversies ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B-offerte aanvragen",

@@ -265,7 +265,8 @@
     "badgeAdr": "ADR-logistik",
     "badgePurity": "Renhed ≥ 99,9 %",
     "devCredit": "Udvikling: {name}",
-    "cookieSettings": "Cookieindstillinger"
+    "cookieSettings": "Cookieindstillinger",
+    "linkPrivacy": "Privatlivspolitik"
   },
   "Pdp": {
     "addToCart": "Læg i kurv",
@@ -323,7 +324,7 @@
     "headEmpty": "Intet her endnu",
     "sublineEmpty": "Tilføj en cylinder — compliance-auditten er ét klik væk.",
     "sublineCount": "{count, plural, one {# vare} other {# varer}} · klar til et øjeblikkeligt F-gastjek",
-    "emptyBody": "Gennemse fabriksforseglede kølemidler, blandinger og udstyr — hver ordre sendes med analysecertifikat.",
+    "emptyBody": "Se fabriksforseglede kølemidler og blandinger — analysecertifikat for batchen på anmodning.",
     "exploreProducts": "Udforsk produkter",
     "suggestKicker": "AI-FORESLÅEDE TILFØJELSER",
     "dismiss": "Afvis",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Audittjenesten er ikke tilgængelig lige nu — prøv igen om lidt.",
     "clearCart": "Tøm kurven",
     "freightAdr": "Fragt (ADR)",
-    "assuranceCoa": "Batchsporbart analysecertifikat",
-    "assuranceFreight": "ADR-konform forsikret fragt",
+    "assuranceCoa": "SDS og CoA på forespørgsel",
+    "assuranceFreight": "ADR-godkendt levering",
     "assuranceFgas": "F-gascertifikat verificeres ved checkout",
     "itemCountShort": "{count, plural, one {# vare} other {# varer}}",
-    "emptyBodyShort": "Hver ordre sendes med partiets analysecertifikat.",
+    "emptyBodyShort": "Analysecertifikat for batchen på anmodning.",
     "swipeHint": "Stryg et kort til venstre for at fjerne det",
     "recKicker": "AI-ANBEFALEDE TILFØJELSER",
     "auditKickerShort": "AI-COMPLIANCE-AUDIT",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# vare} other {# varer}}",
     "metaNetKg": "{kg} netto",
     "depositUnitsShort": "{count, plural, one {# cylinder} other {# cylindre}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR-forsikret",
+    "trustCoa": "SDS og CoA på forespørgsel",
+    "trustAdr": "ADR-godkendt levering",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: ikke længere på lager — kun som bestillingsvare ({days}+ dage). Anmod om et tilbud, og fjern varen for at gå til kassen.",
     "lineStockLimit": "Kun {count} på lager",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "PRODUKTLISTE",
     "title": "Kølemidler & udstyr",
-    "subtitle": "Hver cylinder leveres med batchspecifikt analysecertifikat og ADR-konform fragt.",
+    "subtitle": "Hver flaske sendes som ADR-farligt gods — analysecertifikat for batchen på anmodning.",
     "filters": "FILTRE",
     "reset": "Nulstil",
     "groupCategory": "KATEGORI",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Mindsk antal",
     "qtyInc": "Øg antal",
     "addedToCart": "Lagt i kurven",
-    "blurb_cylinders": "Fabriksforseglet, AHRI-700-certificeret og sporbar pr. batch — leveres med batchens analysecertifikat.",
-    "blurb_blends": "Blanding efter specifikation med analysecertifikat pr. parti, blandet og forseglet i vores lab.",
+    "blurb_cylinders": "Fabriksforseglet kølemiddelflaske — analysecertifikat (CoA) for batchen på anmodning.",
+    "blurb_blends": "Kølemiddelblanding i forseglet flaske — analysecertifikat (CoA) for batchen på anmodning.",
     "blurb_equipment": "Professionelt HVAC-serviceudstyr, kalibreret og A2L-klar fra start.",
     "blurb_recovery": "Genvindingsudstyr og tilbagetagningsservice for udtjent kølemiddel, fuldt F-gasdokumenteret.",
     "aiTitle": "Spørg AI: passer den til mit anlæg?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "flaske",
     "container_Drum": "tromle",
     "container_Isotank": "isotank",
-    "container_Can": "dåse"
+    "container_Can": "dåse",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Søg",
@@ -3413,7 +3415,16 @@
     "title": "Cookies",
     "body": "Vi bruger analyse- og annoncecookies ({providers}) kun med dit samtykke. Nødvendige cookies holder butikken og dit login kørende.",
     "accept": "Accepter alle",
-    "necessary": "Kun nødvendige"
+    "necessary": "Kun nødvendige",
+    "customize": "Tilpas",
+    "save": "Gem valg",
+    "privacyLink": "Privatlivspolitik",
+    "necessaryLabel": "Nødvendige",
+    "necessaryDesc": "Login, kurv, sprog og sikkerhed. Altid aktiveret.",
+    "analyticsLabel": "Statistik",
+    "analyticsDesc": "Måling af brug for at forbedre butikken ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Måling af vores annoncer og deres konverteringer ({providers})."
   },
   "QuoteRequest": {
     "title": "Anmod om B2B-tilbud",

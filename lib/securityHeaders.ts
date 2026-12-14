@@ -58,10 +58,25 @@ const GOOGLE_TAG = {
   font: ["https://fonts.gstatic.com"],
 };
 
+// The consent-gated tags of lib/consentTags — their hosts are allowed only
+// when the tag is configured (NEXT_PUBLIC_* ids, same validation), so an
+// unset tag leaves the policy as tight as before.
+//   Microsoft Clarity: the loader www.clarity.ms/tag/<id>, the script from
+//   scripts.clarity.ms, collection on *.clarity.ms, a pixel on c.bing.com.
+//   Meta Pixel: connect.facebook.net script, facebook.com/tr beacons.
+const CLARITY_ON = /^[a-z0-9]{6,20}$/i.test(process.env.NEXT_PUBLIC_CLARITY_ID?.trim() ?? "");
+const META_ON = /^\d{10,20}$/.test(process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ?? "");
+const CONSENT_TAGS = {
+  script: [...(CLARITY_ON ? ["https://*.clarity.ms"] : []), ...(META_ON ? ["https://connect.facebook.net"] : [])],
+  img: [...(CLARITY_ON ? ["https://*.clarity.ms", "https://c.bing.com"] : []), ...(META_ON ? ["https://www.facebook.com"] : [])],
+  connect: [...(CLARITY_ON ? ["https://*.clarity.ms"] : []), ...(META_ON ? ["https://www.facebook.com", "https://connect.facebook.net"] : [])],
+};
+
 const scriptSrc = [
   "'self'",
   "'unsafe-inline'",
   ...GOOGLE_TAG.script,
+  ...CONSENT_TAGS.script,
   // three.js compiles a WebAssembly decoder for the 3D cylinder viewer on the
   // home page. This grant covers WebAssembly compilation ONLY — it does not
   // permit eval() or new Function(), which is why it is not 'unsafe-eval'.
@@ -92,7 +107,7 @@ const CSP_DIRECTIVES: Record<string, string> = {
   // which the Avatar component loads directly (unoptimized): Google account
   // pictures, and uploads stored in public Vercel Blob (production). Without
   // them every photo was blocked and silently fell back to initials.
-  "img-src": ["'self'", "data:", "blob:", "https://*.googleusercontent.com", "https://*.public.blob.vercel-storage.com", ...GOOGLE_TAG.img].join(" "),
+  "img-src": ["'self'", "data:", "blob:", "https://*.googleusercontent.com", "https://*.public.blob.vercel-storage.com", ...GOOGLE_TAG.img, ...CONSENT_TAGS.img].join(" "),
   "font-src": ["'self'", "data:", ...GOOGLE_TAG.font].join(" "),
   // Same-origin only. Every third party this app talks to — DHL, Telegram,
   // OpenAI, SMTP — is called from the server, never the browser.
@@ -105,7 +120,7 @@ const CSP_DIRECTIVES: Record<string, string> = {
   // The one exception is analytics: GA4 must post its hits to Google's
   // collection endpoints. That opens a narrow channel (a script on the page
   // could send data to *a* GA property) — the accepted cost of running GA.
-  "connect-src": ["'self'", "blob:", ...GOOGLE_TAG.connect].join(" "),
+  "connect-src": ["'self'", "blob:", ...GOOGLE_TAG.connect, ...CONSENT_TAGS.connect].join(" "),
   "media-src": "'self'",
   "worker-src": "'self' blob:",
   "manifest-src": "'self'",

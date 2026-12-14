@@ -6,7 +6,7 @@ import { AnimatePresence } from "framer-motion";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, Package, Pencil, Phone, Plus, ShieldCheck, Truck, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, MessageCircle, Package, Pencil, Phone, Plus, ShieldCheck, Truck, Upload } from "lucide-react";
 import CheckoutAddressForm from "./CheckoutAddressForm";
 import QuoteCartBanner from "./QuoteCartBanner";
 import { FgasVerifiedLine } from "./FgasGateAlert";
@@ -23,7 +23,8 @@ import type { FgasSummary } from "@/lib/fgas";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import FgasDocumentPicker, { type PickedDocument } from "./fgas/FgasDocumentPicker";
 import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
-import { hasAdminWhatsApp } from "@/lib/whatsapp";
+import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
+import { adPriceOptions } from "@/lib/pdpContent";
 import { DELIVERY_COUNTRIES, countryCodeOf, countryName } from "@/lib/countries";
 import { vatTreatmentFor, type VatTreatment } from "@/lib/vat";
 
@@ -250,6 +251,25 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
     : { company: payer.companyName || payer.name || "—", email: payer.email || "—", phone: addresses.find((a) => a.id === addressId)?.phone || "—" };
   const waItems = shownItems.map((i) => `• ${i.name} ${packLabel(bySku.get(i.sku)?.weightKg ?? 0, bySku.get(i.sku)?.containerType, true)} × ${i.qty}`).join("\n");
   const waMessage = tProof("waCartMessage", { items: waItems, ...contact });
+
+  // The B2B help strip: a question before ordering (ADR, F-Gas, bulk), with
+  // the basket already typed. A plain wa.me link inside
+  // [data-contact-location="checkout_help"], so B2BClickTracker reports it
+  // once (GA4 b2b_contact_click, Ads contactClick value 0, Meta Contact).
+  // No contact details in it — the buyer hasn't asked to share them yet.
+  const helpHref = hasAdminWhatsApp() && shownItems.length > 0 ? adminWhatsAppLink(t("helpMessage", { items: waItems })) : null;
+
+  // One line under the order button, each part only where it holds for this
+  // basket: no account (guests), 0% VAT (all lines sold without VAT), the
+  // per-cylinder deposit with no rental (when one is charged — named only if
+  // every cylinder carries the same amount), ADR at carrier rates (deliverySeparate).
+  const unitDeposits = [...new Set(shownItems.map((i) => bySku.get(i.sku)?.cylinderDeposit ?? 0).filter((d) => d > 0))];
+  const reassurance = [
+    guest && t("reassureGuest"),
+    taxInclusive && t("reassureVat"),
+    deposit > 0 && unitDeposits.length === 1 && t("reassureDeposit", { deposit: format.number(unitDeposits[0], adPriceOptions(unitDeposits[0])) }),
+    deliverySeparate && t("reassureAdr"),
+  ].filter((part): part is string => Boolean(part));
 
   const submitting = useRef(false);
   const submitOrder = async () => {
@@ -746,11 +766,20 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                     {t("adrFormRequiredHint")}
                   </p>
                 )}
+                {reassurance.length > 0 && (
+                  <p className="m-0 mt-2.5 text-balance text-center text-[12px] font-medium leading-[1.45] text-emerald-800 dark:text-emerald-300" data-checkout-reassurance>
+                    <Check size={13} strokeWidth={2.4} className="mr-1 inline-block align-[-2px]" aria-hidden />
+                    {reassurance.join(" · ")}
+                  </p>
+                )}
                 <p className="m-0 mt-3 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-bank-transfer-note>
                   {needsProof ? t("reserveNote") : t("bankTransferNote")}
                 </p>
                 <p className="m-0 mt-2 text-center text-[11px] leading-[1.5] text-slate-400 dark:text-ink-muted/80" data-legal-note>
-                  {t("legalNote")}
+                  {t("legalNote")}{" "}
+                  <Link href="/shipping" className="font-medium text-slate-500 underline underline-offset-2 hover:text-blue-700 dark:text-ink-muted dark:hover:text-blue-400" data-shipping-terms-link>
+                    {t("shippingTermsLink")}
+                  </Link>
                 </p>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-900/[.07] pt-3.5 dark:border-white/[.07]" data-checkout-trust-chips>
@@ -762,6 +791,28 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   ))}
                 </div>
               </div>
+
+              {helpHref && (
+                <div
+                  className="mt-3 flex items-start gap-3 rounded-[18px] border border-slate-900/[.07] bg-white/60 px-4 py-3 dark:border-white/[.08] dark:bg-white/[.03]"
+                  data-contact-location="checkout_help"
+                  data-checkout-help
+                >
+                  <MessageCircle size={17} strokeWidth={2} className="mt-0.5 flex-none text-[#128C4B] dark:text-emerald-400" aria-hidden />
+                  <p className="m-0 min-w-0 text-[12.5px] leading-[1.5] text-slate-600 dark:text-ink-muted">
+                    {t("helpTitle")}{" "}
+                    <a
+                      href={helpHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap font-semibold text-[#0d7a3e] hover:underline dark:text-emerald-300"
+                      data-checkout-help-whatsapp
+                    >
+                      {t("helpCta")} →
+                    </a>
+                  </p>
+                </div>
+              )}
             </aside>
           </div>
         )}

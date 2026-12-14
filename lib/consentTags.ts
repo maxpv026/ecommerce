@@ -1,21 +1,24 @@
 /**
- * Consent-gated third-party tags: Meta Pixel and Microsoft Clarity.
+ * Consent-gated third-party tags: Microsoft Clarity and Meta Pixel.
  *
- * Both are OFF unless their id is set at build time (NEXT_PUBLIC_* is inlined)
- * AND the visitor accepted cookies in the banner (lib/consent — one binary
- * choice, "granted" | "denied", which covers analytics and marketing alike).
+ * Each is OFF unless its id is set at build time (NEXT_PUBLIC_* is inlined)
+ * AND the visitor granted its category in the banner (lib/consent):
+ *  • Clarity — "analytics". Loaded only with analytics consent; Clarity's
+ *    Consent API v2 then gets analytics_Storage = analytics and
+ *    ad_Storage = marketing;
+ *  • Meta Pixel — "marketing".
  * Unset id → nothing is written into the page and every helper is a no-op.
  * Like the Google tags they only load where gtmEnabled() (production, or
  * GTM_ENABLED=1 locally).
  *
  * Loading:
- *  • a returning visitor who already accepted — CONSENT_TAGS_INIT, an inline
- *    <script> in <head>, loads them before React, so the product page's
- *    ViewContent (a child effect, it runs before any layout-level effect)
- *    is never lost;
- *  • a visitor who accepts during the visit — components/analytics/
- *    ConsentTags calls window.__meConsentTags(true) on the consent change;
- *  • "Necessary only" afterwards — fbq('consent','revoke') and Clarity
+ *  • a returning visitor who already chose — CONSENT_TAGS_INIT, an inline
+ *    <script> in <head>, applies the stored choice before React, so the
+ *    product page's ViewContent (a child effect, it runs before any
+ *    layout-level effect) is never lost;
+ *  • a choice made during the visit — components/analytics/ConsentTags
+ *    calls window.__meConsentTags(choice) on every consent change;
+ *  • a category withdrawn later — fbq('consent','revoke') / Clarity
  *    consentv2 denied; metaTrack() also re-reads the stored choice.
  *
  * Meta's own history tracking is switched off (fbq.disablePushState) and
@@ -24,7 +27,7 @@
  *
  * Client-safe: no server imports.
  */
-import { CONSENT_STORAGE_KEY, readConsent } from "@/lib/consent";
+import { INLINE_READ_CONSENT, readConsent } from "@/lib/consent";
 
 const RAW_META = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
 const RAW_CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID?.trim();
@@ -35,20 +38,24 @@ export const CLARITY_ID = RAW_CLARITY && /^[a-z0-9]{6,20}$/i.test(RAW_CLARITY) ?
 
 export const hasConsentTags = () => Boolean(META_PIXEL_ID || CLARITY_ID);
 
-/** Names for the cookie banner, in the order they're listed after Google's. */
-export function consentTagProviders(): string[] {
-  return [...(CLARITY_ID ? ["Microsoft Clarity"] : []), ...(META_PIXEL_ID ? ["Meta"] : [])];
+/** The tools behind each banner category, Google's first; Clarity / Meta only when their id is set. */
+export function analyticsProviders(): string[] {
+  return ["Google Analytics", ...(CLARITY_ID ? ["Microsoft Clarity"] : [])];
+}
+export function marketingProviders(): string[] {
+  return ["Google Ads", ...(META_PIXEL_ID ? ["Meta"] : [])];
 }
 
 type TagWindow = Window & {
   fbq?: (...args: unknown[]) => void;
-  __meConsentTags?: (granted: boolean) => void;
+  __meConsentTags?: (choice: { analytics: boolean; marketing: boolean }) => void;
 };
 
 /**
- * window.__meConsentTags(granted) — idempotent: the first grant loads each
- * tag (Meta: init + the page's PageView; Clarity: consentv2 granted), a later
- * grant only re-grants, a denial revokes what was loaded and loads nothing.
+ * window.__meConsentTags({analytics, marketing}) — idempotent: Clarity loads
+ * on the first analytics grant and afterwards only gets consentv2 updates;
+ * Meta loads on the first marketing grant (init + the page's PageView) and
+ * afterwards only grant / revoke. Nothing loads without its category.
  */
 export const CONSENT_TAGS_INIT = `
 (function (w, d) {
@@ -64,23 +71,22 @@ export const CONSENT_TAGS_INIT = `
     w.fbq('init', META);
     w.fbq('track', 'PageView');
   }
-  function clarity(granted) {
+  function clarity(analytics, marketing) {
     if (!CLARITY) return;
     if (!loaded.clarity) {
-      if (!granted) return;
+      if (!analytics) return;
       loaded.clarity = true;
       (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(w,d,"clarity","script",CLARITY);
     }
-    var s = granted ? 'granted' : 'denied';
-    w.clarity('consentv2', { ad_Storage: s, analytics_Storage: s });
+    w.clarity('consentv2', { ad_Storage: marketing ? 'granted' : 'denied', analytics_Storage: analytics ? 'granted' : 'denied' });
   }
-  w.__meConsentTags = function (granted) {
-    try { meta(granted); } catch (e) {}
-    try { clarity(granted); } catch (e) {}
+  w.__meConsentTags = function (c) {
+    c = c || { analytics: false, marketing: false };
+    try { clarity(c.analytics === true, c.marketing === true); } catch (e) {}
+    try { meta(c.marketing === true); } catch (e) {}
   };
-  try {
-    if (localStorage.getItem('${CONSENT_STORAGE_KEY}') === 'granted') w.__meConsentTags(true);
-  } catch (e) {}
+  var stored = ${INLINE_READ_CONSENT};
+  if (stored) w.__meConsentTags(stored);
 })(window, document);
 `.trim();
 
@@ -88,20 +94,21 @@ export const CONSENT_TAGS_INIT = `
 export function applyConsentToTags(): void {
   if (typeof window === "undefined") return;
   try {
-    (window as TagWindow).__meConsentTags?.(readConsent() === "granted");
+    const choice = readConsent();
+    (window as TagWindow).__meConsentTags?.({ analytics: choice?.analytics === true, marketing: choice?.marketing === true });
   } catch {
     // Analytics must never break the shop.
   }
 }
 
 /**
- * One Meta Pixel standard event. No-op without the id, without consent or
+ * One Meta Pixel standard event. No-op without the id, without marketing consent or
  * before the pixel is on the page; never throws. `eventId` lets Meta
  * deduplicate (e.g. the order id on Purchase).
  */
 export function metaTrack(event: string, params?: Record<string, unknown>, eventId?: string): void {
   if (!META_PIXEL_ID || typeof window === "undefined") return;
-  if (readConsent() !== "granted") return;
+  if (readConsent()?.marketing !== true) return;
   const fbq = (window as TagWindow).fbq;
   if (typeof fbq !== "function") return;
   try {

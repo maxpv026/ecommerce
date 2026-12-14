@@ -265,7 +265,8 @@
     "badgeAdr": "ADR 물류",
     "badgePurity": "순도 ≥ 99.9%",
     "devCredit": "개발: {name}",
-    "cookieSettings": "쿠키 설정"
+    "cookieSettings": "쿠키 설정",
+    "linkPrivacy": "개인정보 처리방침"
   },
   "Pdp": {
     "addToCart": "장바구니 담기",
@@ -323,7 +324,7 @@
     "headEmpty": "아직 아무것도 없습니다",
     "sublineEmpty": "실린더를 추가하면 규정 준수 감사가 클릭 한 번 거리에 있습니다.",
     "sublineCount": "{count, plural, other {#개 품목}} · 즉시 F-Gas 감사 가능",
-    "emptyBody": "공장 봉인 냉매, 혼합 가스, 장비를 둘러보세요 — 모든 주문은 분석 증명서와 함께 배송됩니다.",
+    "emptyBody": "공장 밀봉 냉매와 혼합 냉매를 둘러보세요 — 배치 분석 증명서는 요청 시 제공.",
     "exploreProducts": "제품 둘러보기",
     "suggestKicker": "AI 추천 추가 품목",
     "dismiss": "닫기",
@@ -343,11 +344,11 @@
     "auditUnavailable": "감사 서비스를 지금 사용할 수 없습니다 — 잠시 후 다시 시도하세요.",
     "clearCart": "장바구니 비우기",
     "freightAdr": "운송 (ADR)",
-    "assuranceCoa": "로트 추적 가능 분석 증명서",
-    "assuranceFreight": "ADR 준수 보험 운송",
+    "assuranceCoa": "SDS 및 CoA 요청 시 제공",
+    "assuranceFreight": "ADR 준수 배송",
     "assuranceFgas": "결제 시 F-Gas 인증서 확인",
     "itemCountShort": "{count, plural, other {#개 품목}}",
-    "emptyBodyShort": "모든 주문은 해당 로트의 분석 증명서와 함께 배송됩니다.",
+    "emptyBodyShort": "배치 분석 증명서는 요청 시 제공.",
     "swipeHint": "카드를 왼쪽으로 밀어 삭제하세요",
     "recKicker": "AI 추천 추가 품목",
     "auditKickerShort": "AI 규정 준수 감사",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, other {#개 품목}}",
     "metaNetKg": "{kg} 순중량",
     "depositUnitsShort": "실린더 {count, plural, other {#개}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR 보험 적용",
+    "trustCoa": "SDS 및 CoA 요청 시 제공",
+    "trustAdr": "ADR 준수 배송",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: 재고가 소진되어 주문 후 입고만 가능합니다({days}일 이상). 견적을 요청하고, 결제하려면 해당 품목을 삭제하세요.",
     "lineStockLimit": "재고 {count}개뿐",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "제품 목록",
     "title": "냉매 & 장비",
-    "subtitle": "모든 실린더는 로트별 분석 증명서와 ADR 준수 운송으로 배송됩니다.",
+    "subtitle": "모든 실린더는 ADR 위험물로 배송됩니다 — 배치 분석 증명서는 요청 시 제공.",
     "filters": "필터",
     "reset": "초기화",
     "groupCategory": "카테고리",
@@ -1032,8 +1033,8 @@
     "qtyDec": "수량 줄이기",
     "qtyInc": "수량 늘리기",
     "addedToCart": "장바구니에 담김",
-    "blurb_cylinders": "공장 봉인, AHRI-700 인증, 배치 추적 가능 — 해당 배치의 분석 증명서와 함께 배송됩니다.",
-    "blurb_blends": "로트별 분석 증명서가 포함된 사양 맞춤 혼합 가스로, 자사 실험실에서 혼합·봉인됩니다.",
+    "blurb_cylinders": "공장 밀봉 냉매 실린더 — 배치 분석 증명서(CoA)는 요청 시 제공.",
+    "blurb_blends": "밀봉 실린더에 담긴 혼합 냉매 — 배치 분석 증명서(CoA)는 요청 시 제공.",
     "blurb_equipment": "전문가용 HVAC 서비스 장비로, 교정 완료 및 A2L 즉시 사용 가능.",
     "blurb_recovery": "수명 종료 냉매의 회수 장비와 회수 서비스, 완전한 F-Gas 문서화.",
     "aiTitle": "AI에게 묻기: 내 시스템에 맞을까요?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "실린더",
     "container_Drum": "드럼",
     "container_Isotank": "이소탱크",
-    "container_Can": "캔"
+    "container_Can": "캔",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "검색",
@@ -3413,7 +3415,16 @@
     "title": "쿠키",
     "body": "분석 및 광고 쿠키({providers})는 동의하신 경우에만 사용합니다. 필수 쿠키는 쇼핑몰과 로그인 기능을 유지합니다.",
     "accept": "모두 허용",
-    "necessary": "필수만 허용"
+    "necessary": "필수만 허용",
+    "customize": "맞춤 설정",
+    "save": "선택 저장",
+    "privacyLink": "개인정보 처리방침",
+    "necessaryLabel": "필수",
+    "necessaryDesc": "로그인, 장바구니, 언어 및 보안. 항상 사용.",
+    "analyticsLabel": "분석",
+    "analyticsDesc": "스토어 개선을 위한 이용 측정({providers}).",
+    "marketingLabel": "마케팅",
+    "marketingDesc": "광고 및 전환 측정({providers})."
   },
   "QuoteRequest": {
     "title": "B2B 견적 요청",

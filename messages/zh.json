@@ -265,7 +265,8 @@
     "badgeAdr": "ADR 物流",
     "badgePurity": "纯度 ≥ 99.9%",
     "devCredit": "开发：{name}",
-    "cookieSettings": "Cookie 设置"
+    "cookieSettings": "Cookie 设置",
+    "linkPrivacy": "隐私政策"
   },
   "Pdp": {
     "addToCart": "加入购物车",
@@ -323,7 +324,7 @@
     "headEmpty": "这里还没有商品",
     "sublineEmpty": "添加一只钢瓶,合规审核只需一键。",
     "sublineCount": "{count, plural, other {# 件商品}} · 可随时进行 F-Gas 即时审核",
-    "emptyBody": "浏览工厂密封的制冷剂、混合气与设备——每份订单都随附分析证书。",
+    "emptyBody": "浏览原厂密封的制冷剂和混合制冷剂 — 批次分析证书可应要求提供。",
     "exploreProducts": "浏览产品",
     "suggestKicker": "AI 建议添加",
     "dismiss": "关闭",
@@ -343,11 +344,11 @@
     "auditUnavailable": "审核服务暂不可用——请稍后重试。",
     "clearCart": "清空购物车",
     "freightAdr": "运输 (ADR)",
-    "assuranceCoa": "批次可追溯分析证书",
-    "assuranceFreight": "符合 ADR 的投保运输",
+    "assuranceCoa": "SDS 和 CoA 可按需提供",
+    "assuranceFreight": "符合 ADR 的运输",
     "assuranceFgas": "结账时验证 F-Gas 证书",
     "itemCountShort": "{count, plural, other {# 件商品}}",
-    "emptyBodyShort": "每份订单都随附其批次的分析证书。",
+    "emptyBodyShort": "批次分析证书可应要求提供。",
     "swipeHint": "向左滑动卡片即可移除",
     "recKicker": "AI 推荐加购",
     "auditKickerShort": "AI 合规审核",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, other {# 件商品}}",
     "metaNetKg": "净重 {kg}",
     "depositUnitsShort": "{count, plural, other {# 个钢瓶}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR 保险",
+    "trustCoa": "SDS 和 CoA 可按需提供",
+    "trustAdr": "符合 ADR 的运输",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}：已无库存，仅可订货（{days}天以上）。请询价，并移除该商品以继续结账。",
     "lineStockLimit": "库存仅剩{count}件",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "产品目录",
     "title": "制冷剂与设备",
-    "subtitle": "每个钢瓶都附带批次分析证书,并采用符合 ADR 的运输。",
+    "subtitle": "每个钢瓶均按 ADR 危险品发运 — 批次分析证书可应要求提供。",
     "filters": "筛选",
     "reset": "重置",
     "groupCategory": "类别",
@@ -1032,8 +1033,8 @@
     "qtyDec": "减少数量",
     "qtyInc": "增加数量",
     "addedToCart": "已加入购物车",
-    "blurb_cylinders": "工厂密封、AHRI-700 认证、批次可追溯——随附该批次的分析证书。",
-    "blurb_blends": "按规格调配的混合气,每批附分析证书,在本实验室调配并密封。",
+    "blurb_cylinders": "原厂密封制冷剂钢瓶 — 批次分析证书（CoA）可应要求提供。",
+    "blurb_blends": "密封钢瓶装混合制冷剂 — 批次分析证书（CoA）可应要求提供。",
     "blurb_equipment": "专业级暖通空调维修设备,出厂即校准并支持 A2L。",
     "blurb_recovery": "回收设备与报废制冷剂回收服务,F-Gas 文档齐全。",
     "aiTitle": "问 AI:适合我的系统吗?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "钢瓶",
     "container_Drum": "桶",
     "container_Isotank": "Isotank",
-    "container_Can": "罐"
+    "container_Can": "罐",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "搜索",
@@ -3413,7 +3415,16 @@
     "title": "Cookie",
     "body": "仅在您同意后，我们才使用分析和广告 Cookie（{providers}）。必要 Cookie 用于保障商店和登录正常运行。",
     "accept": "全部接受",
-    "necessary": "仅必要"
+    "necessary": "仅必要",
+    "customize": "自定义",
+    "save": "保存选择",
+    "privacyLink": "隐私政策",
+    "necessaryLabel": "必要",
+    "necessaryDesc": "登录、购物车、语言和安全。始终开启。",
+    "analyticsLabel": "分析",
+    "analyticsDesc": "衡量使用情况以改进商店（{providers}）。",
+    "marketingLabel": "营销",
+    "marketingDesc": "衡量我们的广告及其转化（{providers}）。"
   },
   "QuoteRequest": {
     "title": "B2B询价",

@@ -265,7 +265,8 @@
     "badgeAdr": "Logistica ADR",
     "badgePurity": "Purezza ≥ 99,9%",
     "devCredit": "Sviluppo: {name}",
-    "cookieSettings": "Impostazioni cookie"
+    "cookieSettings": "Impostazioni cookie",
+    "linkPrivacy": "Privacy"
   },
   "Pdp": {
     "addToCart": "Aggiungi al carrello",
@@ -323,7 +324,7 @@
     "headEmpty": "Ancora niente qui",
     "sublineEmpty": "Aggiungi una bombola: l'audit di conformità è a un clic.",
     "sublineCount": "{count, plural, one {# articolo} other {# articoli}} · pronto per un audit F-Gas istantaneo",
-    "emptyBody": "Sfoglia refrigeranti sigillati in fabbrica, miscele e attrezzature — ogni ordine parte con il certificato di analisi.",
+    "emptyBody": "Scopri refrigeranti e miscele sigillati in fabbrica — certificato di analisi del lotto su richiesta.",
     "exploreProducts": "Esplora i prodotti",
     "suggestKicker": "AGGIUNTE SUGGERITE DALL'IA",
     "dismiss": "Ignora",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Il servizio di audit non è disponibile al momento — riprova tra poco.",
     "clearCart": "Svuota carrello",
     "freightAdr": "Trasporto (ADR)",
-    "assuranceCoa": "Certificato di analisi tracciabile per lotto",
-    "assuranceFreight": "Trasporto assicurato conforme ADR",
+    "assuranceCoa": "SDS e CoA su richiesta",
+    "assuranceFreight": "Consegna conforme ADR",
     "assuranceFgas": "Certificato F-Gas verificato al checkout",
     "itemCountShort": "{count, plural, one {# articolo} other {# articoli}}",
-    "emptyBodyShort": "Ogni ordine parte con il certificato di analisi del lotto.",
+    "emptyBodyShort": "Certificato di analisi del lotto su richiesta.",
     "swipeHint": "Scorri una scheda a sinistra per rimuoverla",
     "recKicker": "AGGIUNTE CONSIGLIATE DALL'IA",
     "auditKickerShort": "AUDIT IA DI CONFORMITÀ",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# articolo} many {# articoli} other {# articoli}}",
     "metaNetKg": "{kg} netti",
     "depositUnitsShort": "{count, plural, one {# bombola} many {# bombole} other {# bombole}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Assicurato ADR",
+    "trustCoa": "SDS e CoA su richiesta",
+    "trustAdr": "Consegna conforme ADR",
     "trustFgas": "UE 2024/573",
     "cartQuoteOnlyBody": "{items}: non più disponibile — solo su ordinazione ({days}+ giorni). Richiedi un preventivo e rimuovilo per procedere al checkout.",
     "lineStockLimit": "Solo {count} disponibili",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "ELENCO PRODOTTI",
     "title": "Refrigeranti e attrezzatura",
-    "subtitle": "Ogni bombola viene spedita con certificato di analisi per lotto e trasporto conforme ADR.",
+    "subtitle": "Ogni bombola viene spedita come merce pericolosa ADR — certificato di analisi del lotto su richiesta.",
     "filters": "FILTRI",
     "reset": "Reimposta",
     "groupCategory": "CATEGORIA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Riduci quantità",
     "qtyInc": "Aumenta quantità",
     "addedToCart": "Aggiunto al carrello",
-    "blurb_cylinders": "Sigillata in fabbrica, certificata AHRI-700 e tracciabile per lotto — spedita con il certificato di analisi del lotto.",
-    "blurb_blends": "Miscela su specifica con certificato di analisi per lotto, preparata e sigillata in laboratorio.",
+    "blurb_cylinders": "Bombola di refrigerante sigillata in fabbrica — certificato di analisi (CoA) del lotto su richiesta.",
+    "blurb_blends": "Miscela di refrigeranti in bombola sigillata — certificato di analisi (CoA) del lotto su richiesta.",
     "blurb_equipment": "Attrezzatura HVAC professionale, calibrata e pronta per A2L.",
     "blurb_recovery": "Attrezzatura di recupero e servizio di ritiro del refrigerante a fine vita, con documentazione F-Gas completa.",
     "aiTitle": "Chiedi all'IA: va bene per il mio impianto?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "bombola",
     "container_Drum": "fusto",
     "container_Isotank": "Isotank",
-    "container_Can": "lattina"
+    "container_Can": "lattina",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Cerca",
@@ -3413,7 +3415,16 @@
     "title": "Cookie",
     "body": "Usiamo cookie analitici e pubblicitari ({providers}) solo con il suo consenso. I cookie necessari fanno funzionare il negozio e l’accesso.",
     "accept": "Accetta tutti",
-    "necessary": "Solo necessari"
+    "necessary": "Solo necessari",
+    "customize": "Personalizza",
+    "save": "Salva scelte",
+    "privacyLink": "Informativa sulla privacy",
+    "necessaryLabel": "Necessari",
+    "necessaryDesc": "Accesso, carrello, lingua e sicurezza. Sempre attivi.",
+    "analyticsLabel": "Statistiche",
+    "analyticsDesc": "Misurazione dell’utilizzo per migliorare il negozio ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Misurazione dei nostri annunci e delle loro conversioni ({providers})."
   },
   "QuoteRequest": {
     "title": "Richiesta di preventivo B2B",

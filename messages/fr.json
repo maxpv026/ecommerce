@@ -265,7 +265,8 @@
     "badgeAdr": "Logistique ADR",
     "badgePurity": "Pureté ≥ 99,9 %",
     "devCredit": "Développement : {name}",
-    "cookieSettings": "Paramètres des cookies"
+    "cookieSettings": "Paramètres des cookies",
+    "linkPrivacy": "Confidentialité"
   },
   "Pdp": {
     "addToCart": "Ajouter au panier",
@@ -323,7 +324,7 @@
     "headEmpty": "Rien ici pour l'instant",
     "sublineEmpty": "Ajoutez une bouteille — l'audit de conformité est à un clic.",
     "sublineCount": "{count, plural, one {# article} other {# articles}} · prêt pour un audit F-Gas instantané",
-    "emptyBody": "Parcourez fluides scellés en usine, mélanges et équipements — chaque commande part avec son certificat d'analyse.",
+    "emptyBody": "Découvrez des fluides frigorigènes et mélanges scellés en usine — certificat d’analyse du lot sur demande.",
     "exploreProducts": "Explorer les produits",
     "suggestKicker": "AJOUTS SUGGÉRÉS PAR L'IA",
     "dismiss": "Ignorer",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Le service d'audit est indisponible pour le moment — réessayez sous peu.",
     "clearCart": "Vider le panier",
     "freightAdr": "Fret (ADR)",
-    "assuranceCoa": "Certificat d'analyse traçable par lot",
-    "assuranceFreight": "Fret assuré conforme ADR",
+    "assuranceCoa": "FDS et CoA sur demande",
+    "assuranceFreight": "Livraison conforme ADR",
     "assuranceFgas": "Certificat F-Gas vérifié au paiement",
     "itemCountShort": "{count, plural, one {# article} other {# articles}}",
-    "emptyBodyShort": "Chaque commande part avec le certificat d'analyse de son lot.",
+    "emptyBodyShort": "Certificat d’analyse du lot sur demande.",
     "swipeHint": "Glissez une carte vers la gauche pour la retirer",
     "recKicker": "AJOUTS RECOMMANDÉS PAR L'IA",
     "auditKickerShort": "AUDIT IA DE CONFORMITÉ",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# article} many {# articles} other {# articles}}",
     "metaNetKg": "{kg} net",
     "depositUnitsShort": "{count, plural, one {# bouteille} many {# bouteilles} other {# bouteilles}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Assuré ADR",
+    "trustCoa": "FDS et CoA sur demande",
+    "trustAdr": "Livraison conforme ADR",
     "trustFgas": "UE 2024/573",
     "cartQuoteOnlyBody": "{items} : plus en stock — uniquement sur commande ({days}+ jours). Demandez un devis et retirez l’article pour passer commande.",
     "lineStockLimit": "Seulement {count} en stock",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "LISTE DES PRODUITS",
     "title": "Fluides & équipement",
-    "subtitle": "Chaque bouteille est livrée avec un certificat d'analyse par lot et un fret conforme ADR.",
+    "subtitle": "Chaque bouteille est expédiée comme marchandise dangereuse ADR — certificat d’analyse du lot sur demande.",
     "filters": "FILTRES",
     "reset": "Réinitialiser",
     "groupCategory": "CATÉGORIE",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Diminuer la quantité",
     "qtyInc": "Augmenter la quantité",
     "addedToCart": "Ajouté au panier",
-    "blurb_cylinders": "Scellée en usine, certifiée AHRI-700 et traçable par lot — livrée avec le certificat d'analyse du lot.",
-    "blurb_blends": "Mélange sur spécification avec certificat d'analyse par lot, préparé et scellé en laboratoire.",
+    "blurb_cylinders": "Bouteille de fluide frigorigène scellée en usine — certificat d’analyse (CoA) du lot sur demande.",
+    "blurb_blends": "Mélange de fluides frigorigènes en bouteille scellée — certificat d’analyse (CoA) du lot sur demande.",
     "blurb_equipment": "Équipement CVC professionnel, calibré et prêt A2L dès la sortie de boîte.",
     "blurb_recovery": "Matériel de récupération et service de reprise des fluides en fin de vie, entièrement documenté F-Gas.",
     "aiTitle": "Demander à l'IA : compatible avec mon système ?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "bouteille",
     "container_Drum": "fût",
     "container_Isotank": "Isotank",
-    "container_Can": "aérosol"
+    "container_Can": "aérosol",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Recherche",
@@ -3413,7 +3415,16 @@
     "title": "Cookies",
     "body": "Nous utilisons des cookies d’analyse et de publicité ({providers}) uniquement avec votre consentement. Les cookies nécessaires font fonctionner la boutique et votre connexion.",
     "accept": "Tout accepter",
-    "necessary": "Nécessaires uniquement"
+    "necessary": "Nécessaires uniquement",
+    "customize": "Personnaliser",
+    "save": "Enregistrer mes choix",
+    "privacyLink": "Politique de confidentialité",
+    "necessaryLabel": "Nécessaires",
+    "necessaryDesc": "Connexion, panier, langue et sécurité. Toujours actifs.",
+    "analyticsLabel": "Mesure d’audience",
+    "analyticsDesc": "Mesure de l’utilisation pour améliorer la boutique ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Mesure de nos annonces et de leurs conversions ({providers})."
   },
   "QuoteRequest": {
     "title": "Demande de devis B2B",

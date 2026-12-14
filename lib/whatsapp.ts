@@ -11,3 +11,12 @@ export const hasAdminWhatsApp = () => ADMIN_WHATSAPP.length >= 8 && ADMIN_WHATSA
 
 /** https://wa.me/<number>?text=<encoded> — the chat opens with `text` typed in, ready to send. */
 export const adminWhatsAppLink = (text: string) => `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
+
+/** "+421 944 516 078" — the number for reading (Impressum, contact blocks); null when unset. */
+export function adminWhatsAppDisplay(): string | null {
+  if (!hasAdminWhatsApp()) return null;
+  const d = ADMIN_WHATSAPP;
+  // Slovak mobile (+421 9xx xxx xxx) is the configured number's shape; any other number is shown ungrouped.
+  if (/^4219\d{8}$/.test(d)) return `+421 ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}`;
+  return `+${d}`;
+}

@@ -3,7 +3,7 @@
 import { cylinderGasPrice } from "@/lib/pricing";
 import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
-import { GAS_SAFETY } from "@/lib/sdsLibrary";
+import { GAS_SAFETY, adrFor } from "@/lib/sdsLibrary";
 import { normalizeMark } from "@/lib/gasMarks";
 import { showSizeInUrl } from "@/lib/productFamily";
 import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
@@ -46,7 +46,9 @@ import { Link } from "@/i18n/navigation";
 import { useCartStore } from "@/lib/store/cart";
 import { cartItem, itemsValue, trackEvent } from "@/lib/analytics";
 import { checkCompatibility, type CompatibilityResult } from "@/lib/actions/compatibility";
-import { modelPathForProduct } from "@/lib/productMedia";
+import { imagePathForProduct, modelPathForProduct } from "@/lib/productMedia";
+import { adPriceOptions, pdpFactsFor, pdpFaq } from "@/lib/pdpContent";
+import Image from "next/image";
 import ProductThumbnail from "./ProductThumbnail";
 import { productDocument, type ProductDocumentType } from "@/lib/productDocuments";
 import type { StoreProduct } from "@/lib/data";
@@ -144,6 +146,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
   const tProducts = useTranslations("Products");
   const tCat = useTranslations("Categories");
   const tHome = useTranslations("HomeDesktop");
+  const tPack = useTranslations("Pack");
   // Localized size ("13,61 кг · балон"); weightLabel is the catalog's English "13.61 kg cylinder".
   const pack = usePackLabel();
   const packOf = (p: Pick<StoreProduct, "weightKg" | "containerType" | "pricedPerKg">) => pack(p.weightKg, p.containerType, p.pricedPerKg);
@@ -235,13 +238,27 @@ export default function ProductDetail({ product: initialProduct, related, varian
   // "SDS & CoA included" only when this product really has both files.
   const docsIncluded = Boolean(productDocument("sds", product) && productDocument("coa", product));
 
+  // The heading's size ("12 kg" / "12 кг") and the facts the FAQ and the
+  // route's <head> / JSON-LD are built from (lib/pdpContent — one builder, so
+  // the structured data says exactly what this page shows).
+  const pdpFacts = pdpFactsFor(product, (v, o) => format.number(v, o), tPack);
+  const sizeText = pdpFacts.size;
+  const sdsFile = pdpFacts.sds;
+  const faq = pdpFaq(t, pdpFacts);
+
+  // The catalogue still of this size (same .glb, camera and pose as the
+  // viewer — scripts/render-model-images.mjs). It is in the server HTML, so
+  // the stage shows the cylinder at first paint instead of an empty box while
+  // the 3D bundle loads; the canvas paints over it and a CSS rule
+  // (globals.css, [data-stage-still]) drops it once a model is on stage.
+  const stillSrc = imagePathForProduct(product);
+
   // "Ask / order via WhatsApp": the chat opens with this product, its size,
   // its price (net — the same figure as on the page) and a question about
   // ADR delivery, in the page's language. A plain wa.me link inside
   // [data-contact-location="pdp"], so B2BClickTracker reports it once
   // (GA4 b2b_contact_click, Ads contactClick, Meta Contact) — not tracked here too.
-  const waPrice = (v: number) =>
-    format.number(v, { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+  const waPrice = (v: number) => format.number(v, adPriceOptions(v));
   const waSize = `${format.number(product.weightKg, { maximumFractionDigits: 2 })} kg`;
   const waHref = hasAdminWhatsApp()
     ? adminWhatsAppLink(
@@ -308,24 +325,36 @@ export default function ProductDetail({ product: initialProduct, related, varian
   const categoryKey =
     { cylinders: "cylTitle", blends: "blendTitle", equipment: "eqTitle", recovery: "recTitle" }[product.category] ?? "cylTitle";
 
-  // Eight labels — cheap to rebuild every render, so no memo (and no dependency list to keep in sync).
+  // The technical & compliance sheet — only data the shop holds: the
+  // catalogue row, the SDS library's regulatory identifiers (lib/sdsLibrary:
+  // Annex I name, formula or blend shares, UN number, ADR class from the
+  // safety class, CAS) and the same T-PED / documents rules as the facts
+  // strip. No hardware specs (valve threads, test pressure…): none are on file.
+  // Cheap to rebuild every render, so no memo.
+  const adr = safetyRow ? adrFor(safetyRow) : null;
   const specs = [
-      { label: t("specRefrigerant"), value: product.type },
-      { label: tProducts("specPurity"), value: product.purity !== null ? `${product.purity}%` : tProducts("na") },
-      { label: tProducts("specGwp"), value: product.gwp !== null ? String(product.gwp) : tProducts("na") },
-      { label: t("specSafety"), value: product.gwpClass && product.gwpClass !== "n/a" ? product.gwpClass : tProducts("na") },
-      { label: t("specNetWeight"), value: packOf(product) },
-      { label: t("specSku"), value: product.sku },
-      { label: t("specCategory"), value: tCat(categoryKey) },
-      { label: t("specAvailability"), value: t(stock.key, { days: leadTimeOf(product) }) },
-      ...(safetyRow
-        ? [
-            { label: t("specCas"), value: safetyRow.cas.join(" / ") },
-            { label: t("specUn"), value: `UN ${safetyRow.un}` },
-            // Fluorinated gases are placed on the EU market under the F-Gas Regulation.
-            ...(safetyRow.fluorinated ? [{ label: t("specRegulation"), value: "(EU) 2024/573" }] : []),
-          ]
-        : []),
+    { label: t("specRefrigerant"), value: safetyRow?.annex ? `${product.type} (${safetyRow.annex})` : product.type },
+    ...(safetyRow?.formula ? [{ label: t("specFormula"), value: safetyRow.formula }] : []),
+    ...(safetyRow?.blend ? [{ label: t("specBlend"), value: `${safetyRow.blend.parts} · ${safetyRow.blend.shares} %` }] : []),
+    { label: t("specNetWeight"), value: packOf(product) },
+    ...(tped ? [{ label: t("specCylinder"), value: "T-PED / EN 13322-1" }] : []),
+    ...(product.cylinderDeposit > 0 ? [{ label: t("depositLabel"), value: `${waPrice(product.cylinderDeposit)} · ${t("specDepositRefundable")}` }] : []),
+    { label: tProducts("specPurity"), value: product.purity !== null ? `${product.purity}%` : tProducts("na") },
+    { label: tProducts("specGwp"), value: product.gwp !== null ? String(product.gwp) : tProducts("na") },
+    { label: t("specSafety"), value: product.gwpClass && product.gwpClass !== "n/a" ? product.gwpClass : tProducts("na") },
+    ...(safetyRow && adr
+      ? [
+          { label: t("specUn"), value: `UN ${safetyRow.un}` },
+          { label: t("specAdr"), value: `${adr.adrClass} (${adr.classCode})` },
+          { label: t("specCas"), value: safetyRow.cas.join(" / ") },
+          // Fluorinated gases are placed on the EU market under the F-Gas Regulation.
+          ...(safetyRow.fluorinated ? [{ label: t("specRegulation"), value: "(EU) 2024/573" }] : []),
+        ]
+      : []),
+    { label: t("specDocs"), value: sdsFile ? t("specDocsValue") : t("specDocsOnRequest") },
+    { label: t("specSku"), value: product.sku },
+    { label: t("specCategory"), value: tCat(categoryKey) },
+    { label: t("specAvailability"), value: t(stock.key, { days: leadTimeOf(product) }) },
   ];
 
   // Handling & transport follows THIS product's safety class (it used to
@@ -406,11 +435,11 @@ export default function ProductDetail({ product: initialProduct, related, varian
           <div className="absolute -top-[180px] right-[-6%] h-[680px] w-[680px] rounded-full bg-[radial-gradient(circle,var(--orb-violet),rgba(124,58,237,0)_66%)] opacity-[.26] blur-[120px] [animation:hc-float_36s_ease-in-out_infinite_reverse]" />
         </div>
 
-        {/* page mount: elegant fade + glide up */}
-        <motion.main
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        {/* Visible from the first paint. It used to mount with opacity 0 and
+            glide in: framer-motion writes that initial style into the server
+            HTML, so the price and "Add to cart" stayed invisible until the JS
+            had hydrated — the largest paint waited on the bundle. */}
+        <main
           className="relative mx-auto max-w-[1320px] px-4 pb-16 pt-2 sm:px-8 sm:pb-[120px] sm:pt-8"
         >
           {/* Phones: one compact text link instead of a 36 px pill — the price and the CTA need the room. */}
@@ -435,10 +464,12 @@ export default function ProductDetail({ product: initialProduct, related, varian
           </div>
 
           {/* ── hero: 3D stage + purchase card ── */}
-          {/* Phones (< md): a 210 px stage (168 px on short screens like the
+          {/* Phones (< md): a 190 px stage (168 px on short screens like the
               iPhone SE), then the card — SKU/stock, title, two lines of copy,
               the price row and the quantity + "Add to cart" row all land inside
-              the first screen above the dock (checked at 375×667 and 390×844).
+              the first screen above the dock (checked at 375×667 and 390×844);
+              at 390×844 the WhatsApp button does too, even with the three-line
+              uk price note (190, not 210, buys that room).
               Desktop: the stage is capped to the viewport and stays pinned
               while the card beside it scrolls, so the cylinder is never cut off
               by the fold. */}
@@ -447,7 +478,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
               onMouseMove={onStageMove}
               onMouseLeave={() => setTilt({ x: 0, y: 0 })}
               data-stage
-              className="relative flex min-h-[420px] cursor-grab items-center justify-center overflow-hidden rounded-[30px] border border-transparent bg-[#0b1020] shadow-[0_46px_96px_-50px_rgba(2,4,10,.8)] [perspective:1200px] max-md:h-[210px] max-md:min-h-0 max-md:rounded-[22px] max-md:[@media(max-height:720px)]:h-[168px] lg:sticky lg:top-24 lg:h-[min(640px,calc(100dvh-140px))] lg:min-h-0 lg:self-start dark:border-white/[.08] dark:bg-[#0b0d12]"
+              className="relative flex min-h-[420px] cursor-grab items-center justify-center overflow-hidden rounded-[30px] border border-transparent bg-[#0b1020] shadow-[0_46px_96px_-50px_rgba(2,4,10,.8)] [perspective:1200px] max-md:h-[190px] max-md:min-h-0 max-md:rounded-[22px] max-md:[@media(max-height:720px)]:h-[168px] lg:sticky lg:top-24 lg:h-[min(640px,calc(100dvh-140px))] lg:min-h-0 lg:self-start dark:border-white/[.08] dark:bg-[#0b0d12]"
             >
               {/* breathing ambient light in the product's own colour */}
               <div
@@ -463,6 +494,14 @@ export default function ProductDetail({ product: initialProduct, related, varian
                   with no model of their own (equipment, services) — and any
                   model that fails to load — get the stylized poster instead,
                   which is what `poster` carries. */}
+              {stillSrc && (
+                <span className="pointer-events-none absolute inset-0 grid place-items-center" data-stage-still aria-hidden>
+                  {/* The viewer frames the model at ~3/4 of the stage height; the still is cropped tighter, so it is sized to match. */}
+                  <span className="relative aspect-square h-[76%]">
+                    <Image src={stillSrc} alt="" fill sizes="(max-width: 767px) 160px, 480px" loading="eager" fetchPriority="high" className="object-contain" />
+                  </span>
+                </span>
+              )}
               <ProductModelViewer
                 name={product.name}
                 sku={product.sku}
@@ -471,7 +510,9 @@ export default function ProductDetail({ product: initialProduct, related, varian
                 badgeLabel={t("stageTag")}
                 badgeClassName="bottom-[18px] left-5 max-md:bottom-2.5 max-md:left-2.5 max-md:py-1 max-md:text-[10px]"
                 className="absolute inset-0"
-                poster={
+                // With a still on stage (above) the viewer needs no poster of its own;
+                // the stylized cylinder stays for products that have no render.
+                poster={stillSrc ? null : (
                   <div
                     className="absolute inset-0 grid place-items-center [transform-style:preserve-3d]"
                     style={{ transform: `rotateY(${tilt.x * 22}deg) rotateX(${tilt.y * -14}deg)` }}
@@ -491,7 +532,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       <div className="mt-[30px] h-[26px] w-[170px] rounded-full bg-[rgba(2,4,10,.6)] blur-[18px] lg:w-[220px]" />
                     </div>
                   </div>
-                }
+                )}
               />
 
               {/* Safety class · GWP, quiet in the corner opposite the viewer's "3D" badge. */}
@@ -523,7 +564,12 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     {/* Saves the selected size: switching size switches which row the heart reflects. */}
                     <FavoriteButton productId={product.id} productName={`${product.name} · ${packOf(product)}`} size="md" />
                   </div>
-                  <h1 className="m-0 mt-2 text-balance text-[31px] font-semibold leading-[1.08] tracking-[-.045em] max-md:mt-1 max-md:text-[24px]">{keepUnits(product.name)}</h1>
+                  {/* "Kältemittel R-134a 12 kg": the search term the ads buy, with the
+                      generic word set small so the mark and size stay the headline. */}
+                  <h1 className="m-0 mt-2 text-balance text-[31px] font-semibold leading-[1.08] tracking-[-.045em] max-md:mt-1 max-md:text-[24px]" data-pdp-h1>
+                    <span className="text-[17px] font-medium tracking-[-.02em] text-slate-500 max-md:text-[14px] dark:text-ink-muted">{t("h1Kind")}</span>{" "}
+                    {keepUnits(product.name)} <span className="whitespace-nowrap">{sizeText}</span>
+                  </h1>
 
                   <p className="m-0 mt-3 text-[13.5px] leading-[1.6] text-slate-600 max-md:mt-1.5 max-md:line-clamp-2 max-md:text-[13px] max-md:leading-[1.5] dark:text-ink-muted">
                     {t(`blurb_${product.category}`)}
@@ -726,7 +772,10 @@ export default function ProductDetail({ product: initialProduct, related, varian
                   )}
                   <p className="m-0 mt-3 text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-pdp-vat-note>
                     {product.taxInclusive ? t("priceVatNoteZero") : t("priceVatNote")}
-                    {product.cylinderDeposit > 0 && <> {t("depositLabel")}: {t("depositNote")}.</>}
+                    {product.cylinderDeposit > 0 && <> {t("depositLabel")}: {t("depositNote")}.</>}{" "}
+                    <Link href="/shipping" className="font-medium text-blue-700 underline-offset-2 hover:underline dark:text-blue-400" data-shipping-terms-link>
+                      {t("shippingTermsLink")}
+                    </Link>
                   </p>
 
                   {/* Outside the availability branch on purpose: an admin must be
@@ -836,7 +885,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
             </div>
           </div>
 
-          {/* ── bento: specs 5 / docs 4 / handling 3 ── */}
+          {/* ── bento: specs full width / docs 7 / handling 5 ── */}
           {/* Equal heights: the row stretches and each card is a column whose
               last element is pushed to the bottom, so no card leaves a hole. */}
           <div className="mt-[22px] grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12" data-pdp-bento>
@@ -844,26 +893,26 @@ export default function ProductDetail({ product: initialProduct, related, varian
               initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
-              className="relative flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 lg:col-span-5 dark:border-white/5 dark:bg-surface/60"
+              className="relative flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 lg:col-span-12 dark:border-white/5 dark:bg-surface/60"
               data-pdp-section="specs"
             >
               <h2 className="m-0 mb-5 text-[12.5px] font-semibold tracking-[.09em] text-slate-500 dark:text-ink-muted">{t("specsTitle")}</h2>
-              <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-[11px]">
+              <dl className="m-0 grid flex-1 grid-cols-2 gap-[11px] sm:grid-cols-3 lg:auto-rows-fr lg:grid-cols-4" data-pdp-specs>
                 {specs.map((spec) => (
                   <div key={spec.label} className="flex min-w-0 flex-col justify-center rounded-2xl border border-slate-900/[.07] bg-slate-100 px-4 py-[13px] dark:border-hairline dark:bg-surface-3">
-                    <div className="mb-[6px] text-[10px] font-medium tracking-[.07em] text-slate-500 dark:text-ink-muted">{spec.label}</div>
+                    <dt className="mb-[6px] text-[10px] font-medium tracking-[.07em] text-slate-500 dark:text-ink-muted">{spec.label}</dt>
                     {/* Wraps instead of truncating: "Балони з холодоагентом" is longer in most locales. */}
-                    <div className="text-[14.5px] font-semibold leading-[1.3] tracking-[-.025em] [overflow-wrap:anywhere]">{spec.value}</div>
+                    <dd className="m-0 text-[14.5px] font-semibold leading-[1.3] tracking-[-.025em] [overflow-wrap:anywhere]">{spec.value}</dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
-              className="relative flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 lg:col-span-4 dark:border-white/5 dark:bg-surface/60"
+              className="relative flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 lg:col-span-7 dark:border-white/5 dark:bg-surface/60"
               data-pdp-section="docs"
             >
               <h2 className="m-0 mb-5 text-[12.5px] font-semibold tracking-[.09em] text-slate-500 dark:text-ink-muted">{t("docsTitle")}</h2>
@@ -924,7 +973,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
               initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.19 }}
-              className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-[#0b1020] p-[26px] shadow-[0_40px_80px_-46px_rgba(11,16,32,.9)] max-sm:rounded-[22px] max-sm:p-5 lg:col-span-3"
+              className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-[#0b1020] p-[26px] shadow-[0_40px_80px_-46px_rgba(11,16,32,.9)] max-sm:rounded-[22px] max-sm:p-5 lg:col-span-5"
               data-pdp-section="handling"
               data-handling={handling.key}
             >
@@ -952,6 +1001,30 @@ export default function ProductDetail({ product: initialProduct, related, varian
               </div>
             </motion.div>
           </div>
+
+          {/* ── FAQ: the questions that stall a B2B order (ADR, deposit, VAT,
+              F-Gas, dispatch, documents). Built by lib/pdpContent — the route
+              renders the same items as FAQPage JSON-LD, so the two can't drift.
+              Native <details>: works without JS and every answer is in the HTML. ── */}
+          <section className="mt-[22px] rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 dark:border-white/5 dark:bg-surface/60" data-pdp-faq aria-labelledby="pdp-faq-title">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
+              <h2 id="pdp-faq-title" className="m-0 text-[19px] font-semibold tracking-[-.035em]">{t("faqTitle")}</h2>
+              <Link href="/shipping" className="text-[12.5px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-pdp-faq-more>
+                {t("faqMore")} →
+              </Link>
+            </div>
+            <div className="divide-y divide-slate-900/[.07] border-t border-slate-900/[.07] dark:divide-hairline dark:border-hairline">
+              {faq.map((item) => (
+                <details key={item.id} className="group" data-faq={item.id}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[14.5px] font-semibold leading-[1.35] tracking-[-.02em] [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0">{item.q}</span>
+                    <ChevronDown size={16} strokeWidth={2} className="flex-none text-slate-400 transition-transform duration-200 group-open:rotate-180 dark:text-ink-muted" aria-hidden />
+                  </summary>
+                  <p className="m-0 max-w-[78ch] pb-4 text-[13.5px] leading-[1.65] text-slate-600 dark:text-slate-300">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
 
           {/* ── frequently bought together rail ── */}
           <div className="mt-16">
@@ -1072,7 +1145,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
               })}
             </div>
           </div>
-        </motion.main>
+        </main>
       </div>
 
       </div>

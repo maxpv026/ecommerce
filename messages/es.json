@@ -265,7 +265,8 @@
     "badgeAdr": "Logística ADR",
     "badgePurity": "Pureza ≥ 99,9 %",
     "devCredit": "Desarrollo: {name}",
-    "cookieSettings": "Configuración de cookies"
+    "cookieSettings": "Configuración de cookies",
+    "linkPrivacy": "Privacidad"
   },
   "Pdp": {
     "addToCart": "Añadir al carrito",
@@ -323,7 +324,7 @@
     "headEmpty": "Aún no hay nada",
     "sublineEmpty": "Añade una botella y la auditoría de cumplimiento está a un clic.",
     "sublineCount": "{count, plural, one {# artículo} other {# artículos}} · listo para una auditoría F-Gas instantánea",
-    "emptyBody": "Explora refrigerantes sellados de fábrica, mezclas y equipos — cada pedido incluye su certificado de análisis.",
+    "emptyBody": "Descubre refrigerantes y mezclas sellados de fábrica — certificado de análisis del lote bajo petición.",
     "exploreProducts": "Explorar productos",
     "suggestKicker": "ADICIONES SUGERIDAS POR IA",
     "dismiss": "Descartar",
@@ -343,11 +344,11 @@
     "auditUnavailable": "El servicio de auditoría no está disponible ahora — inténtalo en breve.",
     "clearCart": "Vaciar carrito",
     "freightAdr": "Transporte (ADR)",
-    "assuranceCoa": "Certificado de análisis trazable por lote",
-    "assuranceFreight": "Transporte asegurado conforme ADR",
+    "assuranceCoa": "FDS y CoA bajo solicitud",
+    "assuranceFreight": "Entrega conforme a ADR",
     "assuranceFgas": "Certificado F-Gas verificado al pagar",
     "itemCountShort": "{count, plural, one {# artículo} other {# artículos}}",
-    "emptyBodyShort": "Cada pedido incluye el certificado de análisis de su lote.",
+    "emptyBodyShort": "Certificado de análisis del lote bajo petición.",
     "swipeHint": "Desliza una tarjeta a la izquierda para quitarla",
     "recKicker": "COMPLEMENTOS RECOMENDADOS POR IA",
     "auditKickerShort": "AUDITORÍA IA DE CUMPLIMIENTO",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# artículo} many {# artículos} other {# artículos}}",
     "metaNetKg": "{kg} neto",
     "depositUnitsShort": "{count, plural, one {# cilindro} many {# cilindros} other {# cilindros}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Asegurado ADR",
+    "trustCoa": "FDS y CoA bajo solicitud",
+    "trustAdr": "Entrega conforme a ADR",
     "trustFgas": "UE 2024/573",
     "cartQuoteOnlyBody": "{items}: ya no hay stock — solo bajo pedido ({days}+ días). Solicite presupuesto y elimínelo para finalizar la compra.",
     "lineStockLimit": "Solo {count} en stock",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "LISTA DE PRODUCTOS",
     "title": "Refrigerantes y equipos",
-    "subtitle": "Cada botella se envía con certificado de análisis por lote y transporte conforme ADR.",
+    "subtitle": "Cada botella se envía como mercancía peligrosa ADR — certificado de análisis del lote bajo petición.",
     "filters": "FILTROS",
     "reset": "Restablecer",
     "groupCategory": "CATEGORÍA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Reducir cantidad",
     "qtyInc": "Aumentar cantidad",
     "addedToCart": "Añadido al carrito",
-    "blurb_cylinders": "Sellada de fábrica, certificada AHRI-700 y trazable por lote — se envía con el certificado de análisis del lote.",
-    "blurb_blends": "Mezcla según especificación con certificado de análisis por lote, preparada y sellada en laboratorio.",
+    "blurb_cylinders": "Botella de refrigerante sellada de fábrica — certificado de análisis (CoA) del lote bajo petición.",
+    "blurb_blends": "Mezcla de refrigerantes en botella sellada — certificado de análisis (CoA) del lote bajo petición.",
     "blurb_equipment": "Equipo HVAC profesional, calibrado y listo para A2L desde el primer uso.",
     "blurb_recovery": "Equipos de recuperación y servicio de retirada de refrigerante al final de su vida, con documentación F-Gas completa.",
     "aiTitle": "Pregunta a la IA: ¿encaja en mi sistema?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "cilindro",
     "container_Drum": "tambor",
     "container_Isotank": "isotank",
-    "container_Can": "lata"
+    "container_Can": "lata",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Buscar",
@@ -3413,7 +3415,16 @@
     "title": "Cookies",
     "body": "Usamos cookies analíticas y publicitarias ({providers}) solo con su consentimiento. Las cookies necesarias mantienen la tienda y su sesión en funcionamiento.",
     "accept": "Aceptar todas",
-    "necessary": "Solo necesarias"
+    "necessary": "Solo necesarias",
+    "customize": "Personalizar",
+    "save": "Guardar selección",
+    "privacyLink": "Política de privacidad",
+    "necessaryLabel": "Necesarias",
+    "necessaryDesc": "Inicio de sesión, carrito, idioma y seguridad. Siempre activas.",
+    "analyticsLabel": "Analítica",
+    "analyticsDesc": "Medición del uso para mejorar la tienda ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Medición de nuestros anuncios y sus conversiones ({providers})."
   },
   "QuoteRequest": {
     "title": "Solicitar presupuesto B2B",

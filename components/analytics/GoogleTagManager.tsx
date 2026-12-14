@@ -1,6 +1,6 @@
 import Script from "next/script";
-// The key the cookie banner (components/analytics/CookieConsent) writes: "granted" | "denied".
-import { CONSENT_STORAGE_KEY } from "@/lib/consent";
+// The stored banner choice (components/analytics/CookieConsent): {analytics, marketing}, legacy key included.
+import { INLINE_READ_CONSENT } from "@/lib/consent";
 import { ADS_TAG_ID } from "@/lib/adsConversions";
 import { GA4_ID } from "@/lib/analytics";
 import { CONSENT_TAGS_INIT, hasConsentTags } from "@/lib/consentTags";
@@ -46,8 +46,10 @@ export const gtmEnabled = () => process.env.VERCEL_ENV === "production" || proce
  * component effect and long before gtm.js — so window.gtag exists for every
  * caller (the purchase/conversion tracker included) and the Consent Mode
  * defaults are in the dataLayer ahead of the container. A visitor who
- * already accepted gets the "update" right here too, so tags on the first
- * page view already run with consent instead of waiting for React.
+ * already chose gets the "update" right here too — analytics_storage from
+ * their Analytics choice, ad_storage / ad_user_data / ad_personalization from
+ * Marketing — so tags on the first page view already run with it instead of
+ * waiting for React.
  */
 const INIT = `
 window.dataLayer = window.dataLayer || [];
@@ -62,11 +64,12 @@ gtag('consent', 'default', {
   security_storage: 'granted',
   wait_for_update: 500
 });
-try {
-  if (localStorage.getItem('${CONSENT_STORAGE_KEY}') === 'granted') {
-    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
-  }
-} catch (e) {}
+(function () {
+  var c = ${INLINE_READ_CONSENT};
+  if (!c) return;
+  var ads = c.marketing ? 'granted' : 'denied';
+  gtag('consent', 'update', { analytics_storage: c.analytics ? 'granted' : 'denied', ad_storage: ads, ad_user_data: ads, ad_personalization: ads });
+})();
 gtag('js', new Date());
 gtag('config', '${ADS_TAG_ID}');${GA4_ID ? `
 gtag('config', '${GA4_ID}');` : ""}
@@ -81,8 +84,8 @@ export function GoogleTagInit() {
 
 /**
  * Meta Pixel + Microsoft Clarity loader (lib/consentTags), right after the
- * Google bootstrap. Nothing at all unless an id is set; the tags themselves
- * load only once the visitor has accepted cookies.
+ * Google bootstrap. Nothing at all unless an id is set; Clarity loads only
+ * with Analytics consent, Meta only with Marketing consent.
  */
 export function ConsentTagsInit() {
   if (!gtmEnabled() || !hasConsentTags()) return null;

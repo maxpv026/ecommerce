@@ -265,7 +265,8 @@
     "badgeAdr": "ADR-logistiikka",
     "badgePurity": "Puhtaus ≥ 99,9 %",
     "devCredit": "Kehitys: {name}",
-    "cookieSettings": "Evästeasetukset"
+    "cookieSettings": "Evästeasetukset",
+    "linkPrivacy": "Tietosuoja"
   },
   "Pdp": {
     "addToCart": "Lisää ostoskoriin",
@@ -323,7 +324,7 @@
     "headEmpty": "Täällä ei ole vielä mitään",
     "sublineEmpty": "Lisää pullo — vaatimustenmukaisuustarkastus on yhden napsautuksen päässä.",
     "sublineCount": "{count, plural, one {# tuote} other {# tuotetta}} · valmis välittömään F-kaasutarkastukseen",
-    "emptyBody": "Selaa tehdassinetöityjä kylmäaineita, seoksia ja laitteita — jokainen tilaus toimitetaan analyysitodistuksen kera.",
+    "emptyBody": "Selaa tehdassinetöityjä kylmäaineita ja seoksia — erän analyysitodistus pyynnöstä.",
     "exploreProducts": "Selaa tuotteita",
     "suggestKicker": "AI:N EHDOTTAMAT LISÄYKSET",
     "dismiss": "Hylkää",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Tarkastuspalvelu ei ole juuri nyt käytettävissä — yritä pian uudelleen.",
     "clearCart": "Tyhjennä kori",
     "freightAdr": "Rahti (ADR)",
-    "assuranceCoa": "Eräkohtaisesti jäljitettävä analyysitodistus",
-    "assuranceFreight": "ADR-yhteensopiva vakuutettu rahti",
+    "assuranceCoa": "Käyttöturvallisuustiedote ja CoA pyynnöstä",
+    "assuranceFreight": "ADR-säännösten mukainen toimitus",
     "assuranceFgas": "F-kaasutodistus varmennetaan kassalla",
     "itemCountShort": "{count, plural, one {# tuote} other {# tuotetta}}",
-    "emptyBodyShort": "Jokainen tilaus toimitetaan erän analyysitodistuksen kera.",
+    "emptyBodyShort": "Erän analyysitodistus pyynnöstä.",
     "swipeHint": "Poista kortti pyyhkäisemällä vasemmalle",
     "recKicker": "AI:N SUOSITTELEMAT LISÄT",
     "auditKickerShort": "AI-VAATIMUSTENMUKAISUUSTARKASTUS",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# tuote} other {# tuotetta}}",
     "metaNetKg": "{kg} netto",
     "depositUnitsShort": "{count, plural, one {# pullo} other {# pulloa}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR-vakuutettu",
+    "trustCoa": "Käyttöturvallisuustiedote ja CoA pyynnöstä",
+    "trustAdr": "ADR-säännösten mukainen toimitus",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: ei enää varastossa — vain tilaustuotteena ({days}+ päivää). Pyydä tarjous ja poista tuote siirtyäksesi kassalle.",
     "lineStockLimit": "Varastossa vain {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "TUOTELUETTELO",
     "title": "Kylmäaineet & laitteet",
-    "subtitle": "Jokainen pullo toimitetaan eräkohtaisella analyysitodistuksella ja ADR-yhteensopivalla rahdilla.",
+    "subtitle": "Jokainen pullo lähetetään ADR-vaarallisena aineena — erän analyysitodistus pyynnöstä.",
     "filters": "SUODATTIMET",
     "reset": "Nollaa",
     "groupCategory": "KATEGORIA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Vähennä määrää",
     "qtyInc": "Lisää määrää",
     "addedToCart": "Lisätty ostoskoriin",
-    "blurb_cylinders": "Tehdassinetöity, AHRI-700-sertifioitu ja eräkohtaisesti jäljitettävä — mukana erän analyysitodistus.",
-    "blurb_blends": "Spesifikaation mukainen seos, jossa analyysitodistus erittäin — sekoitettu ja sinetöity laboratoriossamme.",
+    "blurb_cylinders": "Tehdassinetöity kylmäainepullo — erän analyysitodistus (CoA) pyynnöstä.",
+    "blurb_blends": "Kylmäaineseos sinetöidyssä pullossa — erän analyysitodistus (CoA) pyynnöstä.",
     "blurb_equipment": "Ammattitason HVAC-huoltolaitteet, kalibroituina ja A2L-valmiina.",
     "blurb_recovery": "Talteenottolaitteet ja käytöstä poistetun kylmäaineen vastaanottopalvelu, täysin F-kaasudokumentoitu.",
     "aiTitle": "Kysy AI:lta: sopiiko tämä järjestelmääni?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "pullo",
     "container_Drum": "tynnyri",
     "container_Isotank": "Isotank",
-    "container_Can": "purkki"
+    "container_Can": "purkki",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Haku",
@@ -3413,7 +3415,16 @@
     "title": "Evästeet",
     "body": "Käytämme analytiikka- ja mainosevästeitä ({providers}) vain suostumuksellasi. Välttämättömät evästeet pitävät kaupan ja kirjautumisen toiminnassa.",
     "accept": "Hyväksy kaikki",
-    "necessary": "Vain välttämättömät"
+    "necessary": "Vain välttämättömät",
+    "customize": "Mukauta",
+    "save": "Tallenna valinnat",
+    "privacyLink": "Tietosuojaseloste",
+    "necessaryLabel": "Välttämättömät",
+    "necessaryDesc": "Kirjautuminen, ostoskori, kieli ja tietoturva. Aina käytössä.",
+    "analyticsLabel": "Analytiikka",
+    "analyticsDesc": "Käytön mittaus kaupan parantamiseksi ({providers}).",
+    "marketingLabel": "Markkinointi",
+    "marketingDesc": "Mainostemme ja niiden konversioiden mittaus ({providers})."
   },
   "QuoteRequest": {
     "title": "Pyydä B2B-tarjous",

@@ -265,7 +265,8 @@
     "badgeAdr": "Logistică ADR",
     "badgePurity": "Puritate ≥ 99,9 %",
     "devCredit": "Dezvoltare: {name}",
-    "cookieSettings": "Setări cookie-uri"
+    "cookieSettings": "Setări cookie-uri",
+    "linkPrivacy": "Confidențialitate"
   },
   "Pdp": {
     "addToCart": "Adaugă în coș",
@@ -323,7 +324,7 @@
     "headEmpty": "Încă nimic aici",
     "sublineEmpty": "Adăugați o butelie — auditul de conformitate e la un clic distanță.",
     "sublineCount": "{count, plural, one {# articol} few {# articole} other {# de articole}} · gata pentru un audit F-Gas instantaneu",
-    "emptyBody": "Răsfoiți agenți frigorifici sigilați din fabrică, amestecuri și echipamente — fiecare comandă pleacă cu certificatul de analiză.",
+    "emptyBody": "Descoperă agenți frigorifici și amestecuri sigilate din fabrică — certificat de analiză al lotului la cerere.",
     "exploreProducts": "Explorează produsele",
     "suggestKicker": "ADĂUGIRI SUGERATE DE AI",
     "dismiss": "Renunță",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Serviciul de audit este momentan indisponibil — încercați în curând.",
     "clearCart": "Golește coșul",
     "freightAdr": "Transport (ADR)",
-    "assuranceCoa": "Certificat de analiză trasabil pe lot",
-    "assuranceFreight": "Transport asigurat conform ADR",
+    "assuranceCoa": "FDS și CoA la cerere",
+    "assuranceFreight": "Livrare conformă ADR",
     "assuranceFgas": "Certificat F-Gas verificat la plată",
     "itemCountShort": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
-    "emptyBodyShort": "Fiecare comandă pleacă cu certificatul de analiză al lotului său.",
+    "emptyBodyShort": "Certificat de analiză al lotului la cerere.",
     "swipeHint": "Glisați un card la stânga pentru a-l elimina",
     "recKicker": "EXTRA RECOMANDATE DE AI",
     "auditKickerShort": "AUDIT AI DE CONFORMITATE",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
     "metaNetKg": "{kg} net",
     "depositUnitsShort": "{count, plural, one {# butelie} few {# butelii} other {# de butelii}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "Asigurat ADR",
+    "trustCoa": "FDS și CoA la cerere",
+    "trustAdr": "Livrare conformă ADR",
     "trustFgas": "UE 2024/573",
     "cartQuoteOnlyBody": "{items}: nu mai este în stoc — doar la comandă ({days}+ zile). Cereți o ofertă și eliminați produsul pentru a finaliza comanda.",
     "lineStockLimit": "Doar {count} în stoc",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "LISTA DE PRODUSE",
     "title": "Agenți frigorifici și echipamente",
-    "subtitle": "Fiecare butelie e livrată cu certificat de analiză pe lot și transport conform ADR.",
+    "subtitle": "Fiecare butelie este expediată ca marfă periculoasă ADR — certificat de analiză al lotului la cerere.",
     "filters": "FILTRE",
     "reset": "Resetează",
     "groupCategory": "CATEGORIE",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Scade cantitatea",
     "qtyInc": "Crește cantitatea",
     "addedToCart": "Adăugat în coș",
-    "blurb_cylinders": "Sigilată din fabrică, certificată AHRI-700 și trasabilă pe lot — livrată cu certificatul de analiză al lotului.",
-    "blurb_blends": "Amestec conform specificației cu certificat de analiză pe lot, preparat și sigilat în laboratorul nostru.",
+    "blurb_cylinders": "Butelie de agent frigorific sigilată din fabrică — certificat de analiză (CoA) al lotului la cerere.",
+    "blurb_blends": "Amestec de agenți frigorifici în butelie sigilată — certificat de analiză (CoA) al lotului la cerere.",
     "blurb_equipment": "Echipament HVAC profesional, calibrat și pregătit pentru A2L.",
     "blurb_recovery": "Echipament de recuperare și serviciu de preluare a agentului la sfârșitul vieții, complet documentat F-Gas.",
     "aiTitle": "Întreabă AI: se potrivește sistemului meu?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "butelie",
     "container_Drum": "drum",
     "container_Isotank": "isotank",
-    "container_Can": "cutie"
+    "container_Can": "cutie",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Caută",
@@ -3413,7 +3415,16 @@
     "title": "Cookie-uri",
     "body": "Folosim cookie-uri de analiză și publicitate ({providers}) doar cu acordul dvs. Cookie-urile necesare mențin funcționarea magazinului și a autentificării.",
     "accept": "Acceptă toate",
-    "necessary": "Doar necesare"
+    "necessary": "Doar necesare",
+    "customize": "Personalizează",
+    "save": "Salvează opțiunile",
+    "privacyLink": "Politica de confidențialitate",
+    "necessaryLabel": "Necesare",
+    "necessaryDesc": "Autentificare, coș, limbă și securitate. Mereu active.",
+    "analyticsLabel": "Analiză",
+    "analyticsDesc": "Măsurarea utilizării pentru îmbunătățirea magazinului ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Măsurarea reclamelor noastre și a conversiilor lor ({providers})."
   },
   "QuoteRequest": {
     "title": "Cerere de ofertă B2B",

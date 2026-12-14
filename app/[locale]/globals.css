@@ -541,3 +541,11 @@ body {
   --hv-grid: rgba(255, 255, 255, 0.08);
   --hv-axis: #94a3b8;
 }
+
+/* Product page stage: the server-rendered still (ProductDetail, [data-stage-still])
+   holds the stage until the 3D viewer has a model on it — data-model-shown is the
+   .glb on stage ("/r134a-12.glb"), empty until the first one renders. A model that
+   fails to load leaves it empty, so the still stays as the fallback. */
+[data-stage]:has([data-model-shown^="/"]) [data-stage-still] {
+  display: none;
+}

@@ -265,7 +265,8 @@
     "badgeAdr": "ADR-logistika",
     "badgePurity": "Puhtus ≥ 99,9%",
     "devCredit": "Arendus: {name}",
-    "cookieSettings": "Küpsiste seaded"
+    "cookieSettings": "Küpsiste seaded",
+    "linkPrivacy": "Privaatsus"
   },
   "Pdp": {
     "addToCart": "Lisa ostukorvi",
@@ -323,7 +324,7 @@
     "headEmpty": "Siin pole veel midagi",
     "sublineEmpty": "Lisage balloon — vastavuskontroll on ühe klõpsu kaugusel.",
     "sublineCount": "{count, plural, one {# toode} other {# toodet}} · valmis koheseks F-gaasi auditiks",
-    "emptyBody": "Sirvige tehases pitseeritud külmaaineid, segusid ja seadmeid — iga tellimus saadetakse analüüsisertifikaadiga.",
+    "emptyBody": "Vaata tehases plommitud külmaaineid ja segusid — partii analüüsisertifikaat nõudmisel.",
     "exploreProducts": "Avasta tooteid",
     "suggestKicker": "AI SOOVITATUD LISAD",
     "dismiss": "Peida",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Auditeenus pole hetkel saadaval — proovige peagi uuesti.",
     "clearCart": "Tühjenda ostukorv",
     "freightAdr": "Vedu (ADR)",
-    "assuranceCoa": "Partii kaupa jälgitav analüüsisertifikaat",
-    "assuranceFreight": "ADR-nõuetele vastav kindlustatud vedu",
+    "assuranceCoa": "Ohutuskaart ja CoA nõudmisel",
+    "assuranceFreight": "ADR-nõuetele vastav tarne",
     "assuranceFgas": "F-gaasi sertifikaat kontrollitakse maksmisel",
     "itemCountShort": "{count, plural, one {# toode} other {# toodet}}",
-    "emptyBodyShort": "Iga tellimus saadetakse oma partii analüüsisertifikaadiga.",
+    "emptyBodyShort": "Partii analüüsisertifikaat nõudmisel.",
     "swipeHint": "Eemaldamiseks libistage kaarti vasakule",
     "recKicker": "AI SOOVITATUD LISAD",
     "auditKickerShort": "AI VASTAVUSAUDIT",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# ese} other {# eset}}",
     "metaNetKg": "{kg} neto",
     "depositUnitsShort": "{count, plural, one {# balloon} other {# balloonit}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR kindlustatud",
+    "trustCoa": "Ohutuskaart ja CoA nõudmisel",
+    "trustAdr": "ADR-nõuetele vastav tarne",
     "trustFgas": "EL 2024/573",
     "cartQuoteOnlyBody": "{items}: enam laos pole — ainult tellimisel ({days}+ päeva). Küsi pakkumist ja eemalda toode, et kassasse minna.",
     "lineStockLimit": "Laos ainult {count}",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "TOOTENIMEKIRI",
     "title": "Külmaained ja seadmed",
-    "subtitle": "Iga balloon tarnitakse partiipõhise analüüsisertifikaadi ja ADR-nõuetele vastava veoga.",
+    "subtitle": "Iga balloon saadetakse ADR-ohtliku veosena — partii analüüsisertifikaat nõudmisel.",
     "filters": "FILTRID",
     "reset": "Lähtesta",
     "groupCategory": "KATEGOORIA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Vähenda kogust",
     "qtyInc": "Suurenda kogust",
     "addedToCart": "Lisatud ostukorvi",
-    "blurb_cylinders": "Tehases pitseeritud, AHRI-700 sertifikaadiga ja partii kaupa jälgitav — kaasas partii analüüsisertifikaat.",
-    "blurb_blends": "Spetsifikatsiooni järgi segu, analüüsisertifikaat iga partii kohta — segatud ja pitseeritud meie laboris.",
+    "blurb_cylinders": "Tehases plommitud külmaaine balloon — partii analüüsisertifikaat (CoA) nõudmisel.",
+    "blurb_blends": "Külmaainete segu plommitud balloonis — partii analüüsisertifikaat (CoA) nõudmisel.",
     "blurb_equipment": "Professionaalne HVAC hooldusvarustus, kalibreeritud ja kohe A2L-valmis.",
     "blurb_recovery": "Kogumisseadmed ja kasutuselt kõrvaldatud külmaaine vastuvõtuteenus, täielikult F-gaasi dokumenteeritud.",
     "aiTitle": "Küsi AI-lt: kas sobib minu süsteemiga?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "ballon",
     "container_Drum": "trummel",
     "container_Isotank": "isotank",
-    "container_Can": "purk"
+    "container_Can": "purk",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Otsi",
@@ -3413,7 +3415,16 @@
     "title": "Küpsised",
     "body": "Kasutame analüüsi- ja reklaamiküpsiseid ({providers}) ainult teie nõusolekul. Vajalikud küpsised hoiavad poe ja sisselogimise töös.",
     "accept": "Nõustu kõigiga",
-    "necessary": "Ainult vajalikud"
+    "necessary": "Ainult vajalikud",
+    "customize": "Kohanda",
+    "save": "Salvesta valik",
+    "privacyLink": "Privaatsuspoliitika",
+    "necessaryLabel": "Vajalikud",
+    "necessaryDesc": "Sisselogimine, ostukorv, keel ja turvalisus. Alati sees.",
+    "analyticsLabel": "Analüütika",
+    "analyticsDesc": "Kasutuse mõõtmine poe parandamiseks ({providers}).",
+    "marketingLabel": "Turundus",
+    "marketingDesc": "Meie reklaamide ja nende konversioonide mõõtmine ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B-hinnapakkumise päring",

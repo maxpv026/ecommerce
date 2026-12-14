@@ -42,6 +42,9 @@ export const SERVER_ONLY_NAMESPACES = [
   "Trust",
   "Home",
   "AboutPage", // app/[locale]/about is a server component
+  "LegalNotice", // app/[locale]/legal/impressum (server)
+  "ShippingPage", // app/[locale]/shipping (server)
+  "PrivacyPage", // app/[locale]/legal/privacy (server)
 ] as const;
 
 /**

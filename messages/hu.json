@@ -265,7 +265,8 @@
     "badgeAdr": "ADR logisztika",
     "badgePurity": "Tisztaság ≥ 99,9%",
     "devCredit": "Fejlesztés: {name}",
-    "cookieSettings": "Sütibeállítások"
+    "cookieSettings": "Sütibeállítások",
+    "linkPrivacy": "Adatvédelem"
   },
   "Pdp": {
     "addToCart": "Kosárba",
@@ -323,7 +324,7 @@
     "headEmpty": "Még nincs itt semmi",
     "sublineEmpty": "Adjon hozzá egy palackot — a megfelelőségi audit egy kattintás.",
     "sublineCount": "{count, plural, one {# tétel} other {# tétel}} · készen áll az azonnali F-gáz auditra",
-    "emptyBody": "Böngésszen gyárilag zárt hűtőközegeket, keverékeket és felszerelést — minden rendelés analízis-tanúsítvánnyal érkezik.",
+    "emptyBody": "Böngésszen a gyárilag lezárt hűtőközegek és keverékek között — a tétel analitikai bizonylata kérésre.",
     "exploreProducts": "Termékek felfedezése",
     "suggestKicker": "AI ÁLTAL JAVASOLT KIEGÉSZÍTŐK",
     "dismiss": "Elvetés",
@@ -343,11 +344,11 @@
     "auditUnavailable": "Az auditszolgáltatás jelenleg nem érhető el — próbálja újra hamarosan.",
     "clearCart": "Kosár ürítése",
     "freightAdr": "Fuvar (ADR)",
-    "assuranceCoa": "Tételszinten követhető analízis-tanúsítvány",
-    "assuranceFreight": "ADR-konform biztosított fuvar",
+    "assuranceCoa": "Biztonsági adatlap és CoA kérésre",
+    "assuranceFreight": "ADR-előírásoknak megfelelő szállítás",
     "assuranceFgas": "F-gáz tanúsítvány ellenőrzése fizetéskor",
     "itemCountShort": "{count, plural, one {# tétel} other {# tétel}}",
-    "emptyBodyShort": "Minden rendelés a tétele analízis-tanúsítványával érkezik.",
+    "emptyBodyShort": "A tétel analitikai bizonylata kérésre.",
     "swipeHint": "Húzza a kártyát balra az eltávolításhoz",
     "recKicker": "AI ÁLTAL AJÁNLOTT KIEGÉSZÍTŐK",
     "auditKickerShort": "AI MEGFELELŐSÉGI AUDIT",
@@ -383,8 +384,8 @@
     "metaItems": "{count, plural, one {# tétel} other {# tétel}}",
     "metaNetKg": "{kg} nettó",
     "depositUnitsShort": "{count, plural, one {# palack} other {# palack}}",
-    "trustCoa": "AHRI-700 CoA",
-    "trustAdr": "ADR biztosított",
+    "trustCoa": "Biztonsági adatlap és CoA kérésre",
+    "trustAdr": "ADR-előírásoknak megfelelő szállítás",
     "trustFgas": "EU 2024/573",
     "cartQuoteOnlyBody": "{items}: már nincs raktáron — csak rendelésre ({days}+ nap). Kérjen árajánlatot, és távolítsa el a tételt a fizetéshez.",
     "lineStockLimit": "Csak {count} db raktáron",
@@ -877,7 +878,7 @@
   "Products": {
     "eyebrow": "TERMÉKLISTA",
     "title": "Hűtőközegek és felszerelés",
-    "subtitle": "Minden palack tételspecifikus analízis-tanúsítvánnyal és ADR-konform fuvarral érkezik.",
+    "subtitle": "Minden palackot ADR veszélyes áruként szállítunk — a tétel analitikai bizonylata kérésre.",
     "filters": "SZŰRŐK",
     "reset": "Alaphelyzet",
     "groupCategory": "KATEGÓRIA",
@@ -1032,8 +1033,8 @@
     "qtyDec": "Mennyiség csökkentése",
     "qtyInc": "Mennyiség növelése",
     "addedToCart": "Kosárba téve",
-    "blurb_cylinders": "Gyárilag zárt, AHRI-700 tanúsítvánnyal és tételszintű nyomon követéssel — a tétel analízis-tanúsítványával szállítjuk.",
-    "blurb_blends": "Specifikáció szerinti keverék tételenkénti analízis-tanúsítvánnyal, laborunkban keverve és zárva.",
+    "blurb_cylinders": "Gyárilag lezárt hűtőközeg-palack — a tétel analitikai bizonylata (CoA) kérésre.",
+    "blurb_blends": "Hűtőközeg-keverék lezárt palackban — a tétel analitikai bizonylata (CoA) kérésre.",
     "blurb_equipment": "Professzionális HVAC szervizfelszerelés, kalibrálva és azonnal A2L-kész.",
     "blurb_recovery": "Visszanyerő eszközök és visszavételi szolgáltatás elhasznált hűtőközeghez, teljes F-Gas dokumentációval.",
     "aiTitle": "Kérdezd az AI-t: illik a rendszeremhez?",
@@ -3245,7 +3246,8 @@
     "container_Cylinder": "palack",
     "container_Drum": "dob",
     "container_Isotank": "isotank",
-    "container_Can": "fém doboz"
+    "container_Can": "fém doboz",
+    "weight": "{kg} kg"
   },
   "SearchPage": {
     "title": "Keresés",
@@ -3413,7 +3415,16 @@
     "title": "Sütik",
     "body": "Analitikai és hirdetési sütiket ({providers}) csak az Ön hozzájárulásával használunk. A szükséges sütik a bolt és a bejelentkezés működéséhez kellenek.",
     "accept": "Összes elfogadása",
-    "necessary": "Csak a szükségesek"
+    "necessary": "Csak a szükségesek",
+    "customize": "Testreszabás",
+    "save": "Választás mentése",
+    "privacyLink": "Adatvédelmi tájékoztató",
+    "necessaryLabel": "Szükséges",
+    "necessaryDesc": "Bejelentkezés, kosár, nyelv és biztonság. Mindig bekapcsolva.",
+    "analyticsLabel": "Statisztika",
+    "analyticsDesc": "Használatmérés a webshop fejlesztéséhez ({providers}).",
+    "marketingLabel": "Marketing",
+    "marketingDesc": "Hirdetéseink és konverzióik mérése ({providers})."
   },
   "QuoteRequest": {
     "title": "B2B árajánlatkérés",
