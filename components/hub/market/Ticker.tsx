@@ -43,11 +43,11 @@ export default function Ticker({ index, history, selected, onSelect }: { index: 
             aria-selected={on}
             onClick={() => onSelect(g.mark)}
             data-hub-ticker-gas={g.mark}
-            className={`flex flex-none items-baseline gap-2 rounded-full border px-3.5 py-2 text-left transition-colors max-sm:min-w-0 max-sm:flex-wrap max-sm:justify-between max-sm:gap-y-0.5 max-sm:rounded-[18px] max-sm:px-3 ${
+            className={`flex flex-none items-baseline gap-2 rounded-full border px-3.5 py-2 text-left transition-colors max-sm:min-h-10 max-sm:min-w-0 max-sm:flex-wrap max-sm:justify-between max-sm:gap-y-0.5 max-sm:rounded-[18px] max-sm:px-3 ${
               on
                 ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900"
                 : "border-slate-900/[.1] bg-white/60 hover:bg-slate-900/[.04] dark:border-white/[.12] dark:bg-white/[.03] dark:hover:bg-white/[.07]"
-            } ${g.available ? "" : "opacity-60"}`}
+            } ${g.available ? "" : "border-dashed"}`}
             title={g.available ? undefined : t("unavailable")}
           >
             <span className="whitespace-nowrap text-[13px] font-semibold tracking-[-.015em]">{g.label}</span>

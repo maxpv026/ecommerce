@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
@@ -13,6 +14,7 @@ interface MobileSubPageHeaderProps {
 // top, glass ChevronLeft back button using router.back(), bold center title.
 export default function MobileSubPageHeader({ title, rightSlot }: MobileSubPageHeaderProps) {
   const router = useRouter();
+  const t = useTranslations("Nav");
 
   return (
     <div className="relative overflow-hidden">
@@ -25,7 +27,7 @@ export default function MobileSubPageHeader({ title, rightSlot }: MobileSubPageH
         <button
           type="button"
           onClick={() => router.back()}
-          aria-label="Back"
+          aria-label={t("back")}
           className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-white/75 bg-white/66 text-slate-900 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.4)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-50"
         >
           <ChevronLeft size={20} strokeWidth={2} />

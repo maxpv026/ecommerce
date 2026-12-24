@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Ara",
     "ariaLabel": "Ana navigasyon",
-    "cartWithCount": "Sepet, {count, plural, one {# ürün} other {# ürün}}"
+    "cartWithCount": "Sepet, {count, plural, one {# ürün} other {# ürün}}",
+    "back": "Geri"
   },
   "Header": {
     "favoritesAria": "Favoriler",
@@ -210,35 +211,6 @@
   },
   "LanguageSwitcher": {
     "title": "Dil"
-  },
-  "Home": {
-    "heroBadge": "F-Gas Sertifikalı · 24 saatte kargoda",
-    "heroTitleLine1": "Premium Soğutucu Akışkanlar.",
-    "heroTitleLine2": "Akıllı Eşleştirme.",
-    "heroSubtitle": "Ticari HVAC için sertifikalı orijinal ve rejenere tüpler. Cihazınızı söyleyin, tam şarj miktarını biz bulalım.",
-    "heroSearchPlaceholder": "AI'ya sorun — \"Carrier 38MURA çatı tipi için 30 lb\"",
-    "heroMatchButton": "Eşleştir",
-    "filterClear": "Temizle",
-    "popularCylinders": "Popüler Tüpler",
-    "inStockShipsFrom": "Stokta, lojistik merkezlerimizden kargolanır",
-    "resultsFor": "\"{query}\" için {count, plural, one {# sonuç} other {# sonuç}}",
-    "noResults": "\"{query}\" ile eşleşen tüp bulunamadı.",
-    "addToCart": "Sepete Ekle"
-  },
-  "Trust": {
-    "eyebrow": "AB LOJİSTİĞİ VE GÜVEN",
-    "title": "Avrupa'daki servis ekipleri için tasarlandı",
-    "deliveryTitle": "AB Genelinde Kusursuz Teslimat. Işık Hızında.",
-    "deliveryBody": "Premium soğutucu akışkanları tüm Avrupa Birliği ülkelerine ulaştırıyoruz. Stratejik konumlu lojistik merkezlerimiz sayesinde aynı gün kargo ve çoğu bölgeye 1-3 günde teslimat garantisi veriyoruz.",
-    "statCountriesLabel": "Hizmet verilen AB ülkesi",
-    "statHubsLabel": "Lojistik merkezi",
-    "statTransitLabel": "Tipik taşıma süresi",
-    "safetyCardTitle": "%100 Güvenli ve Sertifikalı",
-    "safetyCardBody": "Basınçlı gazların taşınmasına ilişkin AB ADR düzenlemelerine tam uyum. Her sevkiyat eksiksiz sigortalanır, takip edilir ve laboratuvar hassasiyetiyle taşınır.",
-    "safetyCardTag": "ADR SINIF 2 TAŞIYICILAR",
-    "trustedCardTitle": "Sektör Liderlerinin Tercihi",
-    "trustedCardBody": "Garantili saflık ve zahmetsiz uyumluluk için My Energy'ye güvenen Avrupa genelindeki binlerce sertifikalı HVAC profesyoneline katılın.",
-    "trustedCardTag": "9.400+ DOĞRULANMIŞ TEKNİSYEN"
   },
   "Footer": {
     "tagline": "Kaynağı özenle seçilmiş premium soğutucu akışkanlar. Akıllıca teslim edilir.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Akıllı toplu sipariş (BOM / CSV / PDF)",
     "bulkSubtitle": "Bir liste yapıştırın veya bir dosya bırakın — her satır canlı stok ile eşleşir",
     "bulkOpen": "İthalat terminalini aç",
-    "sdsTitle": "Güvenlik bilgi formları (SDS & CoA)",
+    "sdsTitle": "Güvenlik bilgi formları (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Tüm belgeler",
     "hubEyebrow": "Fiyat endeksi & F-Gas durumu",
@@ -803,7 +775,6 @@
     "adrChip": "ADR taşımacılığı",
     "manageAddresses": "Adresleri yönet",
     "statSinceNote": "{year}'den beri",
-    "statPurityNote": "AHRI-700 doğrulamalı",
     "adrHeading": "KAYITLI ADRESLER",
     "adrCount": "{count} kayıtlı",
     "adrAddNew": "Yeni Adres Ekle",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Uyumlu — doğrulandı",
     "aiIncompatible": "Uyumlu değil",
     "aiUnknown": "Daha fazla bilgi gerek",
-    "assurance1": "Parti bazlı CoA",
     "assurance2": "ADR taşıma",
     "assurance3": "F-Gas doğrulandı",
     "specsTitle": "TEKNİK ÖZELLİKLER",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · 2027'ye kadar geçerli",
     "docCoa": "Analiz Sertifikası",
     "docCoaMeta": "PDF · lot başına",
-    "docAhri": "AHRI-700 Uygunluğu",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Talep üzerine mevcut",
     "noteTitle": "Elleçleme ve taşıma",
     "noteLink": "Elleçleme kılavuzunu oku",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Hızlı miktar",
     "trustVat": "AB KDV faturası",
     "trustAdr": "ADR'ye uygun teslimat",
-    "trustDocs": "GBF ve CoA dahil",
     "trustDocsOnRequest": "GBF ve CoA talep üzerine",
     "specCas": "CAS numarası",
     "specUn": "UN numarası",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Kurtarma ifadesi: özel"
   },
   "Theme": {
-    "saveFailed": "Temanızı kaydedemedik. Geri alındı."
+    "saveFailed": "Temanızı kaydedemedik. Geri alındı.",
+    "toDark": "Koyu temaya geç",
+    "toLight": "Açık temaya geç"
   },
   "OrderDetail": {
     "back": "Geri",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Tüm belgeler",
     "docsFilter_invoices": "Faturalar PDF",
     "docsFilter_fgas": "F-Gas ve denetim",
-    "docsFilter_sds": "SDS ve CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Faturalar ve ana belgeler",
     "docsInvoicesEmpty": "Henüz fatura yok — her siparişle bir fatura düzenlenir.",
     "pay_PAID": "Ödendi",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg tedarik edildi · {t} t CO₂e",
     "exportPdf": "PDF'yi dışa aktar",
     "exportCsv": "CSV'yi dışa aktar",
-    "docsSds": "Güvenlik bilgi formları (SDS) ve analiz sertifikaları",
+    "docsSds": "Güvenlik bilgi formları (SDS)",
     "boughtByYou": "Siz tarafından satın alındı",
     "inFavourites": "Favorilerde",
     "openSds": "SDS'yi aç (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "AB 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Gönderim belgeleri",
-    "docsMeta": "Her sevkiyat veya parti için düzenlenir, bu nedenle siparişinizle birlikte gelir, gaz başına indirme olarak değil.",
+    "docsMeta": "Gaz başına indirme olarak değil, sevkiyat veya parti başına düzenlenir.",
     "docAdrWritten": "ADR talimatları yazılı olarak (5.4.3)",
     "docAdrWrittenBody": "Mürettebatın okuduğu bir dilde UNECE dört sayfalık form; her sevkiyatın kabininde taşınır.",
     "docAdrTransport": "ADR taşıma belgesi (5.4.1)",
     "docAdrTransportBody": "UN numarası, doğru taşıma adı, sınıf, tünel kodu ve miktar — siparişinizden düzenlenmiştir.",
     "docAdrTransportLink": "Siparişlerim",
-    "docCoa": "Analiz sertifikası (CoA) / AHRI-700",
-    "docCoaBody": "Parti başına tedarikçi tarafından düzenlenir ve sertifikasını taşıyan silindirlerle birlikte teslim edilir.",
+    "docCoa": "Analiz sertifikası (CoA)",
+    "docCoaBody": "Parti analiz sertifikası talep üzerine.",
     "docFgasLog": "F-Gas defteri ve yıllık rapor",
     "docFgasLogBody": "Size tedarik edilen her gazın kilogramları ve t CO₂e'si, AB 2024/573 raporlaması için dışa aktarılabilir.",
     "docFgasLogLink": "Defteri aç",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Göndermeden önce WhatsApp’tan / yöneticiye göndereceğim",
     "whatsapp": "Yöneticiye WhatsApp ile gönder",
     "whatsappHint": "WhatsApp’ı sipariş bilgilerinizle açar — yalnızca fotoğrafı ekleyip Gönder’e dokunun."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Birinci sınıf soğutucu akışkanlar",
+    "homeDescription": "AB’deki iklimlendirme ve soğutma firmaları için soğutucu akışkan tüpleri — güvenlik bilgi formları ve ADR’ye uygun teslimat.",
+    "cartDescription": "Seçtiğiniz soğutucu akışkan tüplerini gözden geçirin ve siparişe devam edin.",
+    "checkoutDescription": "Teslimat bilgilerinizi onaylayın ve soğutucu akışkan siparişinizi verin — fatura karşılığı banka havalesiyle ödeme.",
+    "termsDescription": "My Energy’nin soğutucu akışkan satış koşulları.",
+    "termsLanguageNote": "Bu belge yalnızca İngilizce olarak mevcuttur.",
+    "notFoundTitle": "Sayfa bulunamadı",
+    "notFoundBody": "Bu sayfa mevcut değil veya taşınmış."
   }
 }

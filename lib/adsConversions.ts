@@ -8,7 +8,8 @@
  * without changing what Smart Bidding chases. Keep them Secondary in
  * Google Ads → Goals → Conversions.
  */
-import { cartItem, itemsValue, sendGa4Event, trackEvent } from "@/lib/analytics";
+import { cartItem, flushGa4, itemsValue, sendGa4Event, trackEvent } from "@/lib/analytics";
+import { readConsent } from "@/lib/consent";
 import { metaTrack } from "@/lib/consentTags";
 
 /** The Google tag (gtag.js) for the Ads account; loaded by components/analytics/GoogleTagManager. */
@@ -109,9 +110,14 @@ export type ContactMethod = "whatsapp" | "email" | "phone";
  * tel: / WhatsApp link): GA4 `b2b_contact_click`, the Ads "B2B Contact Click"
  * action once ADS_MICRO_SEND_TO.contactClick is set, and Meta `Contact` when
  * the Pixel is on and the visitor accepted cookies.
+ *
+ * WhatsApp and phone links hand over to another app, so GA4's queue is
+ * flushed at once (lib/analytics flushGa4); the Ads hit is never batched. The
+ * link itself is never delayed: a held-back window.open is a blocked popup.
  */
 export function trackContactClick(contactMethod: ContactMethod, location: string): void {
   sendGa4Event("b2b_contact_click", { contact_method: contactMethod, location });
+  if (contactMethod !== "email" && readConsent()?.analytics) flushGa4();
   if (ADS_MICRO_SEND_TO.contactClick) sendAdsConversion(ADS_MICRO_SEND_TO.contactClick, { value: 0 });
   metaTrack("Contact", { contact_method: contactMethod, location });
 }

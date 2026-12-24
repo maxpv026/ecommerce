@@ -1,13 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Toaster } from "sonner";
 
 // Global toast host. Unstyled sonner + Tailwind classes so toasts follow the
 // app's glass aesthetic and the `.dark` class (sonner's own `theme` prop only
 // understands prefers-color-scheme, not our class-based toggle).
 export default function ToastProvider() {
+  const t = useTranslations("NotifFeed");
   return (
     <Toaster
+      containerAriaLabel={t("title")}
       position="bottom-right"
       offset={24}
       gap={10}

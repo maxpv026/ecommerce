@@ -118,7 +118,7 @@ export default function DesktopAuthCard() {
 
             <form onSubmit={handleCredentialsSubmit} className="flex flex-col gap-3">
               <div>
-                <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                   {t("emailLabel")}
                 </label>
                 <div className="relative">
@@ -140,7 +140,7 @@ export default function DesktopAuthCard() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                   {t("passwordLabel")}
                 </label>
                 <div className="relative">
@@ -163,7 +163,7 @@ export default function DesktopAuthCard() {
 
               {isSignIn && (
                 <div className="-mt-1 flex justify-end">
-                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
+                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="max-sm:min-h-10 text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
                     {tReset("forgotLink")}
                   </button>
                 </div>
@@ -171,7 +171,7 @@ export default function DesktopAuthCard() {
 
               {!isSignIn && (
                 <div>
-                  <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                  <label className="mb-1.5 block text-[11px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                     {t("confirmPasswordLabel")}
                   </label>
                   <div className="relative">
@@ -207,7 +207,7 @@ export default function DesktopAuthCard() {
 
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/10" />
-              <span className="text-[11px] tracking-[.06em] text-slate-400 dark:text-slate-500">{t("or")}</span>
+              <span className="text-[11px] tracking-[.06em] text-slate-500 dark:text-slate-400">{t("or")}</span>
               <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/10" />
             </div>
 
@@ -221,7 +221,7 @@ export default function DesktopAuthCard() {
               {t("continueWithGoogle")}
             </button>
 
-            <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400 dark:text-slate-500">
+            <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500 dark:text-slate-400">
               <ShieldCheck size={13} strokeWidth={2} className="flex-none" />
               {t("googleSecurityNote")}
             </p>

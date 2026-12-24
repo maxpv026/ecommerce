@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { auth } from "@/auth";
 import AppChrome from "@/components/AppChrome";
 import CheckoutPage from "@/components/CheckoutPage";
 import { getFgasSummary } from "@/lib/fgasAccount";
 import { getProducts, getUserAddresses } from "@/lib/data";
 import { bankTransferDetails } from "@/lib/bankTransfer";
+import { legalEntity } from "@/lib/legalEntity";
 import prisma from "@/lib/prisma";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Checkout — My Energy",
-  description: "Confirm your delivery details and place your refrigerant order.",
-};
+export const generateMetadata = localizedMetadata("Checkout.title", { descriptionKey: "Meta.checkoutDescription" });
 
 interface CheckoutRouteProps {
   params: Promise<{ locale: string }>;
@@ -27,7 +25,7 @@ export default async function CheckoutRoute({ params }: CheckoutRouteProps) {
   if (!userId) {
     const products = await getProducts();
     return (
-      <AppChrome>
+      <AppChrome checkout>
         <CheckoutPage
           guest
           addresses={[]}
@@ -35,6 +33,7 @@ export default async function CheckoutRoute({ params }: CheckoutRouteProps) {
           fgas={null}
           payer={{ name: null, email: "", companyName: null, vatNumber: null, billingEmail: null }}
           bankName={bankTransferDetails().bank}
+          sellerName={legalEntity().name}
         />
       </AppChrome>
     );
@@ -54,13 +53,14 @@ export default async function CheckoutRoute({ params }: CheckoutRouteProps) {
   ]);
 
   return (
-    <AppChrome>
+    <AppChrome checkout>
       <CheckoutPage
         addresses={addresses}
         products={products}
         fgas={fgas}
         payer={{ name: payer?.name ?? null, email: payer?.email ?? "", companyName: payer?.companyName ?? null, vatNumber: payer?.vatNumber ?? null, billingEmail: payer?.billingEmail ?? null }}
         bankName={bankTransferDetails().bank}
+        sellerName={legalEntity().name}
       />
     </AppChrome>
   );

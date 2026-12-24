@@ -7,7 +7,8 @@
     "profile": "Profiil",
     "search": "Otsi",
     "ariaLabel": "Peamine navigeerimine",
-    "cartWithCount": "Ostukorv, {count, plural, one {# ese} other {# eset}}"
+    "cartWithCount": "Ostukorv, {count, plural, one {# ese} other {# eset}}",
+    "back": "Tagasi"
   },
   "Header": {
     "favoritesAria": "Lemmikud",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Jätka Google'iga",
     "protectedCheckout": "Kaitstud My Energy Secure Checkout'iga.",
     "agreeTerms": "Jätkates nõustute meie tingimuste ja privaatsuspoliitikaga."
-  },
-  "Home": {
-    "heroBadge": "F-gaasi sertifikaat · Saadetakse 24 tunni jooksul",
-    "heroTitleLine1": "Premium külmaained.",
-    "heroTitleLine2": "Targalt sobitatud.",
-    "heroSubtitle": "Sertifitseeritud uued ja taastöödeldud balloonid kommertsliku HVAC jaoks. Öelge meile seade, meie leiame täpse täitekoguse.",
-    "heroSearchPlaceholder": "Küsi AI-lt — \"30 lb Carrier 38MURA katuseseadmele\"",
-    "heroMatchButton": "Otsi",
-    "filterClear": "Tühjenda",
-    "popularCylinders": "Populaarsed balloonid",
-    "inStockShipsFrom": "Laos, saadetakse Dallasest ja Newarkist",
-    "resultsFor": "{count, plural, one {# tulemus} other {# tulemust}} päringule \"{query}\"",
-    "noResults": "Ükski balloon ei vasta päringule \"{query}\".",
-    "addToCart": "Lisa ostukorvi"
-  },
-  "Trust": {
-    "eyebrow": "ELi LOGISTIKA JA USALDUS",
-    "title": "Loodud Euroopa hoolduse meeskondadele",
-    "deliveryTitle": "Sujuv tarne kogu ELis. Välkkiire.",
-    "deliveryBody": "Tarnime premium külmaaineid kõikidesse Euroopa Liidu riikidesse. Tänu strateegiliselt paigutatud logistikakeskustele garanteerime samal päeval saatmise ja 1–3-päevase tarne enamikesse sihtkohtadesse.",
-    "statCountriesLabel": "Teenindatud ELi riike",
-    "statHubsLabel": "Logistikakeskust",
-    "statTransitLabel": "Tavapärane transiit",
-    "safetyCardTitle": "100% ohutu ja sertifitseeritud",
-    "safetyCardBody": "Täielikult vastavuses ELi ADR-eeskirjadega surugaaside veo kohta. Iga saadetis on täielikult kindlustatud, jälgitav ja käideldakse laborile omase hoolikusega.",
-    "safetyCardTag": "ADR KLASSI 2 VEDAJAD",
-    "trustedCardTitle": "Tööstusliidrite usaldatud",
-    "trustedCardBody": "Liituge tuhandete sertifitseeritud HVAC-spetsialistidega üle Euroopa, kes usaldavad My Energy'i garanteeritud puhtuse ja probleemivaba vastavuse tõttu.",
-    "trustedCardTag": "9400+ KONTROLLITUD TEHNIKUT"
   },
   "Footer": {
     "tagline": "Premium külmaained, täpselt hangitud. Targalt tarnitud.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Nutikas hulgitellimus (BOM / CSV / PDF)",
     "bulkSubtitle": "Kopeeri loend või lohista fail — iga rida vastab reaalajas varule",
     "bulkOpen": "Ava imporditerminal",
-    "sdsTitle": "Ohutuskaardid (SDS ja CoA)",
+    "sdsTitle": "Ohutuskaardid (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Kõik dokumendid",
     "hubEyebrow": "Hinnakiri ja F-gaasi staatus",
@@ -803,7 +775,6 @@
     "adrChip": "ADR-vedu",
     "manageAddresses": "Halda aadresse",
     "statSinceNote": "Alates {year}",
-    "statPurityNote": "AHRI-700 kontrollitud",
     "adrHeading": "SALVESTATUD AADRESSID",
     "adrCount": "{count} salvestatud",
     "adrAddNew": "Lisa uus aadress",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Ühildub — kinnitatud",
     "aiIncompatible": "Ei ühildu",
     "aiUnknown": "Vaja rohkem infot",
-    "assurance1": "Partii CoA",
     "assurance2": "ADR-vedu",
     "assurance3": "F-gaas kinnitatud",
     "specsTitle": "TEHNILISED ANDMED",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · kehtib 2027. aastani",
     "docCoa": "Analüüsisertifikaat",
     "docCoaMeta": "PDF · partii kohta",
-    "docAhri": "AHRI-700 vastavus",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Saadaval soovi korral",
     "noteTitle": "Käsitsemine ja vedu",
     "noteLink": "Loe käsitsemisjuhendit",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Kiirvalik",
     "trustVat": "EL-i käibemaksuarve",
     "trustAdr": "ADR-nõuetele vastav tarne",
-    "trustDocs": "Ohutuskaart ja CoA kaasas",
     "trustDocsOnRequest": "Ohutuskaart ja CoA nõudmisel",
     "specCas": "CAS-number",
     "specUn": "ÜRO number",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Taastamisfraas: kohandatud"
   },
   "Theme": {
-    "saveFailed": "Teie teemat ei saanud salvestada. See on tagasi lülitatud."
+    "saveFailed": "Teie teemat ei saanud salvestada. See on tagasi lülitatud.",
+    "toDark": "Lülitu tumedale teemale",
+    "toLight": "Lülitu heledale teemale"
   },
   "OrderDetail": {
     "back": "Tagasi",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Kõik dokumendid",
     "docsFilter_invoices": "Arved PDF",
     "docsFilter_fgas": "F-gaas ja audit",
-    "docsFilter_sds": "Ohutuskaardid ja CoA",
+    "docsFilter_sds": "Ohutuskaardid",
     "docsInvoices": "Arved ja põhidokumendid",
     "docsInvoicesEmpty": "Arveid pole veel — iga tellimusega väljastatakse üks.",
     "pay_PAID": "Makstud",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg tarnitud · {t} t CO₂e",
     "exportPdf": "Ekspordi PDF",
     "exportCsv": "Ekspordi CSV",
-    "docsSds": "Ohutuskaardid (SDS) ja analüüsisertifikaadid",
+    "docsSds": "Ohutuskaardid (SDS)",
     "boughtByYou": "Ostetud teie poolt",
     "inFavourites": "Lemmikutes",
     "openSds": "Ava SDS (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "EL 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Saadetise dokumendid",
-    "docsMeta": "Väljastatud iga saadetise või partii kohta, seega tulevad need koos teie tellimusega, mitte allalaadituna iga gaasi kohta.",
+    "docsMeta": "Väljastatakse saadetise või partii kaupa, mitte allalaaditava failina gaasi kohta.",
     "docAdrWritten": "ADR juhised kirjalikult (5.4.3)",
     "docAdrWrittenBody": "UNECE neljaleheküljeline vorm keeles, mida meeskond loeb; see reisib kabiinis iga saadetisega.",
     "docAdrTransport": "ADR transpordidokument (5.4.1)",
     "docAdrTransportBody": "UN number, õige saatmisnimi, klass, tunnelikood ja kogus — koostatud teie tellimuse põhjal.",
     "docAdrTransportLink": "Minu tellimused",
-    "docCoa": "Analüüsi sertifikaat (CoA) / AHRI-700",
-    "docCoaBody": "Väljastatud partii kaupa tootja poolt ja tarnitud koos sertifitseeritud silindritega.",
+    "docCoa": "Analüüsi sertifikaat (CoA)",
+    "docCoaBody": "Partii analüüsisertifikaat nõudmisel.",
     "docFgasLog": "F-gaasi päevik ja aastaaruanne",
     "docFgasLogBody": "Kilogrammid ja t CO₂e iga gaasi kohta, mis teile tarnitakse, eksportitavad EL 2024/573 aruandluseks.",
     "docFgasLogLink": "Ava päevik",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Saadan selle WhatsAppis / juhile enne saatmist",
     "whatsapp": "Saada administraatorile WhatsAppis",
     "whatsappHint": "Avab WhatsAppi tellimuse andmetega — lisa lihtsalt foto ja vajuta Saada."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — kvaliteetsed külmaained",
+    "homeDescription": "Külmaaine balloonid kliima- ja külmutusettevõtetele ELis — ohutuskaartide ja ADR-nõuetele vastava tarnega.",
+    "cartDescription": "Vaadake oma külmaaine balloonid üle ja jätkake tellimusega.",
+    "checkoutDescription": "Kinnitage tarneandmed ja esitage külmaaine tellimus — tasumine pangaülekandega arve alusel.",
+    "termsDescription": "Tingimused, mille alusel My Energy külmaaineid müüb.",
+    "termsLanguageNote": "See dokument on saadaval ainult inglise keeles.",
+    "notFoundTitle": "Lehte ei leitud",
+    "notFoundBody": "Seda lehte ei ole või see on teisaldatud."
   }
 }

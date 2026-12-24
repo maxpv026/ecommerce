@@ -77,9 +77,11 @@ interface HeaderProps {
    */
   onQueryChange?: (value: string) => void;
   onSignInClick: () => void;
+  /** On /checkout: no favourites link for a guest — it only leads to a sign-in wall, away from the order. */
+  checkout?: boolean;
 }
 
-export default function Header({ onQueryChange, onSignInClick }: HeaderProps) {
+export default function Header({ onQueryChange, onSignInClick, checkout = false }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("Header");
@@ -335,7 +337,8 @@ export default function Header({ onQueryChange, onSignInClick }: HeaderProps) {
             </button>
           )}
           {/* Signed out it still goes to /profile/favorites, which sends a
-              guest to sign in and back. */}
+              guest to sign in and back — except from checkout. */}
+          {(!checkout || isAuthenticated) && (
           <Link
             href="/profile/favorites"
             aria-label={favoritesCount > 0 ? t("favoritesAriaCount", { count: favoritesCount }) : t("favoritesAria")}
@@ -350,6 +353,7 @@ export default function Header({ onQueryChange, onSignInClick }: HeaderProps) {
               </span>
             )}
           </Link>
+          )}
           {/* Cart: the count is inline, and the button turns the brand blue once it holds something. */}
           <Link
             href="/cart"

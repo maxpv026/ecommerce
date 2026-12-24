@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/PageSkeleton";
 import MobileOrdersLayout from "@/components/MobileOrdersLayout";
 import OrderHistoryPage from "@/components/OrderHistoryPage";
 import { auth } from "@/auth";
 import { getUserOrders } from "@/lib/data";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Orders — My Energy",
-  description: "Track active shipments and reorder from your My Energy order history.",
-};
+export const generateMetadata = localizedMetadata("ProfileHub.ordersTitle");
 
 interface OrdersPageProps {
   searchParams: Promise<{ tab?: string }>;

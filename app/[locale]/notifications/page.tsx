@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { loadAccountSettings } from "@/lib/accountSettings";
 import { getNotificationFeed } from "@/lib/notificationFeed";
@@ -6,11 +5,9 @@ import AccountSettingsPage from "@/components/AccountSettingsPage";
 import NotificationsFeed from "@/components/NotificationsFeed";
 import MobileTopBar from "@/components/MobileTopBar";
 import FullMessagesProvider from "@/components/i18n/FullMessagesProvider";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Notifications & settings — My Energy",
-  description: "Email notifications, profile, security and preferences for your My Energy account.",
-};
+export const generateMetadata = localizedMetadata("NotifFeed.title");
 
 /**
  * Desktop: the account settings (the same page as /profile/settings) — the

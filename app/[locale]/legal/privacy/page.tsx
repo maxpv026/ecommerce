@@ -131,7 +131,7 @@ export default async function PrivacyPage({ params }: PrivacyProps) {
               {entity.whatsapp && entity.whatsappHref && (
                 <>
                   {" · WhatsApp "}
-                  <a href={entity.whatsappHref} target="_blank" rel="noopener noreferrer" className={`${LINK} tabular-nums`}>{entity.whatsapp}</a>
+                  <a href={entity.whatsappHref} target="_blank" rel="noopener noreferrer" data-contact-location="privacy" data-privacy-whatsapp className={`${LINK} tabular-nums`}>{entity.whatsapp}</a>
                 </>
               )}
             </span>

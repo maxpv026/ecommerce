@@ -6,8 +6,8 @@ import { Heart } from "lucide-react";
 import { useFavorite } from "@/lib/hooks/useFavorite";
 
 const SIZES = {
-  sm: { box: "h-8 w-8 rounded-full", icon: 15 },
-  md: { box: "h-9 w-9 rounded-full", icon: 17 },
+  sm: { box: "h-8 w-8 rounded-full max-md:h-10 max-md:w-10", icon: 15 },
+  md: { box: "h-9 w-9 rounded-full max-md:h-10 max-md:w-10", icon: 17 },
   // Product page: matches the 52px quantity stepper and Add-to-cart button.
   lg: { box: "h-[52px] w-[52px] rounded-2xl", icon: 20 },
 } as const;

@@ -18,21 +18,17 @@ interface MobileOrdersLayoutProps {
   recipientName: string;
 }
 
-function statusLabel(status: OrderStatus): string {
-  if (status === "PENDING") return "Pending";
-  if (status === "IN_TRANSIT") return "In Transit";
-  return "Delivered";
-}
+type StepKey = "placed" | "processing" | "transit" | "delivered";
 
-function buildSteps(status: OrderStatus): { label: string; state: StepState }[] {
+function buildSteps(status: OrderStatus): { label: StepKey; state: StepState }[] {
   return [
-    { label: "Order Placed", state: "done" },
-    { label: "Processing", state: status === "PENDING" ? "active" : "done" },
+    { label: "placed", state: "done" },
+    { label: "processing", state: status === "PENDING" ? "active" : "done" },
     {
-      label: "Out for Delivery",
+      label: "transit",
       state: status === "IN_TRANSIT" ? "active" : status === "DELIVERED" ? "done" : "pending",
     },
-    { label: "Delivered", state: status === "DELIVERED" ? "done" : "pending" },
+    { label: "delivered", state: status === "DELIVERED" ? "done" : "pending" },
   ];
 }
 
@@ -40,12 +36,21 @@ function itemSummary(order: UserOrder): string {
   if (order.items.length === 0) return "";
   const [first, ...rest] = order.items;
   const restCount = rest.reduce((sum, i) => sum + i.quantity, 0);
-  const suffix = restCount > 0 ? ` +${restCount} more` : "";
+  const suffix = restCount > 0 ? ` +${restCount}` : "";
   return `${first.quantity}× ${first.productName}${suffix}`;
 }
 
 export default function MobileOrdersLayout({ initialTab = "active", orders, recipientName }: MobileOrdersLayoutProps) {
   const t = useTranslations("ProfileMobile");
+  const tOrder = useTranslations("OrderDetail");
+  const tNav = useTranslations("Nav");
+  const STEP_LABEL: Record<StepKey, string> = {
+    placed: tOrder("stepPlaced"),
+    processing: t("orderProcessing"),
+    transit: t("orderInTransit"),
+    delivered: tOrder("stepDelivered"),
+  };
+  const statusLabel = (status: OrderStatus) => STEP_LABEL[status === "PENDING" ? "processing" : status === "IN_TRANSIT" ? "transit" : "delivered"];
   const format = useFormatter();
   const formatEur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
   const [tab, setTab] = useState<OrdersTab>(initialTab);
@@ -69,15 +74,15 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
           <div className="flex items-center gap-3">
             <Link
               href="/profile"
-              aria-label="Back to Profile"
+              aria-label={t("backAria")}
               className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-white/75 bg-white/66 text-slate-900 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.4)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-50"
             >
               <ChevronLeft size={20} strokeWidth={2} />
             </Link>
-            <span className="flex-1 text-center text-[19px] font-semibold tracking-[-.035em]">Orders</span>
+            <span className="flex-1 text-center text-[19px] font-semibold tracking-[-.035em]">{tOrder("backToOrders")}</span>
             <Link
               href="/search"
-              aria-label="Search orders"
+              aria-label={tNav("search")}
               className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10"
             >
               <Search size={19} strokeWidth={2} />
@@ -96,7 +101,7 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
                 isActive ? "text-slate-900 dark:text-slate-50" : "text-slate-500 dark:text-slate-400"
               }`}
             >
-              Active ({activeOrders.length})
+              {t("ordersActive", { count: activeOrders.length })}
             </button>
             <button
               type="button"
@@ -105,7 +110,7 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
                 !isActive ? "text-slate-900 dark:text-slate-50" : "text-slate-500 dark:text-slate-400"
               }`}
             >
-              Completed
+              {t("ordersCompleted")}
             </button>
           </div>
         </div>
@@ -123,12 +128,12 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
                 </span>
               </div>
               <div className="mt-1.5 text-[12px] text-slate-400 dark:text-slate-500">
-                Delivered to {recipientName}
+                {t("orderRecipient", { name: recipientName })}
               </div>
 
               <div className="mt-4 rounded-2xl border border-blue-700/[.12] bg-blue-50 px-[15px] py-3.5 dark:border-blue-400/20 dark:bg-blue-950/60">
-                <div className="text-[10.5px] tracking-[.07em] text-blue-700 dark:text-blue-400">
-                  ESTIMATED DELIVERY
+                <div className="text-[10.5px] uppercase tracking-[.07em] text-blue-700 dark:text-blue-400">
+                  {tOrder("stepEstimatedDelivery")}
                 </div>
                 <div className="mt-[5px] text-[15px] font-semibold tracking-[-.025em]">
                   {format.dateTime(new Date(featuredActive.estimatedDelivery), { dateStyle: "medium", timeStyle: "short" })}
@@ -166,7 +171,7 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
                             step.state === "pending" ? "text-slate-400 dark:text-slate-500" : ""
                           }`}
                         >
-                          {step.label}
+                          {STEP_LABEL[step.label]}
                         </div>
                       </div>
                     </div>
@@ -202,7 +207,7 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
 
         {isActive && activeOrders.length === 0 && orders.length > 0 && (
           <div className="px-4 pt-10 text-center text-[13.5px] text-slate-400 dark:text-slate-500">
-            No active shipments right now.
+            {t("ordersNoActive")}
           </div>
         )}
 
@@ -212,12 +217,12 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
           </div>
         ) : (
         <div className="px-4 pt-6">
-          <div className="mb-2.5 px-1.5 text-[10.5px] tracking-[.08em] text-slate-400 dark:text-slate-500">
-            {isActive ? "PAST ORDERS" : "COMPLETED ORDERS"}
+          <div className="mb-2.5 px-1.5 text-[10.5px] uppercase tracking-[.08em] text-slate-400 dark:text-slate-500">
+            {isActive ? t("ordersPast") : t("ordersCompleted")}
           </div>
           {completedOrders.length === 0 ? (
             <div className="py-10 text-center text-[13.5px] text-slate-400 dark:text-slate-500">
-              No completed orders yet.
+              {t("ordersNoCompleted")}
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -233,11 +238,11 @@ export default function MobileOrdersLayout({ initialTab = "active", orders, reci
                         <div className="text-[13.5px] font-semibold tracking-[-.02em]">{order.orderNumber}</div>
                         <div className="mt-1 text-[11.5px] text-slate-400 dark:text-slate-500">
                           {format.dateTime(new Date(order.createdAt), { dateStyle: "medium" })} ·{" "}
-                          {totalQty} {totalQty === 1 ? "cylinder" : "cylinders"}
+                          {t("itemsCount", { count: totalQty })}
                         </div>
                       </div>
                       <span className="flex flex-none items-center rounded-full border border-slate-900/[.08] bg-slate-100 px-2.5 py-[5px] text-[10.5px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[.07] dark:text-slate-400">
-                        Delivered
+                        {tOrder("stepDelivered")}
                       </span>
                     </div>
                     <div className="mt-3.5 flex items-center justify-between gap-3">

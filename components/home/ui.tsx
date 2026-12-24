@@ -24,7 +24,7 @@ export const SUMMARY_CARD =
 /** Uppercase eyebrow inside SUMMARY_CARD. */
 export const EYEBROW = "m-0 text-[12px] font-semibold uppercase tracking-[.08em] text-slate-500 dark:text-ink-muted";
 
-const PILL_BASE = "inline-flex min-h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold tracking-[-.01em] transition-colors disabled:opacity-70";
+const PILL_BASE = "inline-flex min-h-[38px] max-md:min-h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold tracking-[-.01em] transition-colors disabled:opacity-70";
 
 /** Header-toolbar pill (cart "AI audit" / "Bulk import"). */
 export const PILL = `${PILL_BASE} border-slate-900/[.12] bg-white/70 text-slate-800 hover:bg-slate-900/[.04] dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 dark:hover:bg-white/[.09]`;
@@ -42,7 +42,7 @@ export const SECONDARY =
 
 /** Compact inline action inside a row. */
 export const ROW_ACTION =
-  "inline-flex h-9 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-semibold transition-colors";
+  "inline-flex h-9 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-semibold transition-colors max-md:h-10";
 export const ROW_ACTION_PRIMARY = `${ROW_ACTION} bg-blue-700 text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-45`;
 export const ROW_ACTION_DONE = `${ROW_ACTION} bg-emerald-600 text-white`;
 export const ROW_ACTION_GHOST = `${ROW_ACTION} border border-slate-900/[.12] text-slate-700 hover:bg-slate-900/[.04] dark:border-white/[.14] dark:text-slate-200 dark:hover:bg-white/[.06]`;
@@ -52,7 +52,7 @@ export const ICON_TILE =
   "flex h-10 w-10 flex-none items-center justify-center rounded-[12px] border border-slate-900/[.08] bg-slate-50 text-slate-600 dark:border-white/[.1] dark:bg-white/[.05] dark:text-slate-300";
 
 export const BADGE_TONE = {
-  warn: "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#b45309] dark:text-[#fbbf24]",
+  warn: "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#a34a08] dark:text-[#fbbf24]",
   ok: "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]",
   bad: "border-red-500/25 bg-red-500/[.08] text-red-700 dark:text-red-300",
   info: "border-blue-600/20 bg-blue-600/[.07] text-blue-800 dark:border-blue-400/25 dark:bg-blue-500/[.12] dark:text-blue-200",
@@ -88,9 +88,9 @@ export function Stepper({
   decreaseLabel: string;
   increaseLabel: string;
 } & { [attr: `data-${string}`]: string | undefined }) {
-  const btn = "flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] disabled:opacity-30 dark:text-slate-300 dark:hover:bg-white/10";
+  const btn = "flex h-8 w-8 items-center max-sm:h-10 max-sm:w-10 justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] disabled:opacity-30 dark:text-slate-300 dark:hover:bg-white/10";
   return (
-    <div className="flex h-9 flex-none items-center gap-0.5 rounded-full border border-slate-900/[.1] bg-slate-50 px-0.5 dark:border-white/[.12] dark:bg-white/[.05]" {...data}>
+    <div className="flex h-9 flex-none items-center gap-0.5 rounded-full max-sm:h-11 border border-slate-900/[.1] bg-slate-50 px-0.5 dark:border-white/[.12] dark:bg-white/[.05]" {...data}>
       <button type="button" aria-label={decreaseLabel} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} className={btn}>
         <Minus size={14} strokeWidth={2.2} />
       </button>

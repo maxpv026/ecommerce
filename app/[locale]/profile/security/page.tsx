@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import AccountSettingsPage from "@/components/AccountSettingsPage";
 import MobileSecurityLayout from "@/components/MobileSecurityLayout";
 import { loadAccountSettings } from "@/lib/accountSettings";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Security & 2FA — My Energy",
-  description: "Two-factor authentication, recovery phrase and signed-in devices for your My Energy account.",
-};
+export const generateMetadata = localizedMetadata("ProfileHub.securityTitle");
 
 /**
  * Security & 2FA — the account's real state, never sample data.

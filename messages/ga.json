@@ -7,7 +7,8 @@
     "profile": "Próifíl",
     "search": "Cuardaigh",
     "ariaLabel": "Príomh-naveagadh",
-    "cartWithCount": "Cart, {count, plural, one {# earra} two {# earraí} few {# earraí} many {# earraí} other {# earraí}}"
+    "cartWithCount": "Cart, {count, plural, one {# earra} two {# earraí} few {# earraí} many {# earraí} other {# earraí}}",
+    "back": "Ar ais"
   },
   "Header": {
     "favoritesAria": "Roghanna",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Lean ar aghaidh le Google",
     "protectedCheckout": "Cosanta ag My Energy Secure Checkout.",
     "agreeTerms": "Trí leanúint ar aghaidh, aontaíonn tú lenár dTéarmaí agus ár mBeartas Príobháideachais."
-  },
-  "Home": {
-    "heroBadge": "Deimhnithe F-Gháis · Seolta laistigh de 24u",
-    "heroTitleLine1": "Fuaraithigh Phréimhe.",
-    "heroTitleLine2": "Meaitseáilte go Cliste.",
-    "heroSubtitle": "Sorcóirí maighdeanúla agus athchúrsáilte deimhnithe le haghaidh HVAC tráchtála. Inis dúinn an t-aonad, aimseoimid an muirear beacht.",
-    "heroSearchPlaceholder": "Fiafraigh den AI — \"30 lb do aonad dín Carrier 38MURA\"",
-    "heroMatchButton": "Meaitseáil",
-    "filterClear": "Glan",
-    "popularCylinders": "Sorcóirí Coitianta",
-    "inStockShipsFrom": "Ar stoc, seolta ó Dallas & Newark",
-    "resultsFor": "{count, plural, one {# toradh} other {# toradh}} do \"{query}\"",
-    "noResults": "Níl aon sorcóir ag teacht le \"{query}\".",
-    "addToCart": "Cuir sa Chairt"
-  },
-  "Trust": {
-    "eyebrow": "LOGAÍSTIC & MUINÍN AE",
-    "title": "Déanta d'fhoirne seirbhíse Eorpacha",
-    "deliveryTitle": "Seachadadh gan uaim ar fud an AE. Lasairthapa.",
-    "deliveryBody": "Seachadaimid fuaraithigh phréimhe chuig gach tír san Aontas Eorpach. Le mol comhlíonta atá suite go straitéiseach, ráthaímid seoladh an lá céanna agus seachadadh 1-3 lá chuig an gcuid is mó de na ceann scríbe.",
-    "statCountriesLabel": "Tíortha AE freastalaithe",
-    "statHubsLabel": "Mol comhlíonta",
-    "statTransitLabel": "Idirthuras tipiciúil",
-    "safetyCardTitle": "100% Sábháilte & Deimhnithe",
-    "safetyCardBody": "Comhlíonann go hiomlán rialacháin ADR an AE maidir le hiompar gáis brúite. Tá gach lastas árachaithe go hiomlán, rianaithe agus láimhseáilte le cúram saotharlainne.",
-    "safetyCardTag": "IOMPRÓIRÍ ADR AICME 2",
-    "trustedCardTitle": "Muinín Ceannairí Tionscail",
-    "trustedCardBody": "Bí páirteach le mílte gairmithe HVAC deimhnithe ar fud na hEorpa a bhraitheann ar My Energy le haghaidh íonachta ráthaithe agus comhlíonta gan stró.",
-    "trustedCardTag": "9,400+ TEICNEOIRÍ FIORAITHE"
   },
   "Footer": {
     "tagline": "Fuaraithigh phréimhe, foinsithe go beacht. Seachadta go cliste.",
@@ -534,7 +506,7 @@
     "bulkTitle": "Ordú cliste mór (BOM / CSV / PDF)",
     "bulkSubtitle": "Greamaigh liosta nó tóg comhad — comhoiriúnófar gach líne le stoc beo",
     "bulkOpen": "Oscail teirminéal allmhairiú",
-    "sdsTitle": "Bileoga sonraí sábháilteachta (SDS & CoA)",
+    "sdsTitle": "Bileoga sonraí sábháilteachta (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Gach doiciméad",
     "hubEyebrow": "Innéacs praghsanna & stádas F-Gháis",
@@ -798,7 +770,6 @@
     "adrChip": "Lasta ADR",
     "manageAddresses": "Bainistigh seoltaí",
     "statSinceNote": "Ó {year}",
-    "statPurityNote": "Fíoraithe AHRI-700",
     "adrHeading": "SEOLTAÍ SÁBHÁILTE",
     "adrCount": "{count} sábháilte",
     "adrAddNew": "Cuir seoladh nua leis",
@@ -1039,7 +1010,6 @@
     "aiCompatible": "Comhoiriúnach — fíoraithe",
     "aiIncompatible": "Neamh-chomhoiriúnach",
     "aiUnknown": "Tuilleadh sonraí de dhíth",
-    "assurance1": "CoA de réir baisce",
     "assurance2": "Lasta ADR",
     "assurance3": "Fíoraithe F-Gás",
     "specsTitle": "SONRAÍOCHTAÍ TEICNIÚLA",
@@ -1056,8 +1026,6 @@
     "docAdrMeta": "PDF · 0.6 MB · bailí go 2027",
     "docCoa": "Teastas anailíse",
     "docCoaMeta": "PDF · in aghaidh an bhaisc",
-    "docAhri": "Comhréireacht AHRI-700",
-    "docAhriMeta": "PDF · 0.9 MB",
     "docOnRequest": "Ar fáil ar iarratas",
     "noteTitle": "Láimhseáil & iompar",
     "noteLink": "Léigh an treoir láimhseála",
@@ -1083,7 +1051,6 @@
     "qtyQuick": "Cainníocht thapa",
     "trustVat": "Sonrasc CBL AE",
     "trustAdr": "Seachadadh de réir ADR",
-    "trustDocs": "SDS agus CoA san áireamh",
     "trustDocsOnRequest": "SDS agus CoA ar iarratas",
     "specCas": "Uimhir CAS",
     "specUn": "Uimhir UN",
@@ -1266,7 +1233,9 @@
     "phraseBadgeCustom": "Frása aisghabhála: saincheaptha"
   },
   "Theme": {
-    "saveFailed": "Níorbh fhéidir do théama a shábháil. Tá sé athraithe ar ais."
+    "saveFailed": "Níorbh fhéidir do théama a shábháil. Tá sé athraithe ar ais.",
+    "toDark": "Athraigh go téama dorcha",
+    "toLight": "Athraigh go téama geal"
   },
   "OrderDetail": {
     "back": "Ar ais",
@@ -2757,7 +2726,7 @@
     "docsFilter_all": "Gach doiciméad",
     "docsFilter_invoices": "Sínithe PDF",
     "docsFilter_fgas": "F-Gás & iniúchadh",
-    "docsFilter_sds": "SDS & CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Sínithe & doiciméid phríomha",
     "docsInvoicesEmpty": "Níl aon shínithe ann go fóill — eisítear laistigh de gach ordú.",
     "pay_PAID": "Íoctha",
@@ -2781,7 +2750,7 @@
     "auditLogTotals": "{year}: {kg} kg soláthraithe · {t} t CO₂e",
     "exportPdf": "Easpórt PDF",
     "exportCsv": "Easpórt CSV",
-    "docsSds": "Bileoga sonraí sábháilteachta (SDS) & deimhnithe anailíse",
+    "docsSds": "Bileoga sonraí sábháilteachta (SDS)",
     "boughtByYou": "Ceannaíodh agatsa",
     "inFavourites": "I gcuimhneacha",
     "openSds": "Oscail SDS (PDF)",
@@ -3199,14 +3168,14 @@
     "colEu": "AE 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Doiciméid loingseoireachta",
-    "docsMeta": "Eisiúna de réir consignment nó de réir lot, mar sin tagann siad le do chuid orduithe seachas mar íoslódáil de réir gáis.",
+    "docsMeta": "Eisítear iad in aghaidh an choinsíneachta nó na baisce, ní mar íoslódáil in aghaidh an gháis.",
     "docAdrWritten": "Treoracha ADR i scríbhinn (5.4.3)",
     "docAdrWrittenBody": "An foirm ceathair leathanach UNECE i dteanga a léann an foireann; taistealaíonn sé sa chab ar gach loingsiú.",
     "docAdrTransport": "Doiciméad iompar ADR (5.4.1)",
     "docAdrTransportBody": "Uimhir UN, ainm loingseoireachta ceart, rang, cód tolláin agus méid — a tharraingt ó do chuid orduithe.",
     "docAdrTransportLink": "Mo chuid orduithe",
-    "docCoa": "Teastas anailíse (CoA) / AHRI-700",
-    "docCoaBody": "Eisiúna de réir lot ag an soláthraí agus seachadta leis na sorcóirí a deimhníonn sé.",
+    "docCoa": "Teastas anailíse (CoA)",
+    "docCoaBody": "Teastas anailíse na baisce ar iarratas.",
     "docFgasLog": "Log leabhar F-Gás agus tuarascáil bhliantúil",
     "docFgasLogBody": "Kilogram agus t CO₂e de gach gás a sholáthraítear duit, inúsáidte le haghaidh tuairisciú AE 2024/573.",
     "docFgasLogLink": "Oscail log leabhar",
@@ -3458,5 +3427,15 @@
     "methodUpload": "Uaslódáil grianghraf nó PDF anois",
     "methodWhatsapp": "Seolfaidh mé é trí WhatsApp / chuig an mbainisteoir roimh sheoladh",
     "whatsapp": "Seol chuig an riarthóir trí WhatsApp"
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Cuisneáin ardchaighdeáin",
+    "homeDescription": "Sorcóirí cuisneáin do chuideachtaí aerchóirithe agus cuisniúcháin san AE — le bileoga sonraí sábháilteachta agus seachadadh de réir ADR.",
+    "cartDescription": "Seiceáil do shorcóirí cuisneáin agus lean ar aghaidh chuig an ordú.",
+    "checkoutDescription": "Deimhnigh do shonraí seachadta agus cuir isteach d’ordú cuisneáin — íocaíocht trí aistriú bainc de réir sonraisc.",
+    "termsDescription": "Na téarmaí ar a ndíolann My Energy cuisneáin.",
+    "termsLanguageNote": "Níl an doiciméad seo ar fáil ach i mBéarla.",
+    "notFoundTitle": "Níor aimsíodh an leathanach",
+    "notFoundBody": "Níl an leathanach seo ann nó bogadh é."
   }
 }

@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Traži",
     "ariaLabel": "Glavna navigacija",
-    "cartWithCount": "Košarica, {count, plural, one {# stavka} few {# stavke} other {# stavki}}"
+    "cartWithCount": "Košarica, {count, plural, one {# stavka} few {# stavke} other {# stavki}}",
+    "back": "Natrag"
   },
   "Header": {
     "favoritesAria": "Favoriti",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Nastavi s Googleom",
     "protectedCheckout": "Zaštićeno My Energy Secure Checkoutom.",
     "agreeTerms": "Nastavkom prihvaćate naše Uvjete i Pravila privatnosti."
-  },
-  "Home": {
-    "heroBadge": "F-plin certifikat · Dostava u 24h",
-    "heroTitleLine1": "Vrhunski rashladni mediji.",
-    "heroTitleLine2": "Pametno usklađeni.",
-    "heroSubtitle": "Certificirane nove i regenerirane boce za komercijalni HVAC. Recite nam uređaj, a mi ćemo odrediti točnu količinu punjenja.",
-    "heroSearchPlaceholder": "Pitajte AI — \"30 lb za krovnu jedinicu Carrier 38MURA\"",
-    "heroMatchButton": "Pronađi",
-    "filterClear": "Očisti",
-    "popularCylinders": "Popularne boce",
-    "inStockShipsFrom": "Na zalihi, otprema iz Dallasa i Newarka",
-    "resultsFor": "{count, plural, one {# rezultat} other {# rezultata}} za \"{query}\"",
-    "noResults": "Nijedna boca ne odgovara \"{query}\".",
-    "addToCart": "Dodaj u košaricu"
-  },
-  "Trust": {
-    "eyebrow": "EU LOGISTIKA I POVJERENJE",
-    "title": "Izrađeno za europske servisne timove",
-    "deliveryTitle": "Nesmetana dostava diljem EU-a. Munjevito brzo.",
-    "deliveryBody": "Dostavljamo vrhunske rashladne medije u sve zemlje Europske unije. Zahvaljujući strateški smještenim distribucijskim centrima jamčimo otpremu istog dana i dostavu za 1–3 dana na većinu odredišta.",
-    "statCountriesLabel": "Opsluženih zemalja EU-a",
-    "statHubsLabel": "Distribucijski centri",
-    "statTransitLabel": "Uobičajeni tranzit",
-    "safetyCardTitle": "100 % sigurno i certificirano",
-    "safetyCardBody": "Potpuno usklađeno s EU ADR propisima za prijevoz plinova pod tlakom. Svaka pošiljka je potpuno osigurana, praćena i rukovana s laboratorijskom pažnjom.",
-    "safetyCardTag": "ADR PRIJEVOZNICI KLASE 2",
-    "trustedCardTitle": "Pouzdan izbor vodećih tvrtki u industriji",
-    "trustedCardBody": "Pridružite se tisućama certificiranih HVAC stručnjaka diljem Europe koji se oslanjaju na My Energy za zajamčenu čistoću i bezbrižnu usklađenost.",
-    "trustedCardTag": "9400+ PROVJERENIH TEHNIČARA"
   },
   "Footer": {
     "tagline": "Vrhunski rashladni mediji, precizno nabavljeni. Pametno isporučeni.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Pametna narudžba u velikim količinama (BOM / CSV / PDF)",
     "bulkSubtitle": "Zalijepite popis ili ispustite datoteku — svaka linija se podudara s trenutnim stanjem",
     "bulkOpen": "Otvorite terminal za uvoz",
-    "sdsTitle": "Sigurnosno-tehnički listovi (SDS & CoA)",
+    "sdsTitle": "Sigurnosno-tehnički listovi (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Svi dokumenti",
     "hubEyebrow": "Indeks cijena & F-plin status",
@@ -803,7 +775,6 @@
     "adrChip": "ADR prijevoz",
     "manageAddresses": "Upravljaj adresama",
     "statSinceNote": "Od {year}",
-    "statPurityNote": "Provjereno po AHRI-700",
     "adrHeading": "SPREMLJENE ADRESE",
     "adrCount": "{count} spremljeno",
     "adrAddNew": "Dodaj novu adresu",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Kompatibilno — provjereno",
     "aiIncompatible": "Nije kompatibilno",
     "aiUnknown": "Treba više detalja",
-    "assurance1": "CoA po seriji",
     "assurance2": "ADR prijevoz",
     "assurance3": "Provjereno F-Gas",
     "specsTitle": "TEHNIČKE SPECIFIKACIJE",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · vrijedi do 2027",
     "docCoa": "Certifikat analize",
     "docCoaMeta": "PDF · po seriji",
-    "docAhri": "Sukladnost AHRI-700",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Dostupno na zahtjev",
     "noteTitle": "Rukovanje i prijevoz",
     "noteLink": "Pročitajte vodič za rukovanje",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Brzi odabir količine",
     "trustVat": "Račun s PDV-om (EU)",
     "trustAdr": "Isporuka u skladu s ADR-om",
-    "trustDocs": "STL i CoA uključeni",
     "trustDocsOnRequest": "STL i CoA na upit",
     "specCas": "CAS broj",
     "specUn": "UN broj",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Fraza za oporavak: prilagođena"
   },
   "Theme": {
-    "saveFailed": "Nije moguće spremiti vašu temu. Vraćena je na prethodno stanje."
+    "saveFailed": "Nije moguće spremiti vašu temu. Vraćena je na prethodno stanje.",
+    "toDark": "Prebaci na tamnu temu",
+    "toLight": "Prebaci na svijetlu temu"
   },
   "OrderDetail": {
     "back": "Natrag",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Svi dokumenti",
     "docsFilter_invoices": "Računi PDF",
     "docsFilter_fgas": "F-plin i revizija",
-    "docsFilter_sds": "SDS i CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Računi i osnovni dokumenti",
     "docsInvoicesEmpty": "Još nema računa — jedan se izdaje s svakom narudžbom.",
     "pay_PAID": "Plaćeno",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg isporučeno · {t} t CO₂e",
     "exportPdf": "Izvezi PDF",
     "exportCsv": "Izvezi CSV",
-    "docsSds": "Sigurnosno-tehnički listovi (SDS) i certifikati analize",
+    "docsSds": "Sigurnosno-tehnički listovi (SDS)",
     "boughtByYou": "Kupljeno od vas",
     "inFavourites": "U favoritima",
     "openSds": "Otvori SDS (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Dokumenti pošiljke",
-    "docsMeta": "Izdani po pošiljci ili po seriji, tako da dolaze s vašom narudžbom umjesto kao preuzimanje po plinu.",
+    "docsMeta": "Izdaju se po pošiljci ili seriji, a ne kao preuzimanje po plinu.",
     "docAdrWritten": "ADR upute u pisanom obliku (5.4.3)",
     "docAdrWrittenBody": "Obrazac UNECE od četiri stranice na jeziku koji posada razumije; putuje u kabini sa svakom pošiljkom.",
     "docAdrTransport": "ADR transportni dokument (5.4.1)",
     "docAdrTransportBody": "UN broj, ispravno ime za otpremu, klasa, kod tunela i količina — sastavljeno iz vaše narudžbe.",
     "docAdrTransportLink": "Moje narudžbe",
-    "docCoa": "Certifikat o analizi (CoA) / AHRI-700",
-    "docCoaBody": "Izdaje se po seriji od dobavljača i dostavlja s bocama koje potvrđuje.",
+    "docCoa": "Certifikat o analizi (CoA)",
+    "docCoaBody": "Certifikat analize šarže na zahtjev.",
     "docFgasLog": "F-plin dnevnik i godišnji izvještaj",
     "docFgasLogBody": "Kilogrami i t CO₂e svakog plina isporučenog vama, izvozivo za izvještavanje prema EU 2024/573.",
     "docFgasLogLink": "Otvorite dnevnik",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Poslat ću ga putem WhatsAppa / upravitelju prije otpreme",
     "whatsapp": "Pošalji administratoru putem WhatsAppa",
     "whatsappHint": "Otvara WhatsApp s podacima narudžbe — samo priložite fotografiju i dodirnite Pošalji."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — vrhunska rashladna sredstva",
+    "homeDescription": "Boce rashladnih sredstava za tvrtke za klimatizaciju i hlađenje u EU — sa sigurnosno-tehničkim listovima i dostavom u skladu s ADR-om.",
+    "cartDescription": "Pregledajte odabrane boce rashladnog sredstva i nastavite na narudžbu.",
+    "checkoutDescription": "Potvrdite podatke za dostavu i naručite rashladno sredstvo — plaćanje bankovnim prijenosom po računu.",
+    "termsDescription": "Uvjeti pod kojima My Energy prodaje rashladna sredstva.",
+    "termsLanguageNote": "Ovaj je dokument dostupan samo na engleskom jeziku.",
+    "notFoundTitle": "Stranica nije pronađena",
+    "notFoundBody": "Ova stranica ne postoji ili je premještena."
   }
 }

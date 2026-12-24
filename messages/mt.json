@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Fittex",
     "ariaLabel": "Navigazzjoni prinċipali",
-    "cartWithCount": "Cart, {count, plural, one {# item} two {# items} few {# items} many {# items} other {# items}}"
+    "cartWithCount": "Cart, {count, plural, one {# item} two {# items} few {# items} many {# items} other {# items}}",
+    "back": "Lura"
   },
   "Header": {
     "favoritesAria": "Favoriti",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Kompli bil-Google",
     "protectedCheckout": "Protett minn My Energy Secure Checkout.",
     "agreeTerms": "Billi tkompli, taqbel mat-Termini u l-Politika tal-Privatezza tagħna."
-  },
-  "Home": {
-    "heroBadge": "Iċċertifikat F-Gas · Jintbagħat fi 24h",
-    "heroTitleLine1": "Refriġeranti Premium.",
-    "heroTitleLine2": "Immatċjati b'mod intelliġenti.",
-    "heroSubtitle": "Ċilindri verġni u rkuprati ċċertifikati għal HVAC kummerċjali. Għidilna l-unità, aħna nsibu l-piż eżatt.",
-    "heroSearchPlaceholder": "Staqsi lill-AI — \"30 lb għal unità tal-bejt Carrier 38MURA\"",
-    "heroMatchButton": "Immatċja",
-    "filterClear": "Ħassar",
-    "popularCylinders": "Ċilindri Popolari",
-    "inStockShipsFrom": "Fl-istokk, jintbagħat minn Dallas u Newark",
-    "resultsFor": "{count, plural, one {# riżultat} other {# riżultati}} għal \"{query}\"",
-    "noResults": "L-ebda ċilindru ma jaqbel ma' \"{query}\".",
-    "addToCart": "Żid mal-Karrettun"
-  },
-  "Trust": {
-    "eyebrow": "LOĠISTIKA U FIDUĊJA TAL-UE",
-    "title": "Maħluq għal timijiet ta' servizz Ewropej",
-    "deliveryTitle": "Kunsinna bla xkiel madwar l-UE kollha. Veloċi bħal berqa.",
-    "deliveryBody": "Nikkunsinnaw refriġeranti premium lill-pajjiżi kollha tal-Unjoni Ewropea. Bi ċentri ta' twettiq strateġikament ippożizzjonati, niggarantixxu spedizzjoni fl-istess jum u kunsinna ta' 1-3 ijiem lejn ħafna destinazzjonijiet.",
-    "statCountriesLabel": "Pajjiżi tal-UE moqdija",
-    "statHubsLabel": "Ċentri ta' twettiq",
-    "statTransitLabel": "Tranżitu tipiku",
-    "safetyCardTitle": "100% Sikur u Ċċertifikat",
-    "safetyCardBody": "Konformi bis-sħiħ mar-regolamenti ADR tal-UE għat-trasport ta' gassijiet taħt pressjoni. Kull kunsinna hija assigurata bis-sħiħ, traċċabbli, u ttrattata b'kura ta' livell ta' laboratorju.",
-    "safetyCardTag": "TRASPORTATURI ADR KLASSI 2",
-    "trustedCardTitle": "Fdat mill-Mexxejja tal-Industrija",
-    "trustedCardBody": "Ingħaqad ma' eluf ta' professjonisti ċċertifikati tal-HVAC madwar l-Ewropa li jiddependu fuq My Energy għal purità ggarantita u konformità mingħajr tħassib.",
-    "trustedCardTag": "9,400+ TEKNIĊI VVERIFIKATI"
   },
   "Footer": {
     "tagline": "Refriġeranti premium, sourced bi preċiżjoni. Ikkunsinnati b'mod intelliġenti.",
@@ -534,7 +506,7 @@
     "bulkTitle": "Ordni tal-bulk intelliġenti (BOM / CSV / PDF)",
     "bulkSubtitle": "Ippasta lista jew ħalli fajl — kull linja tiġi abbinata ma' ħażna attiva",
     "bulkOpen": "Iftaħ it-terminal tal-importazzjoni",
-    "sdsTitle": "Skedi ta' data dwar is-sigurtà (SDS & CoA)",
+    "sdsTitle": "Skedi ta' data dwar is-sigurtà (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "L-għadd ta' dokumenti",
     "hubEyebrow": "Indiċi tal-prezz & status F-Gas",
@@ -798,7 +770,6 @@
     "adrChip": "Trasport ADR",
     "manageAddresses": "Immaniġġja l-indirizzi",
     "statSinceNote": "Minn {year}",
-    "statPurityNote": "Verifikat AHRI-700",
     "adrHeading": "INDIRIZZI SALVATI",
     "adrCount": "{count} salvati",
     "adrAddNew": "Żid indirizz ġdid",
@@ -1039,7 +1010,6 @@
     "aiCompatible": "Kompatibbli — ivverifikat",
     "aiIncompatible": "Mhux kompatibbli",
     "aiUnknown": "Jeħtieġ aktar dettalji",
-    "assurance1": "CoA skont il-lott",
     "assurance2": "Trasport ADR",
     "assurance3": "Ivverifikat F-Gas",
     "specsTitle": "SPEĊIFIKAZZJONIJIET TEKNIĊI",
@@ -1056,8 +1026,6 @@
     "docAdrMeta": "PDF · 0.6 MB · validu sal-2027",
     "docCoa": "Ċertifikat tal-analiżi",
     "docCoaMeta": "PDF · kull lott",
-    "docAhri": "Konformità AHRI-700",
-    "docAhriMeta": "PDF · 0.9 MB",
     "docOnRequest": "Disponibbli fuq talba",
     "noteTitle": "Immaniġġar u trasport",
     "noteLink": "Aqra l-gwida tal-immaniġġar",
@@ -1083,7 +1051,6 @@
     "qtyQuick": "Kwantità malajr",
     "trustVat": "Fattura bil-VAT tal-UE",
     "trustAdr": "Kunsinna konformi mal-ADR",
-    "trustDocs": "SDS u CoA inklużi",
     "trustDocsOnRequest": "SDS u CoA fuq talba",
     "specCas": "Numru CAS",
     "specUn": "Numru UN",
@@ -1266,7 +1233,9 @@
     "phraseBadgeCustom": "Frażi ta' rkupru: personalizzata"
   },
   "Theme": {
-    "saveFailed": "Ma setax jiġi ffrankat it-tema tiegħek. Ġie mibdul lura."
+    "saveFailed": "Ma setax jiġi ffrankat it-tema tiegħek. Ġie mibdul lura.",
+    "toDark": "Aqleb għat-tema skura",
+    "toLight": "Aqleb għat-tema ċara"
   },
   "OrderDetail": {
     "back": "Lura",
@@ -2757,7 +2726,7 @@
     "docsFilter_all": "L-għażla kollha tad-dokumenti",
     "docsFilter_invoices": "Fatturi PDF",
     "docsFilter_fgas": "F-Gas u awdit",
-    "docsFilter_sds": "SDS u CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Fatturi u dokumenti prinċipali",
     "docsInvoicesEmpty": "M'hemmx fatturi għad — wieħed jiġi emess ma' kull ordni.",
     "pay_PAID": "Mħallas",
@@ -2781,7 +2750,7 @@
     "auditLogTotals": "{year}: {kg} kg provduti · {t} t CO₂e",
     "exportPdf": "Esporta PDF",
     "exportCsv": "Esporta CSV",
-    "docsSds": "Skedi ta' data dwar is-sigurtà (SDS) & ċertifikati ta' analiżi",
+    "docsSds": "Skedi ta' data dwar is-sigurtà (SDS)",
     "boughtByYou": "Xtrajt minnek",
     "inFavourites": "Fil-favoriti",
     "openSds": "Iftaħ SDS (PDF)",
@@ -3199,14 +3168,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Dokumenti tal-kunsinna",
-    "docsMeta": "Ippubblikati skont il-kunsinna jew il-lott, għalhekk jiġu ma' l-ordni tiegħek minflok bħala tniżżil għal kull gas.",
+    "docsMeta": "Jinħarġu għal kull kunsinna jew lott, mhux bħala download għal kull gass.",
     "docAdrWritten": "Istruzzjonijiet ADR bil-miktub (5.4.3)",
     "docAdrWrittenBody": "Il-formola ta' erba' paġni tal-UNECE f'lingwa li l-ekipa ta' trasport taqra; titla' fil-kabina fuq kull kunsinna.",
     "docAdrTransport": "Dokument tat-trasport ADR (5.4.1)",
     "docAdrTransportBody": "Numru UN, isem xieraq għall-ippakkjar, klassi, kodiċi tat-tunnel u kwantità — imfassla mill-ordni tiegħek.",
     "docAdrTransportLink": "L-ordnijiet tiegħi",
-    "docCoa": "Ċertifikat ta' analiżi (CoA) / AHRI-700",
-    "docCoaBody": "Ippubblikat skont il-lott mill-fornitur u mqiegħed ma' ċilindri li jċertifika.",
+    "docCoa": "Ċertifikat ta' analiżi (CoA)",
+    "docCoaBody": "Ċertifikat tal-analiżi tal-lott fuq talba.",
     "docFgasLog": "Ktieb tal-logs F-Gas u rapport annwali",
     "docFgasLogBody": "Kilogrammi u t CO₂e ta' kull gas ipprovdut lilkom, esportabbli għal rapportar EU 2024/573.",
     "docFgasLogLink": "Iftaħ il-ktieb tal-logs",
@@ -3458,5 +3427,15 @@
     "methodUpload": "Tella’ ritratt jew PDF issa",
     "methodWhatsapp": "Nibagħtu permezz ta’ WhatsApp / lill-maniġer qabel il-kunsinna",
     "whatsapp": "Ibgħat lill-amministratur permezz ta’ WhatsApp"
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Refriġeranti premium",
+    "homeDescription": "Ċilindri tar-refriġeranti għal kumpaniji tal-arja kkundizzjonata u r-refriġerazzjoni fl-UE — b’skedi ta’ data dwar is-sigurtà u kunsinna konformi mal-ADR.",
+    "cartDescription": "Irrevedi ċ-ċilindri tar-refriġerant tiegħek u kompli bl-ordni.",
+    "checkoutDescription": "Ikkonferma d-dettalji tal-kunsinna u ordna r-refriġerant — ħlas bi trasferiment bankarju skont il-fattura.",
+    "termsDescription": "It-termini li bihom My Energy tbigħ ir-refriġeranti.",
+    "termsLanguageNote": "Dan id-dokument huwa disponibbli bl-Ingliż biss.",
+    "notFoundTitle": "Il-paġna ma nstabitx",
+    "notFoundBody": "Din il-paġna ma teżistix jew ġiet imċaqalqa."
   }
 }

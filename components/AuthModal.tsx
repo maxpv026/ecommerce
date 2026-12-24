@@ -409,7 +409,7 @@ export default function AuthModal({ isOpen, onClose, callbackUrl }: AuthModalPro
 
               {isSignIn && (
                 <div className="mt-[11px] flex justify-end">
-                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
+                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="max-sm:min-h-10 text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
                     {t("forgotPassword")}
                   </button>
                 </div>
@@ -439,7 +439,7 @@ export default function AuthModal({ isOpen, onClose, callbackUrl }: AuthModalPro
 
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/10" />
-              <span className="text-[11px] tracking-[.06em] text-slate-400 dark:text-slate-500">{t("or")}</span>
+              <span className="text-[11px] tracking-[.06em] text-slate-500 dark:text-slate-400">{t("or")}</span>
               <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/10" />
             </div>
 
@@ -453,7 +453,7 @@ export default function AuthModal({ isOpen, onClose, callbackUrl }: AuthModalPro
               {t("continueWithGoogle")}
             </button>
 
-            <p className="mt-5 text-center text-xs leading-[1.55] text-slate-400 dark:text-slate-500">
+            <p className="mt-5 text-center text-xs leading-[1.55] text-slate-500 dark:text-slate-400">
               {isSignIn ? t("protectedCheckout") : t("agreeTerms")}
             </p>
           </>

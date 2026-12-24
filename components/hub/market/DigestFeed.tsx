@@ -116,7 +116,7 @@ export default function DigestFeed({
                 onClick={() => bookmark(item)}
                 aria-pressed={item.saved}
                 aria-label={item.saved ? t("unsave") : t("save")}
-                className={`ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+                className={`ml-auto inline-flex h-8 w-8 items-center max-sm:h-10 max-sm:w-10 justify-center rounded-full border transition-colors ${
                   item.saved ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400" : "border-slate-900/[.1] text-slate-500 hover:bg-slate-900/[.04] dark:border-white/[.12] dark:text-slate-400"
                 }`}
                 data-hub-bookmark={item.saved ? "on" : "off"}
@@ -150,7 +150,7 @@ export default function DigestFeed({
                     type="button"
                     onClick={() => vote(item, c)}
                     aria-pressed={mine}
-                    className={`relative inline-flex h-8 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[12px] font-semibold transition-colors ${
+                    className={`relative inline-flex h-8 max-sm:h-10 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[12px] font-semibold transition-colors ${
                       mine ? "border-blue-600/50 text-blue-800 dark:border-blue-400/50 dark:text-blue-200" : "border-slate-900/[.1] text-slate-600 hover:bg-slate-900/[.04] dark:border-white/[.12] dark:text-slate-300"
                     }`}
                     data-hub-vote={c}
@@ -186,7 +186,7 @@ export default function DigestFeed({
 
       {onShowAll && list.length > shown.length && (
         <div className="px-5 py-3">
-          <button type="button" onClick={onShowAll} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-hub-digest-all>
+          <button type="button" onClick={onShowAll} className="inline-flex max-sm:min-h-10 items-center gap-1.5 text-[12.5px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-hub-digest-all>
             {t("allNews", { n: list.length })}
             <ArrowRight size={14} strokeWidth={2.4} />
           </button>

@@ -25,7 +25,7 @@
  * next-intl renders the key path ("Cart.total") and logs MISSING_MESSAGE.
  */
 
-/** Never read in a browser: e-mail templates, and namespaces nothing uses. */
+/** Never read in a browser: e-mail templates and server-rendered pages. */
 export const SERVER_ONLY_NAMESPACES = [
   "FgasEmail",
   "PasswordResetEmail",
@@ -39,8 +39,7 @@ export const SERVER_ONLY_NAMESPACES = [
   "PriceAlertEmail",
   "BroadcastEmail",
   "SupportEmail",
-  "Trust",
-  "Home",
+  "Meta", // page titles / descriptions, the 404 page, the terms language note (server)
   "AboutPage", // app/[locale]/about is a server component
   "LegalNotice", // app/[locale]/legal/impressum (server)
   "ShippingPage", // app/[locale]/shipping (server)

@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import AccountSettingsPage from "@/components/AccountSettingsPage";
 import { loadAccountSettings } from "@/lib/accountSettings";
 import MobileSettingsRedirect from "@/components/MobileSettingsRedirect";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Settings — My Energy",
-  description: "Manage your My Energy account, security, and notification preferences.",
-};
+export const generateMetadata = localizedMetadata("AccountSettings.pageTitle");
 
 /**
  * Desktop-only.

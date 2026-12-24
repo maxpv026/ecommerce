@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
 import CartPage from "@/components/CartPage";
 import { auth } from "@/auth";
 import { getProducts } from "@/lib/data";
 import { getFgasSummary } from "@/lib/fgasAccount";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Your Cart — My Energy",
-  description: "Review your refrigerant cylinders and proceed to checkout.",
-};
+export const generateMetadata = localizedMetadata("Cart.yourCart", { descriptionKey: "Meta.cartDescription" });
 
 // The buyer's F-Gas standing comes from the row (lib/fgasAccount), not the
 // session: the JWT is only as fresh as the last sign-in. UI only — prepareOrder

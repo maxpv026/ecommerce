@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Suchen",
     "ariaLabel": "Hauptnavigation",
-    "cartWithCount": "Warenkorb, {count, plural, one {# Artikel} other {# Artikel}}"
+    "cartWithCount": "Warenkorb, {count, plural, one {# Artikel} other {# Artikel}}",
+    "back": "Zurück"
   },
   "Header": {
     "favoritesAria": "Favoriten",
@@ -211,35 +212,6 @@
     "protectedCheckout": "Geschützt durch My Energy Secure Checkout.",
     "agreeTerms": "Mit der Fortsetzung stimmen Sie unseren Nutzungsbedingungen und der Datenschutzrichtlinie zu."
   },
-  "Home": {
-    "heroBadge": "F-Gas-zertifiziert · Versand in 24 Std.",
-    "heroTitleLine1": "Premium-Kältemittel.",
-    "heroTitleLine2": "Intelligent zugeordnet.",
-    "heroSubtitle": "Zertifizierte Neu- und Recycling-Flaschen für gewerbliche HLK-Anlagen. Nennen Sie uns das Gerät, wir ermitteln die genaue Füllmenge.",
-    "heroSearchPlaceholder": "KI fragen — „30 lb für ein Carrier 38MURA Dachgerät“",
-    "heroMatchButton": "Zuordnen",
-    "filterClear": "Zurücksetzen",
-    "popularCylinders": "Beliebte Flaschen",
-    "inStockShipsFrom": "Auf Lager, Versand aus Dallas & Newark",
-    "resultsFor": "{count, plural, one {# Treffer} other {# Treffer}} für \"{query}\"",
-    "noResults": "Keine Flaschen entsprechen \"{query}\".",
-    "addToCart": "In den Warenkorb"
-  },
-  "Trust": {
-    "eyebrow": "EU-LOGISTIK & VERTRAUEN",
-    "title": "Gemacht für europäische Serviceteams",
-    "deliveryTitle": "Nahtlose EU-weite Lieferung. Blitzschnell.",
-    "deliveryBody": "Wir liefern Premium-Kältemittel in alle Länder der Europäischen Union. Mit strategisch platzierten Fulfillment-Zentren garantieren wir Versand am selben Tag und eine Lieferzeit von 1–3 Tagen zu den meisten Zielen.",
-    "statCountriesLabel": "Belieferte EU-Länder",
-    "statHubsLabel": "Fulfillment-Zentren",
-    "statTransitLabel": "Typische Laufzeit",
-    "safetyCardTitle": "100 % sicher & zertifiziert",
-    "safetyCardBody": "Vollständig konform mit den EU-ADR-Vorschriften für den Transport von Druckgasen. Jede Sendung ist vollständig versichert, nachverfolgbar und wird mit laborgerechter Sorgfalt behandelt.",
-    "safetyCardTag": "ADR-KLASSE-2-TRANSPORTEURE",
-    "trustedCardTitle": "Vertraut von Branchenführern",
-    "trustedCardBody": "Schließen Sie sich Tausenden zertifizierten HLK-Fachkräften in ganz Europa an, die sich bei My Energy auf garantierte Reinheit und mühelose Compliance verlassen.",
-    "trustedCardTag": "9.400+ VERIFIZIERTE TECHNIKER"
-  },
   "Footer": {
     "tagline": "Premium-Kältemittel, präzise beschafft. Intelligent geliefert.",
     "productsHeading": "Produkte",
@@ -393,14 +365,15 @@
     "lineStockLimit": "Nur {count} auf Lager",
     "cartRemovedTitle": "Nicht mehr erhältlich",
     "cartRemovedBody": "{items}: nicht mehr im Sortiment. Entfernen Sie den Artikel, um fortzufahren.",
-    "fgasAtCheckout": "F-Gas-Kältemittel: Ihr Zertifikat fügen Sie an der Kasse hinzu — als Foto, PDF oder per WhatsApp.",
+    "fgasAtCheckout": "F-Gas-Kältemittel: Ihr Zertifikat können Sie an der Kasse hinzufügen oder nach der Bestellung senden.",
     "vatEuB2b": "0 % USt. — EU-B2B, Reverse Charge",
     "vatNote": "0 % USt. für EU-Unternehmen mit gültiger USt-IdNr.; die lokale USt. gilt nur für Inlands- bzw. Bestellungen ohne USt-IdNr. an der Kasse.",
     "checkoutReassure": "Jetzt keine Zahlung nötig — Ihre Bestellung ist bis zur F-Gas-Prüfung und Rechnung reserviert.",
     "deliverySeparate": "Nach Speditionstarif",
     "deliverySeparateNote": "Die ADR-Lieferung wird separat nach Speditionstarif bezahlt — sie ist nicht in diesem Betrag enthalten.",
     "vatZero": "0 % USt. — Verkauf ohne USt.",
-    "vatNoteZero": "Verkauf ohne USt. (0 %) an alle Käufer — es wird keine USt. aufgeschlagen, mit oder ohne USt-IdNr."
+    "vatNoteZero": "Verkauf ohne USt. (0 %) an alle Käufer — es wird keine USt. aufgeschlagen, mit oder ohne USt-IdNr.",
+    "viewProduct": "{name} ansehen"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 KONFORMITÄTSPRÜFUNG",
@@ -544,7 +517,7 @@
     "bulkTitle": "Intelligente Großbestellung (BOM / CSV / PDF)",
     "bulkSubtitle": "Liste einfügen oder Datei ablegen — jede Zeile wird mit dem aktuellen Lagerbestand abgeglichen",
     "bulkOpen": "Importterminal öffnen",
-    "sdsTitle": "Sicherheitsdatenblätter (SDB & CoA)",
+    "sdsTitle": "Sicherheitsdatenblätter (SDB)",
     "sdsPill": "{gas} SDB",
     "sdsAll": "Alle Dokumente",
     "hubEyebrow": "Preisindex & F-Gas-Status",
@@ -776,7 +749,7 @@
     "guest_country": "Land",
     "declaration": "Ich bestätige, dass mein Unternehmen ein nach Verordnung (EU) 2024/573 F-Gas-zertifiziertes Unternehmen (oder ein autorisierter B2B-Wiederverkäufer) ist, und dass die Bestellung erst nach Prüfung des F-Gas-Zertifikats versandt wird.",
     "errorDeclaration": "Bitte bestätigen Sie die F-Gas-Erklärung.",
-    "errorDocument": "Bitte fügen Sie ein Foto oder PDF des Zertifikats hinzu — oder wählen Sie den Versand per WhatsApp.",
+    "errorDocument": "Bitte fügen Sie ein Foto oder PDF des Zertifikats hinzu — oder senden Sie es erst nach der Bestellung.",
     "errorAccountExists": "Für diese E-Mail gibt es bereits ein Konto — bitte melden Sie sich an (Ihr Warenkorb bleibt erhalten).",
     "errorDetails": "Bitte füllen Sie die markierten Felder aus.",
     "errorRateLimited": "Zu viele Versuche — bitte warten Sie einige Minuten.",
@@ -812,7 +785,11 @@
     "reassureGuest": "Kein Kundenkonto nötig",
     "reassureVat": "0 % MwSt.",
     "reassureDeposit": "{deposit} Pfand rückzahlbar, keine Miete",
-    "reassureAdr": "ADR nach Speditionstarif"
+    "reassureAdr": "ADR nach Speditionstarif",
+    "stripPay": "Jetzt keine Zahlung nötig – Rechnung per E-Mail",
+    "stripFgas": "F-Gas-Zertifikat: auch nach der Bestellung möglich",
+    "stripSeller": "Verkäufer: {name} · Lager in Brno (CZ)",
+    "opensNewTab": "öffnet in neuem Tab"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -858,7 +835,6 @@
     "adrChip": "ADR-Fracht",
     "manageAddresses": "Adressen verwalten",
     "statSinceNote": "Seit {year}",
-    "statPurityNote": "AHRI-700-geprüft",
     "adrHeading": "GESPEICHERTE ADRESSEN",
     "adrCount": "{count} gespeichert",
     "adrAddNew": "Neue Adresse hinzufügen",
@@ -1101,7 +1077,6 @@
     "aiCompatible": "Kompatibel — verifiziert",
     "aiIncompatible": "Nicht kompatibel",
     "aiUnknown": "Mehr Details nötig",
-    "assurance1": "Chargen-Analysezertifikat",
     "assurance2": "ADR-Fracht",
     "assurance3": "F-Gas-verifiziert",
     "specsTitle": "TECHNISCHE DATEN",
@@ -1118,8 +1093,6 @@
     "docAdrMeta": "PDF · 0,6 MB · gültig bis 2027",
     "docCoa": "Analysezertifikat",
     "docCoaMeta": "PDF · je Los",
-    "docAhri": "AHRI-700-Konformität",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Auf Anfrage erhältlich",
     "noteTitle": "Handhabung & Transport",
     "noteLink": "Handhabungsleitfaden lesen",
@@ -1145,7 +1118,6 @@
     "qtyQuick": "Schnellauswahl Menge",
     "trustVat": "EU-Rechnung mit USt.",
     "trustAdr": "ADR-konforme Lieferung",
-    "trustDocs": "SDB & CoA inklusive",
     "trustDocsOnRequest": "SDB & CoA auf Anfrage",
     "waOrder": "Per WhatsApp fragen / bestellen",
     "waMessage": "Hallo, ich interessiere mich für {name} ({size}, {price} ohne MwSt.). Wie hoch sind die ADR-Lieferkosten nach …?",
@@ -1283,7 +1255,15 @@
     "trackingArrivesFleet": "Eigenes ADR-Fahrzeug · Ankunft {date}",
     "trackingReadyForPickup": "Abholbereit im Lager",
     "trackingPreparingPickup": "Wird für die Abholung vorbereitet",
-    "trackingCollected": "Abgeholt"
+    "trackingCollected": "Abgeholt",
+    "ordersActive": "Aktiv ({count})",
+    "ordersCompleted": "Abgeschlossen",
+    "ordersPast": "Frühere Bestellungen",
+    "ordersNoActive": "Derzeit keine aktiven Lieferungen.",
+    "ordersNoCompleted": "Noch keine abgeschlossenen Bestellungen.",
+    "orderRecipient": "Empfänger: {name}",
+    "orderInTransit": "Unterwegs",
+    "orderProcessing": "In Bearbeitung"
   },
   "OrderHistory": {
     "eyebrow": "BESTELLVERLAUF",
@@ -1380,7 +1360,9 @@
     "phraseBadgeCustom": "Wiederherstellungsphrase: benutzerdefiniert"
   },
   "Theme": {
-    "saveFailed": "Ihr Thema konnte nicht gespeichert werden. Es wurde zurückgesetzt."
+    "saveFailed": "Ihr Thema konnte nicht gespeichert werden. Es wurde zurückgesetzt.",
+    "toDark": "Zum dunklen Design wechseln",
+    "toLight": "Zum hellen Design wechseln"
   },
   "OrderDetail": {
     "back": "Zurück",
@@ -2955,7 +2937,7 @@
     "docsFilter_all": "Alle Dokumente",
     "docsFilter_invoices": "Rechnungen PDF",
     "docsFilter_fgas": "F-Gas & Prüfung",
-    "docsFilter_sds": "SDB & CoA",
+    "docsFilter_sds": "SDB",
     "docsInvoices": "Rechnungen & Primärdokumente",
     "docsInvoicesEmpty": "Noch keine Rechnungen — jede Bestellung wird mit einer Rechnung versehen.",
     "pay_PAID": "Bezahlt",
@@ -2979,7 +2961,7 @@
     "auditLogTotals": "{year}: {kg} kg geliefert · {t} t CO₂e",
     "exportPdf": "PDF exportieren",
     "exportCsv": "CSV exportieren",
-    "docsSds": "Sicherheitsdatenblätter (SDB) & Analysezertifikate",
+    "docsSds": "Sicherheitsdatenblätter (SDB)",
     "boughtByYou": "Von Ihnen gekauft",
     "inFavourites": "In Favoriten",
     "openSds": "SDB öffnen (PDF)",
@@ -2998,7 +2980,10 @@
     "faqA_address": "Fragen Sie im Support-Chat mit Ihrer Bestellnummer. Unser Logistikteam kann den Lieferort bis zur Versendung der Bestellung ändern.",
     "faqQ_cylinders": "Wie gebe ich leere Zylinder zurück?",
     "faqA_cylinders": "Profil → Zylinder & Pfand → Rückgabe anfordern. Wählen Sie die Abholung von einer Ihrer Adressen oder die Abgabe in unserem Lager; das Pfand wird erstattet, sobald die Zylinder ankommen.",
-    "lead": "Bestellungen, Zylinder, Dokumente und F-Gas an einem Ort."
+    "lead": "Bestellungen, Zylinder, Dokumente und F-Gas an einem Ort.",
+    "restockKicker": "Nachbestellung empfohlen",
+    "restockAdd": "{count} in den Warenkorb",
+    "restockFailed": "Der Vorschlag konnte nicht ausgeblendet werden. Bitte versuchen Sie es erneut."
   },
   "MarketHub": {
     "title": "Markthub",
@@ -3397,14 +3382,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Versanddokumente",
-    "docsMeta": "Ausgestellt pro Sendung oder pro Charge, daher kommen sie mit Ihrer Bestellung und nicht als Download pro Gas.",
+    "docsMeta": "Werden je Sendung oder Charge ausgestellt, nicht als Download je Gas.",
     "docAdrWritten": "ADR-Anweisungen in Schriftform (5.4.3)",
     "docAdrWrittenBody": "Das UNECE-Formular auf vier Seiten in einer Sprache, die die Besatzung versteht; es reist in der Kabine bei jeder Sendung mit.",
     "docAdrTransport": "ADR-Transportdokument (5.4.1)",
     "docAdrTransportBody": "UN-Nummer, ordnungsgemäßer Versandname, Klasse, Tunnelcode und Menge — basierend auf Ihrer Bestellung.",
     "docAdrTransportLink": "Meine Bestellungen",
-    "docCoa": "Zertifikat über die Analyse (CoA) / AHRI-700",
-    "docCoaBody": "Pro Charge vom Lieferanten ausgestellt und mit den Zylindern geliefert, die es zertifiziert.",
+    "docCoa": "Zertifikat über die Analyse (CoA)",
+    "docCoaBody": "Analysezertifikat der Charge auf Anfrage.",
     "docFgasLog": "F-Gas-Logbuch und Jahresbericht",
     "docFgasLogBody": "Kilogramm und t CO₂e jedes gelieferten Gases, exportierbar für die Berichterstattung gemäß EU 2024/573.",
     "docFgasLogLink": "Logbuch öffnen",
@@ -3652,11 +3637,11 @@
   },
   "FgasProof": {
     "title": "F-Gas-Zertifikat (EU 2024/573)",
-    "lead": "F-Gas-Kältemittel werden nur an zertifizierte Unternehmen verkauft. Fügen Sie Ihr Zertifikat jetzt hinzu oder senden Sie es unserem Manager — wir prüfen es vor dem Versand.",
+    "lead": "F-Gas-Kältemittel liefern wir nur an zertifizierte Unternehmen. Wir prüfen Ihr Zertifikat vor dem Versand – nicht vor der Bestellung. Bestellen Sie jetzt und senden Sie es danach, oder fügen Sie es gleich hier hinzu.",
     "methodUpload": "Foto oder PDF jetzt hochladen",
     "methodUploadHint": "Am schnellsten — meist prüfen wir es am selben Werktag.",
-    "methodWhatsapp": "Ich sende es per WhatsApp / an den Manager vor dem Versand",
-    "methodWhatsappHint": "Ihre Bestellung wird jetzt reserviert; wir versenden, sobald wir das Zertifikat gesehen haben.",
+    "methodWhatsapp": "Nach der Bestellung senden",
+    "methodWhatsappHint": "Jetzt nichts hochladen: Ihre Bestellung wird reserviert, auf der nächsten Seite finden Sie den WhatsApp-Button und einen Upload-Link. Wir versenden, sobald das Zertifikat geprüft ist.",
     "pick": "F-Gas-Dokument fotografieren oder hochladen (JPG, PNG, PDF)",
     "pickHint": "Fotos werden automatisch verkleinert · PDF bis 4 MB",
     "replace": "Ersetzen",
@@ -3675,7 +3660,8 @@
     "managerNote": "Unser Manager meldet sich, um das Zertifikat vor dem Versand zu erhalten.",
     "waCartMessage": "Hallo! Hier ist mein F-Gas-Zertifikat für meine Bestellung.\n{items}\nFirma: {company}\nE-Mail: {email}\nTelefon: {phone}",
     "waOrderMessage": "Hallo! Hier ist mein F-Gas-Zertifikat für die Bestellung {order}.\nFirma: {company}\nE-Mail: {email}\nTelefon: {phone}",
-    "waProfileMessage": "Hallo! Hier ist mein F-Gas-Zertifikat für mein Konto.\nFirma: {company}\nE-Mail: {email}"
+    "waProfileMessage": "Hallo! Hier ist mein F-Gas-Zertifikat für mein Konto.\nFirma: {company}\nE-Mail: {email}",
+    "laterBadge": "Für die Bestellung nicht nötig"
   },
   "FgasUploadPage": {
     "title": "F-Gas-Zertifikat für Bestellung {order}",
@@ -3850,5 +3836,15 @@
     "rightsAfter": "Zur Ausübung Ihrer Rechte schreiben Sie an {email}. Sie haben außerdem das Recht, sich bei einer Aufsichtsbehörde zu beschweren — in Bulgarien bei der Kommission für den Schutz personenbezogener Daten (КЗЛД, Sofia, www.cpdp.bg) — oder bei der Behörde in Ihrem Wohn- oder Arbeitsland.",
     "requiredTitle": "Müssen Sie Daten angeben?",
     "requiredBody": "Für eine Bestellung oder ein Kundenkonto benötigen wir die als Pflichtfelder gekennzeichneten Angaben; ohne sie können wir den Vertrag nicht schließen oder erfüllen. Zertifizierungspflichtige Kältemittel können wir nur gegen einen gültigen F-Gas-Nachweis liefern. Die Einwilligung in Statistik und Marketing ist freiwillig und hat keinen Einfluss darauf, was Sie kaufen können."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Premium-Kältemittel",
+    "homeDescription": "Kältemittelflaschen für Kälte- und Klimafachbetriebe in der EU — mit Sicherheitsdatenblättern und ADR-konformer Lieferung.",
+    "cartDescription": "Prüfen Sie Ihre Kältemittelflaschen und gehen Sie weiter zur Bestellung.",
+    "checkoutDescription": "Bestätigen Sie Ihre Lieferdaten und bestellen Sie Kältemittel — Zahlung per Banküberweisung auf Rechnung.",
+    "termsDescription": "Die Bedingungen, zu denen My Energy Kältemittel verkauft.",
+    "termsLanguageNote": "Dieses Dokument liegt nur auf Englisch vor.",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundBody": "Diese Seite existiert nicht oder wurde verschoben."
   }
 }

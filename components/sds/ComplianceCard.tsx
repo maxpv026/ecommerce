@@ -58,7 +58,7 @@ export default function ComplianceCard({ lines, detected, countryNames }: Props)
               setChosen(true);
             }}
             data-emg-country
-            className="h-8 max-w-[190px] cursor-pointer appearance-none truncate rounded-full border border-slate-900/[.12] bg-white/70 py-0 pl-3 pr-7 text-[12.5px] font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-[#141518] dark:[&>option]:text-slate-100"
+            className="h-8 max-w-[190px] max-sm:h-10 cursor-pointer appearance-none truncate rounded-full border border-slate-900/[.12] bg-white/70 py-0 pl-3 pr-7 text-[12.5px] font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-[#141518] dark:[&>option]:text-slate-100"
           >
             {!detected && <option value="EU">🇪🇺 {t("countryEu")}</option>}
             {options.map((o) => (

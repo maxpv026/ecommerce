@@ -27,8 +27,12 @@ import MobileTopBar from "./MobileTopBar";
  * and a second sticky header would collide with it. Pages that are the same
  * responsive design at every width (no phone bar of their own) pass
  * `mobileTopBar` for the app bar instead (components/MobileTopBar).
+ *
+ * `checkout` keeps a buyer on the order: the header drops what leads a guest
+ * to a sign-in wall (favourites), and phones get the bar with the brand,
+ * language and theme only — no search or account to wander off to.
  */
-export default function AppChrome({ children, mobileTopBar = false }: { children: ReactNode; mobileTopBar?: boolean }) {
+export default function AppChrome({ children, mobileTopBar = false, checkout = false }: { children: ReactNode; mobileTopBar?: boolean; checkout?: boolean }) {
   const [authOpen, setAuthOpen] = useState(false);
 
   return (
@@ -41,10 +45,10 @@ export default function AppChrome({ children, mobileTopBar = false }: { children
           containing block is the page again; `hidden` still takes it out on
           mobile, where the page draws its own bar. */}
       <div className="hidden md:contents">
-        <Header onSignInClick={() => setAuthOpen(true)} />
+        <Header onSignInClick={() => setAuthOpen(true)} checkout={checkout} />
       </div>
       {/* Pages with no bar of their own on phones (the hub, categories, SDS) take the app bar. */}
-      {mobileTopBar && <MobileTopBar />}
+      {(mobileTopBar || checkout) && <MobileTopBar minimal={checkout} />}
       {children}
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </>

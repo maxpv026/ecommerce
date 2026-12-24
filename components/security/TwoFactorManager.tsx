@@ -23,7 +23,7 @@ import PasskeysSection from "./PasskeysSection";
 
 const CHIP = "inline-flex items-center gap-1 rounded-full border px-2 py-px text-[10.5px] font-semibold whitespace-nowrap";
 const CHIP_OK = "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]";
-const CHIP_WARN = "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#b45309] dark:text-[#fbbf24]";
+const CHIP_WARN = "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#a34a08] dark:text-[#fbbf24]";
 const BTN =
   "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-900/[.12] bg-white/70 px-3.5 text-[13px] font-semibold text-slate-800 transition-colors hover:bg-slate-900/[.04] disabled:opacity-50 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 dark:hover:bg-white/[.09]";
 const PRIMARY = "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50";

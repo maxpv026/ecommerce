@@ -7,7 +7,8 @@
     "profile": "Profilis",
     "search": "Ieškoti",
     "ariaLabel": "Pagrindinė navigacija",
-    "cartWithCount": "Krepšelis, {count, plural, one {# prekė} few {# prekės} many {# prekių} other {# prekių}}"
+    "cartWithCount": "Krepšelis, {count, plural, one {# prekė} few {# prekės} many {# prekių} other {# prekių}}",
+    "back": "Atgal"
   },
   "Header": {
     "favoritesAria": "Mėgstamiausi",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Tęsti su „Google“",
     "protectedCheckout": "Apsaugota „My Energy Secure Checkout“.",
     "agreeTerms": "Tęsdami sutinkate su mūsų Sąlygomis ir Privatumo politika."
-  },
-  "Home": {
-    "heroBadge": "F dujų sertifikatas · Siunčiama per 24 val.",
-    "heroTitleLine1": "Aukščiausios kokybės šaltnešiai.",
-    "heroTitleLine2": "Sumaniai parinkti.",
-    "heroSubtitle": "Sertifikuoti nauji ir regeneruoti balionai komerciniam HVAC. Pasakykite mums įrenginį, mes nustatysime tikslų užpildymo kiekį.",
-    "heroSearchPlaceholder": "Klauskite AI — „30 lb Carrier 38MURA stogo įrenginiui“",
-    "heroMatchButton": "Ieškoti",
-    "filterClear": "Išvalyti",
-    "popularCylinders": "Populiarūs balionai",
-    "inStockShipsFrom": "Yra sandėlyje, siunčiama iš Dalaso ir Niuarko",
-    "resultsFor": "{count, plural, one {# rezultatas} other {# rezultatai}} pagal \"{query}\"",
-    "noResults": "Nė vienas balionas neatitinka \"{query}\".",
-    "addToCart": "Į krepšelį"
-  },
-  "Trust": {
-    "eyebrow": "ES LOGISTIKA IR PASITIKĖJIMAS",
-    "title": "Sukurta Europos aptarnavimo komandoms",
-    "deliveryTitle": "Sklandus pristatymas visoje ES. Žaibiškai greitas.",
-    "deliveryBody": "Pristatome aukščiausios kokybės šaltnešius į visas Europos Sąjungos šalis. Dėl strategiškai išdėstytų logistikos centrų garantuojame tos pačios dienos išsiuntimą ir pristatymą per 1–3 dienas į daugumą paskirties vietų.",
-    "statCountriesLabel": "Aptarnaujamų ES šalių",
-    "statHubsLabel": "Logistikos centrų",
-    "statTransitLabel": "Įprastas pristatymo laikas",
-    "safetyCardTitle": "100 % saugu ir sertifikuota",
-    "safetyCardBody": "Visiškai atitinka ES ADR reikalavimus dėl slėginių dujų vežimo. Kiekviena siunta yra visiškai apdrausta, sekama ir tvarkoma laboratoriniu kruopštumu.",
-    "safetyCardTag": "ADR 2 KLASĖS VEŽĖJAI",
-    "trustedCardTitle": "Pramonės lyderių pasitikėjimas",
-    "trustedCardBody": "Prisijunkite prie tūkstančių sertifikuotų HVAC specialistų visoje Europoje, kurie pasitiki „My Energy“ dėl garantuoto grynumo ir nesudėtingos atitikties.",
-    "trustedCardTag": "9400+ PATIKRINTŲ TECHNIKŲ"
   },
   "Footer": {
     "tagline": "Aukščiausios kokybės šaltnešiai, tiksliai parenkami. Sumaniai pristatomi.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Išmanus didmeninis užsakymas (BOM / CSV / PDF)",
     "bulkSubtitle": "Įklijuokite sąrašą arba įkelkite failą — kiekviena eilutė atitinka gyvą atsargą",
     "bulkOpen": "Atidaryti importo terminalą",
-    "sdsTitle": "Saugos duomenų lapai (SDL & CoA)",
+    "sdsTitle": "Saugos duomenų lapai (SDL)",
     "sdsPill": "{gas} SDL",
     "sdsAll": "Visi dokumentai",
     "hubEyebrow": "Kainų indeksas & F dujų būsena",
@@ -803,7 +775,6 @@
     "adrChip": "ADR gabenimas",
     "manageAddresses": "Tvarkyti adresus",
     "statSinceNote": "Nuo {year}",
-    "statPurityNote": "Patikrinta pagal AHRI-700",
     "adrHeading": "IŠSAUGOTI ADRESAI",
     "adrCount": "{count} išsaugota",
     "adrAddNew": "Pridėti naują adresą",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Suderinama — patvirtinta",
     "aiIncompatible": "Nesuderinama",
     "aiUnknown": "Reikia daugiau info",
-    "assurance1": "Partijos CoA",
     "assurance2": "ADR gabenimas",
     "assurance3": "F-dujos patvirtinta",
     "specsTitle": "TECHNINĖS SPECIFIKACIJOS",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · galioja iki 2027",
     "docCoa": "Analizės sertifikatas",
     "docCoaMeta": "PDF · partijai",
-    "docAhri": "AHRI-700 atitiktis",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Galima pagal užklausą",
     "noteTitle": "Tvarkymas ir gabenimas",
     "noteLink": "Skaityti tvarkymo gidą",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Greitas kiekio pasirinkimas",
     "trustVat": "ES PVM sąskaita faktūra",
     "trustAdr": "ADR reikalavimus atitinkantis pristatymas",
-    "trustDocs": "SDL ir CoA pridedami",
     "trustDocsOnRequest": "SDL ir CoA pagal užklausą",
     "specCas": "CAS numeris",
     "specUn": "JT numeris",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Atkūrimo frazė: pasirinktinė"
   },
   "Theme": {
-    "saveFailed": "Nepavyko išsaugoti jūsų temos. Ji buvo pakeista atgal."
+    "saveFailed": "Nepavyko išsaugoti jūsų temos. Ji buvo pakeista atgal.",
+    "toDark": "Perjungti į tamsią temą",
+    "toLight": "Perjungti į šviesią temą"
   },
   "OrderDetail": {
     "back": "Atgal",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Visi dokumentai",
     "docsFilter_invoices": "Sąskaitos PDF",
     "docsFilter_fgas": "F dujos ir auditas",
-    "docsFilter_sds": "SDL ir CoA",
+    "docsFilter_sds": "SDL",
     "docsInvoices": "Sąskaitos ir pirminiai dokumentai",
     "docsInvoicesEmpty": "Dar nėra sąskaitų — kiekvienam užsakymui išrašoma viena.",
     "pay_PAID": "Apmokėta",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg pristatyta · {t} t CO₂e",
     "exportPdf": "Eksportuoti PDF",
     "exportCsv": "Eksportuoti CSV",
-    "docsSds": "Saugos duomenų lapai (SDL) ir analizės sertifikatai",
+    "docsSds": "Saugos duomenų lapai (SDL)",
     "boughtByYou": "Pirkta jūsų",
     "inFavourites": "Mėgstamiausiuose",
     "openSds": "Atidaryti SDL (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "ES 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Siuntimo dokumentai",
-    "docsMeta": "Išduodami pagal siuntą arba partiją, todėl jie ateina su jūsų užsakymu, o ne kaip atsisiuntimas pagal dujas.",
+    "docsMeta": "Išduodami siuntai arba partijai, o ne kaip atsisiunčiamas failas kiekvienoms dujoms.",
     "docAdrWritten": "ADR instrukcijos raštu (5.4.3)",
     "docAdrWrittenBody": "UNECE keturių puslapių forma kalba, kurią įgula skaito; ji keliauja kabinoje kiekvienam siuntimui.",
     "docAdrTransport": "ADR transporto dokumentas (5.4.1)",
     "docAdrTransportBody": "UN numeris, tinkamas siuntimo pavadinimas, klasė, tunelio kodas ir kiekis — parengti pagal jūsų užsakymą.",
     "docAdrTransportLink": "Mano užsakymai",
-    "docCoa": "Analizės sertifikatas (CoA) / AHRI-700",
-    "docCoaBody": "Išduodamas pagal partiją tiekėjo ir pristatomas su balionais, kuriuos jis sertifikuoja.",
+    "docCoa": "Analizės sertifikatas (CoA)",
+    "docCoaBody": "Partijos analizės sertifikatas pagal pageidavimą.",
     "docFgasLog": "F-dujų žurnalas ir metinė ataskaita",
     "docFgasLogBody": "Kilogramai ir t CO₂e kiekvieno dujų, tiekiamų jums, eksportuojami ES 2024/573 ataskaitoms.",
     "docFgasLogLink": "Atidaryti žurnalą",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Išsiųsiu per WhatsApp / vadybininkui prieš išsiuntimą",
     "whatsapp": "Siųsti administratoriui per WhatsApp",
     "whatsappHint": "Atidaro WhatsApp su užsakymo duomenimis — tik pridėkite nuotrauką ir bakstelėkite Siųsti."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — aukščiausios kokybės šaltnešiai",
+    "homeDescription": "Šaltnešio balionai ES vėdinimo ir šaldymo įmonėms — su saugos duomenų lapais ir ADR reikalavimus atitinkančiu pristatymu.",
+    "cartDescription": "Peržiūrėkite pasirinktus šaltnešio balionus ir tęskite užsakymą.",
+    "checkoutDescription": "Patvirtinkite pristatymo duomenis ir pateikite šaltnešio užsakymą — apmokėjimas banko pavedimu pagal sąskaitą.",
+    "termsDescription": "Sąlygos, kuriomis „My Energy“ parduoda šaltnešius.",
+    "termsLanguageNote": "Šis dokumentas pateikiamas tik anglų kalba.",
+    "notFoundTitle": "Puslapis nerastas",
+    "notFoundBody": "Šio puslapio nėra arba jis perkeltas."
   }
 }

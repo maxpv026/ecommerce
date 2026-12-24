@@ -8,7 +8,7 @@ import RequestQuoteModal from "@/components/RequestQuoteModal";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import Footer from "@/components/Footer";
 import AIChatWidgetMount from "@/components/AIChatWidgetMount";
 import SmartOrderMount from "@/components/smartOrder/SmartOrderMount";
@@ -24,10 +24,12 @@ import { routing } from "@/i18n/routing";
 import { globalClientMessages } from "@/lib/i18n/clientMessages";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "My Energy — Premium Refrigerants",
-  description: "Certified virgin and reclaimed refrigerant cylinders for commercial HVAC, smartly matched to your unit.",
-};
+/** The home page's title and description, and the fallback for pages that set none. */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return { title: t("homeTitle"), description: t("homeDescription") };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

@@ -68,6 +68,25 @@ export function sendGa4Event(name: string, params: Record<string, unknown>): voi
   }
 }
 
+/**
+ * Pushes out what GA4 is holding back. gtag.js batches ordinary events for
+ * about five seconds, so a click that leaves the page — wa.me opening the
+ * WhatsApp app, a tel: link — is lost when a phone suspends or drops the tab
+ * first (measured with the live gtag.js; `transport_type: "beacon"` and
+ * `event_callback` don't change it, GA4 ignores both). An event whose shared
+ * parameters differ from the queued ones can't join the batch, so gtag sends
+ * the queue at once: here a `contact_handoff` with another screen_resolution.
+ * The held event leaves within ~20 ms, before the browser switches apps, and
+ * is still counted exactly once.
+ *
+ * Only call it when analytics consent is granted — without it GA4 has no
+ * event worth rushing. If the event is marked as a key event in GA4 (Admin →
+ * Events), gtag sends it immediately by itself and this can go.
+ */
+export function flushGa4(): void {
+  sendGa4Event("contact_handoff", { screen_resolution: "0x0" });
+}
+
 /** GA4 e-commerce events that have a Meta Pixel standard-event twin (lib/consentTags). */
 const META_EVENT: Partial<Record<EcommerceEvent, string>> = {
   view_item: "ViewContent",

@@ -2,6 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind's slate-500 is 4.1–4.5:1 on the canvas and the grey panels, a hair
+   under AA for the small captions it is used for. One step darker (4.6–5.0:1),
+   light mode only — on dark surfaces it would go the wrong way. */
+:root:not(.dark) {
+  --color-slate-500: #5a6c86;
+}
+
 :root {
   /* ── Premium light theme ──────────────────────────────────────────────
      Canvas is a cool off-white; cards, popovers and inputs stay pure white,

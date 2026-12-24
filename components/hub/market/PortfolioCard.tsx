@@ -31,7 +31,7 @@ export default function PortfolioCard({ portfolio, signedIn, onNeedSignIn }: { p
       {!signedIn ? (
         <div className="mt-3">
           <p className="m-0 text-[13px] leading-[1.55] text-slate-600 dark:text-slate-300">{t("portfolioGuest")}</p>
-          <button type="button" onClick={onNeedSignIn} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-hub-signin>
+          <button type="button" onClick={onNeedSignIn} className="mt-3 inline-flex max-sm:min-h-10 items-center gap-1.5 text-[13px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-hub-signin>
             <LogIn size={14} strokeWidth={2.2} />
             {t("signIn")}
           </button>

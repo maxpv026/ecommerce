@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Moon, Sun } from "lucide-react";
 import { useThemeChoice } from "@/lib/hooks/useThemeChoice";
 
@@ -17,13 +18,14 @@ interface ThemeToggleProps {
  * the same hook as settings, so a signed-in flip reaches the account too.
  */
 export default function ThemeToggle({ className, iconSize = 15 }: ThemeToggleProps) {
+  const t = useTranslations("Theme");
   const { isDark, setChoice } = useThemeChoice();
 
   return (
     <button
       type="button"
       onClick={() => setChoice(isDark ? "light" : "dark")}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={t(isDark ? "toLight" : "toDark")}
       className={className ?? DEFAULT_CLASSNAME}
     >
       {isDark ? <Sun size={iconSize} strokeWidth={2} /> : <Moon size={iconSize} strokeWidth={2} />}

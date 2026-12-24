@@ -19,9 +19,13 @@ import { initialsFrom } from "@/lib/initials";
  */
 
 const ICON_BTN =
-  "flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/80 text-slate-600 transition-colors active:scale-95 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-300";
+  "flex h-10 w-10 flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/80 text-slate-600 transition-colors active:scale-95 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-300";
 
-export default function MobileTopBar() {
+const LANG_BTN =
+  "flex h-10 flex-none items-center gap-1.5 rounded-full border border-slate-900/[.1] bg-white/80 px-2.5 text-[12.5px] font-semibold text-slate-700 transition-colors active:scale-95 disabled:opacity-60 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-200";
+
+/** `minimal` (checkout): brand, language and theme — nothing that leads away from the order. */
+export default function MobileTopBar({ minimal = false }: { minimal?: boolean }) {
   const t = useTranslations("Nav");
   const tm = useTranslations("HomeMobile");
   const { data: session, status } = useSession();
@@ -33,38 +37,40 @@ export default function MobileTopBar() {
       data-mobile-topbar
     >
       <div className="flex items-center gap-1.5">
-        <Link href="/" className="flex min-w-0 flex-1 items-center gap-2" data-topbar-logo>
+        <Link href="/" className="flex h-10 min-w-0 flex-1 items-center gap-1.5" data-topbar-logo>
           <span aria-hidden className="block h-[13px] w-[13px] flex-none rounded-full border-[3px] border-slate-900 dark:border-slate-50" />
-          <span className="truncate text-[17px] font-semibold tracking-[-.035em]">My Energy</span>
+          <span className="truncate text-[17px] font-semibold tracking-[-.035em] max-[374px]:text-[15px]">My Energy</span>
         </Link>
-        <Link href="/search" aria-label={t("search")} title={t("search")} className={ICON_BTN} data-topbar-search>
-          <Search size={17} strokeWidth={2} />
-        </Link>
+        {!minimal && (
+          <Link href="/search" aria-label={t("search")} title={t("search")} className={ICON_BTN} data-topbar-search>
+            <Search size={17} strokeWidth={2} />
+          </Link>
+        )}
         {/* No transform on this wrapper: it would re-anchor the switcher's fixed bottom sheet. */}
         <div className="flex flex-none" data-header-lang>
-          <HeaderLanguageSwitcher />
+          <HeaderLanguageSwitcher triggerClassName={LANG_BTN} />
         </div>
         <div className="flex flex-none" data-header-theme>
           <ThemeToggle iconSize={16} className={ICON_BTN} />
         </div>
-        {status === "authenticated" && user ? (
+        {minimal ? null : status === "authenticated" && user ? (
           <Link href="/profile" aria-label={tm("profileAria")} className="flex flex-none rounded-full active:scale-95" data-header-avatar>
             <Avatar
               avatarUrl={user.image ?? null}
               initials={initialsFrom(user.name ?? user.email ?? "") || "•"}
-              size={38}
+              size={40}
               tone={user.avatarTone}
               fallbackClassName="bg-blue-600 text-white"
               className="text-[12.5px]"
             />
           </Link>
         ) : status === "unauthenticated" ? (
-          <Link href="/auth" className="flex h-[38px] flex-none items-center rounded-full bg-blue-600 px-4 text-[12.5px] font-semibold text-white" data-topbar-signin>
+          <Link href="/auth" className="flex h-10 flex-none items-center rounded-full bg-blue-600 px-3 text-[12.5px] font-semibold text-white" data-topbar-signin>
             {tm("signIn")}
           </Link>
         ) : (
           // Session still loading: hold the avatar's place so nothing shifts.
-          <span aria-hidden className="h-[38px] w-[38px] flex-none rounded-full bg-slate-900/[.06] dark:bg-white/[.08]" />
+          <span aria-hidden className="h-10 w-10 flex-none rounded-full bg-slate-900/[.06] dark:bg-white/[.08]" />
         )}
       </div>
     </header>

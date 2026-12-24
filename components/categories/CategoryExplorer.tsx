@@ -25,7 +25,7 @@ const TINT: Record<Sector, string> = {
   bulk: "text-amber-700 bg-amber-600/[.08] dark:text-amber-300 dark:bg-amber-400/[.12]",
   equipment: "text-slate-700 bg-slate-900/[.06] dark:text-slate-200 dark:bg-white/[.08]",
 };
-const CHIP = "inline-flex h-7 items-center rounded-full border px-2.5 font-mono text-[12px] font-semibold transition-colors";
+const CHIP = "inline-flex h-7 items-center rounded-full border px-2.5 max-md:h-10 max-md:px-3.5 font-mono text-[12px] font-semibold transition-colors";
 
 export default function CategoryExplorer({ products }: { products: StoreProduct[] }) {
   const t = useTranslations("CategoryExplorer");
@@ -36,7 +36,7 @@ export default function CategoryExplorer({ products }: { products: StoreProduct[
     <div className="relative overflow-x-clip">
       <main className="relative mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-8 md:pb-24 md:pt-9" data-category-explorer>
         <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 lg:flex-nowrap" data-cat-header>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:basis-full">
             <h1 className="m-0 text-[28px] font-semibold leading-[1.1] tracking-[-.04em] sm:text-[34px]">{t("title")}</h1>
             <p className="m-0 mt-2 text-[14px] leading-[1.55] text-slate-500 dark:text-ink-muted" data-cat-meta>
               {t("lead")}
@@ -80,7 +80,7 @@ export default function CategoryExplorer({ products }: { products: StoreProduct[
                           {gasLabel(m)}
                         </Link>
                       ) : (
-                        <span key={m} title={t("notStocked")} className={`${CHIP} border-dashed border-slate-900/[.12] text-slate-400 dark:border-white/[.14]`} data-sector-gas={gasLabel(m)} data-stocked="0">
+                        <span key={m} title={t("notStocked")} className={`${CHIP} border-dashed border-slate-900/[.12] text-slate-500 dark:border-white/[.14]`} data-sector-gas={gasLabel(m)} data-stocked="0">
                           {gasLabel(m)}
                         </span>
                       )
@@ -92,7 +92,7 @@ export default function CategoryExplorer({ products }: { products: StoreProduct[
                   <span className="text-[13px] font-semibold tabular-nums text-slate-700 dark:text-slate-200" data-sector-from>
                     {from ? t("fromPerKg", { price: eur(from.perKg) }) : " "}
                   </span>
-                  <Link href={`/products?${new URLSearchParams(def.href).toString()}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-sector-all data-sector-count={String(list.length)}>
+                  <Link href={`/products?${new URLSearchParams(def.href).toString()}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline max-md:min-h-10 dark:text-blue-400" data-sector-all data-sector-count={String(list.length)}>
                     {t("viewItems", { n: list.length })}
                     <ArrowRight size={14} strokeWidth={2.4} />
                   </Link>

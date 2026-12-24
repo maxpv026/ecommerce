@@ -127,7 +127,7 @@ export default function MobileAuthLayout() {
               <button
                 type="button"
                 onClick={() => setMode("signin")}
-                className={`relative z-[1] h-[38px] rounded-full text-[13px] font-semibold tracking-[-.01em] transition-colors duration-200 ${
+                className={`relative z-[1] h-10 rounded-full text-[13px] font-semibold tracking-[-.01em] transition-colors duration-200 ${
                   isSignIn ? "text-slate-900 dark:text-slate-50" : "text-slate-500 dark:text-slate-400"
                 }`}
               >
@@ -136,7 +136,7 @@ export default function MobileAuthLayout() {
               <button
                 type="button"
                 onClick={() => setMode("register")}
-                className={`relative z-[1] h-[38px] rounded-full text-[13px] font-semibold tracking-[-.01em] transition-colors duration-200 ${
+                className={`relative z-[1] h-10 rounded-full text-[13px] font-semibold tracking-[-.01em] transition-colors duration-200 ${
                   !isSignIn ? "text-slate-900 dark:text-slate-50" : "text-slate-500 dark:text-slate-400"
                 }`}
               >
@@ -146,7 +146,7 @@ export default function MobileAuthLayout() {
 
             <form onSubmit={handleCredentialsSubmit} className="flex flex-col gap-3.5">
               <div>
-                <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                   {t("emailLabel")}
                 </label>
                 <div className="relative">
@@ -168,7 +168,7 @@ export default function MobileAuthLayout() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                   {t("passwordLabel")}
                 </label>
                 <div className="relative">
@@ -191,7 +191,7 @@ export default function MobileAuthLayout() {
 
               {isSignIn && (
                 <div className="-mt-1 flex justify-end">
-                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
+                  <button type="button" onClick={() => setForgotOpen(true)} data-forgot-open className="max-sm:min-h-10 text-[12.5px] text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400">
                     {tReset("forgotLink")}
                   </button>
                 </div>
@@ -199,7 +199,7 @@ export default function MobileAuthLayout() {
 
               {!isSignIn && (
                 <div>
-                  <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+                  <label className="mb-1.5 block text-[11.5px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                     {t("confirmPasswordLabel")}
                   </label>
                   <div className="relative">
@@ -232,7 +232,7 @@ export default function MobileAuthLayout() {
                 {t("continue")}
               </button>
 
-              <div className="my-1.5 flex items-center gap-3 text-[11px] tracking-[.05em] text-slate-400 dark:text-slate-500">
+              <div className="my-1.5 flex items-center gap-3 text-[11px] tracking-[.05em] text-slate-500 dark:text-slate-400">
                 <span className="h-px flex-1 bg-slate-900/[.08] dark:bg-white/10" />
                 {t("or")}
                 <span className="h-px flex-1 bg-slate-900/[.08] dark:bg-white/10" />
@@ -248,7 +248,7 @@ export default function MobileAuthLayout() {
                 {t("continueWithGoogle")}
               </button>
 
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400 dark:text-slate-500">
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-500 dark:text-slate-400">
                 <ShieldCheck size={13} strokeWidth={2} className="flex-none" />
                 {t("googleSecurityNote")}
               </p>

@@ -83,7 +83,7 @@ const ROW_BTN =
 const CHIP = "inline-flex items-center gap-1 rounded-full border px-2 py-px text-[10.5px] font-semibold whitespace-nowrap";
 const CHIP_MUTED = "border-slate-900/[.07] bg-slate-100 text-slate-600 dark:border-hairline dark:bg-surface-3 dark:text-ink-muted";
 const CHIP_OK = "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]";
-const CHIP_WARN = "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#b45309] dark:text-[#fbbf24]";
+const CHIP_WARN = "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#a34a08] dark:text-[#fbbf24]";
 const CHIP_BLUE = "border-blue-600/25 bg-blue-600/[.08] text-blue-700 dark:border-blue-400/30 dark:bg-blue-400/[.12] dark:text-blue-300";
 const INPUT =
   "h-10 w-full rounded-[12px] border border-slate-900/[.1] bg-white px-3 text-[13px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600/50 focus:ring-2 focus:ring-blue-600/10 disabled:opacity-60 dark:border-white/[.1] dark:bg-white/[.03] dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-blue-400/50 dark:focus:ring-blue-400/10";

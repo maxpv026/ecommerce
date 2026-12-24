@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check, Loader2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useCartStore } from "@/lib/store/cart";
 import { dismissRestockAlert } from "@/lib/actions/restockAlerts";
 import type { ActiveRestockAlert } from "@/lib/smartRestock";
@@ -20,6 +21,9 @@ const CARD =
   "rounded-[20px] border border-slate-900/[.08] bg-white/70 backdrop-blur-xl backdrop-saturate-150 dark:border-hairline dark:bg-glass";
 
 export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert }) {
+  const t = useTranslations("ProfileHub");
+  const tCart = useTranslations("Cart");
+  const tOrder = useTranslations("OrderDetail");
   const addItem = useCartStore((s) => s.addItem);
   // Derived from the persisted cart, not from a one-off flag: if the
   // suggested product is already in the basket the job is done, and the card
@@ -51,7 +55,7 @@ export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert 
     // Deliberately NOT marked CONVERTED: a basket is not a sale. The checkout
     // route credits the alert once an order is actually committed.
     setJustAdded(true);
-    toast.success(`${alert.recommendedQty} × ${alert.name} added to your cart`);
+    toast.success(`${alert.recommendedQty} × ${alert.name} — ${tOrder("orderAgainDone")}`);
     // Let the confirmation land, then let the card go.
     setTimeout(() => setDismissed(true), 1400);
   };
@@ -63,7 +67,7 @@ export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert 
       const result = await dismissRestockAlert(alert.id);
       if (!result.ok) {
         setDismissed(false);
-        toast.error("Could not dismiss that suggestion. Please try again.");
+        toast.error(t("restockFailed"));
       }
     });
   };
@@ -78,8 +82,8 @@ export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[10.5px] tracking-[.09em] text-slate-500 dark:text-slate-400">
-                SUGGESTED RESTOCK
+              <div className="text-[10.5px] uppercase tracking-[.09em] text-slate-500 dark:text-slate-400">
+                {t("restockKicker")}
               </div>
               <div className="mt-1 truncate text-[14.5px] font-semibold tracking-[-.02em]">
                 {alert.name}
@@ -93,7 +97,7 @@ export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert 
               type="button"
               onClick={handleDismiss}
               disabled={isPending}
-              aria-label="Dismiss this suggestion"
+              aria-label={tCart("dismiss")}
               data-restock-dismiss
               className="flex h-7 w-7 flex-none items-center justify-center rounded-[9px] text-slate-400 transition-colors hover:bg-slate-900/[.05] hover:text-slate-600 disabled:opacity-50 dark:hover:bg-white/[.06] dark:hover:text-slate-300"
             >
@@ -118,10 +122,10 @@ export default function SmartRestockCard({ alert }: { alert: ActiveRestockAlert 
               {justAdded ? (
                 <>
                   <Check size={15} strokeWidth={2.4} />
-                  Added to cart
+                  {tOrder("orderAgainDone")}
                 </>
               ) : (
-                `Add ${alert.recommendedQty} to cart`
+                t("restockAdd", { count: alert.recommendedQty })
               )}
             </button>
 

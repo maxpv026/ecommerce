@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Szukaj",
     "ariaLabel": "Główna nawigacja",
-    "cartWithCount": "Koszyk, {count, plural, one {# przedmiot} few {# przedmioty} many {# przedmiotów} other {# przedmiotów}}"
+    "cartWithCount": "Koszyk, {count, plural, one {# przedmiot} few {# przedmioty} many {# przedmiotów} other {# przedmiotów}}",
+    "back": "Wstecz"
   },
   "Header": {
     "favoritesAria": "Ulubione",
@@ -211,35 +212,6 @@
     "protectedCheckout": "Chronione przez My Energy Secure Checkout.",
     "agreeTerms": "Kontynuując, akceptujesz nasz Regulamin i Politykę prywatności."
   },
-  "Home": {
-    "heroBadge": "Certyfikat F-Gas · Wysyłka w 24h",
-    "heroTitleLine1": "Czynniki chłodnicze premium.",
-    "heroTitleLine2": "Dobrane inteligentnie.",
-    "heroSubtitle": "Certyfikowane butle z czynnikiem nowym i odzyskanym do komercyjnych instalacji HVAC. Podaj urządzenie, a wskażemy dokładną ilość napełnienia.",
-    "heroSearchPlaceholder": "Zapytaj AI — „30 lb dla dachowej jednostki Carrier 38MURA”",
-    "heroMatchButton": "Dopasuj",
-    "filterClear": "Wyczyść",
-    "popularCylinders": "Popularne butle",
-    "inStockShipsFrom": "Dostępne, wysyłka z Dallas i Newark",
-    "resultsFor": "{count, plural, one {# wynik} other {# wyników}} dla \"{query}\"",
-    "noResults": "Żadna butla nie pasuje do \"{query}\".",
-    "addToCart": "Dodaj do koszyka"
-  },
-  "Trust": {
-    "eyebrow": "LOGISTYKA I ZAUFANIE W UE",
-    "title": "Stworzone dla europejskich zespołów serwisowych",
-    "deliveryTitle": "Bezproblemowa dostawa w całej UE. Błyskawicznie.",
-    "deliveryBody": "Dostarczamy czynniki chłodnicze premium do wszystkich krajów Unii Europejskiej. Dzięki strategicznie rozmieszczonym centrom realizacji gwarantujemy wysyłkę tego samego dnia i dostawę w 1–3 dni do większości miejsc docelowych.",
-    "statCountriesLabel": "Obsługiwane kraje UE",
-    "statHubsLabel": "Centra realizacji",
-    "statTransitLabel": "Typowy czas transportu",
-    "safetyCardTitle": "100% bezpieczne i certyfikowane",
-    "safetyCardBody": "W pełni zgodne z przepisami ADR UE dotyczącymi transportu gazów pod ciśnieniem. Każda przesyłka jest w pełni ubezpieczona, śledzona i traktowana z laboratoryjną starannością.",
-    "safetyCardTag": "PRZEWOŹNICY ADR KLASY 2",
-    "trustedCardTitle": "Zaufany przez liderów branży",
-    "trustedCardBody": "Dołącz do tysięcy certyfikowanych techników HVAC w całej Europie, którzy ufają My Energy w zakresie gwarantowanej czystości i bezproblemowej zgodności.",
-    "trustedCardTag": "PONAD 9400 ZWERYFIKOWANYCH TECHNIKÓW"
-  },
   "Footer": {
     "tagline": "Czynniki chłodnicze premium, precyzyjnie pozyskiwane. Inteligentnie dostarczane.",
     "productsHeading": "Produkty",
@@ -393,14 +365,15 @@
     "lineStockLimit": "Na stanie tylko {count}",
     "cartRemovedTitle": "Już niedostępne",
     "cartRemovedBody": "{items}: nie jest już w ofercie. Usuń pozycję, aby kontynuować.",
-    "fgasAtCheckout": "Czynniki F-Gas: certyfikat dodasz przy składaniu zamówienia — jako zdjęcie, PDF lub przez WhatsApp.",
+    "fgasAtCheckout": "Czynniki F-Gas: certyfikat możesz dodać przy zamówieniu lub wysłać po jego złożeniu.",
     "vatEuB2b": "0% VAT — UE B2B, odwrotne obciążenie",
     "vatNote": "0% VAT dla firm z UE z ważnym numerem VAT UE; lokalny VAT dotyczy tylko zamówień krajowych / bez numeru VAT przy składaniu zamówienia.",
     "checkoutReassure": "Teraz nic nie płacisz — zamówienie jest zarezerwowane do weryfikacji F-Gas i wystawienia faktury.",
     "deliverySeparate": "Według stawek przewoźnika",
     "deliverySeparateNote": "Dostawa ADR jest opłacana osobno według stawek przewoźnika — nie jest wliczona w tę kwotę.",
     "vatZero": "VAT 0% — sprzedaż bez VAT",
-    "vatNoteZero": "Sprzedaż bez VAT (0%) dla każdego kupującego — VAT nie jest doliczany, z numerem VAT lub bez."
+    "vatNoteZero": "Sprzedaż bez VAT (0%) dla każdego kupującego — VAT nie jest doliczany, z numerem VAT lub bez.",
+    "viewProduct": "Zobacz {name}"
   },
   "FgasModal": {
     "poweredBy": "ZGODNOŚĆ Z ROZPORZĄDZENIEM UE 2024/573",
@@ -544,7 +517,7 @@
     "bulkTitle": "Inteligentne zamówienie hurtowe (BOM / CSV / PDF)",
     "bulkSubtitle": "Wklej listę lub upuść plik — każda linia jest dopasowana do dostępnych zapasów",
     "bulkOpen": "Otwórz terminal importowy",
-    "sdsTitle": "Karty charakterystyki (SDS i CoA)",
+    "sdsTitle": "Karty charakterystyki (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Wszystkie dokumenty",
     "hubEyebrow": "Indeks cenowy i status F-Gas",
@@ -776,7 +749,7 @@
     "guest_country": "Kraj",
     "declaration": "Potwierdzam, że moja firma jest certyfikowanym przedsiębiorstwem F-Gas (lub autoryzowanym odsprzedawcą B2B) zgodnie z rozporządzeniem (UE) 2024/573 i rozumiem, że zamówienie zostanie wysłane dopiero po weryfikacji certyfikatu F-Gas.",
     "errorDeclaration": "Zaznacz potwierdzenie F-Gas.",
-    "errorDocument": "Dodaj zdjęcie lub PDF certyfikatu — albo wybierz wysyłkę przez WhatsApp.",
+    "errorDocument": "Dodaj zdjęcie lub PDF certyfikatu — albo wyślij go dopiero po złożeniu zamówienia.",
     "errorAccountExists": "Dla tego adresu e-mail istnieje już konto — zaloguj się, aby złożyć zamówienie (koszyk zostanie zachowany).",
     "errorDetails": "Uzupełnij zaznaczone pola.",
     "errorRateLimited": "Zbyt wiele prób — odczekaj kilka minut i spróbuj ponownie.",
@@ -812,7 +785,11 @@
     "reassureGuest": "Bez zakładania konta",
     "reassureVat": "0% VAT",
     "reassureDeposit": "{deposit} kaucji zwrotnej, bez opłat za wynajem",
-    "reassureAdr": "ADR według stawek przewoźnika"
+    "reassureAdr": "ADR według stawek przewoźnika",
+    "stripPay": "Teraz nic nie płacisz – faktura / proforma przyjdzie e-mailem",
+    "stripFgas": "Certyfikat F-Gas: możesz wysłać po złożeniu zamówienia",
+    "stripSeller": "Sprzedawca: {name} · magazyn w Brnie (CZ)",
+    "opensNewTab": "otwiera się w nowej karcie"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -858,7 +835,6 @@
     "adrChip": "Fracht ADR",
     "manageAddresses": "Zarządzaj adresami",
     "statSinceNote": "Od {year}",
-    "statPurityNote": "Zweryfikowano wg AHRI-700",
     "adrHeading": "ZAPISANE ADRESY",
     "adrCount": "{count} zapisanych",
     "adrAddNew": "Dodaj nowy adres",
@@ -1101,7 +1077,6 @@
     "aiCompatible": "Zgodny — zweryfikowano",
     "aiIncompatible": "Niezgodny",
     "aiUnknown": "Potrzeba więcej danych",
-    "assurance1": "CoA dla partii",
     "assurance2": "Fracht ADR",
     "assurance3": "Zweryfikowano F-Gas",
     "specsTitle": "SPECYFIKACJA TECHNICZNA",
@@ -1118,8 +1093,6 @@
     "docAdrMeta": "PDF · 0,6 MB · ważny do 2027",
     "docCoa": "Certyfikat analizy",
     "docCoaMeta": "PDF · na partię",
-    "docAhri": "Zgodność AHRI-700",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Dostępne na żądanie",
     "noteTitle": "Obsługa i transport",
     "noteLink": "Przeczytaj przewodnik obsługi",
@@ -1145,7 +1118,6 @@
     "qtyQuick": "Szybki wybór ilości",
     "trustVat": "Faktura VAT UE",
     "trustAdr": "Dostawa zgodna z ADR",
-    "trustDocs": "Karta charakterystyki i CoA w zestawie",
     "trustDocsOnRequest": "Karta charakterystyki i CoA na życzenie",
     "waOrder": "Zapytaj / zamów przez WhatsApp",
     "waMessage": "Dzień dobry, interesuje mnie {name} ({size}, {price} bez VAT). Ile kosztuje dostawa ADR do …?",
@@ -1283,7 +1255,15 @@
     "trackingArrivesFleet": "Własny pojazd ADR · przyjazd {date}",
     "trackingReadyForPickup": "Gotowe do odbioru w magazynie",
     "trackingPreparingPickup": "Przygotowywane do odbioru",
-    "trackingCollected": "Odebrane"
+    "trackingCollected": "Odebrane",
+    "ordersActive": "Aktywne ({count})",
+    "ordersCompleted": "Zakończone",
+    "ordersPast": "Poprzednie zamówienia",
+    "ordersNoActive": "Brak aktywnych przesyłek.",
+    "ordersNoCompleted": "Brak zakończonych zamówień.",
+    "orderRecipient": "Odbiorca: {name}",
+    "orderInTransit": "W drodze",
+    "orderProcessing": "W realizacji"
   },
   "OrderHistory": {
     "eyebrow": "HISTORIA ZAMÓWIEŃ",
@@ -1380,7 +1360,9 @@
     "phraseBadgeCustom": "Fraza odzyskiwania: niestandardowa"
   },
   "Theme": {
-    "saveFailed": "Nie udało się zapisać motywu. Został przywrócony do poprzedniego."
+    "saveFailed": "Nie udało się zapisać motywu. Został przywrócony do poprzedniego.",
+    "toDark": "Przełącz na ciemny motyw",
+    "toLight": "Przełącz na jasny motyw"
   },
   "OrderDetail": {
     "back": "Wstecz",
@@ -2955,7 +2937,7 @@
     "docsFilter_all": "Wszystkie dokumenty",
     "docsFilter_invoices": "Faktury PDF",
     "docsFilter_fgas": "F-Gas i audyt",
-    "docsFilter_sds": "SDS i CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Faktury i dokumenty podstawowe",
     "docsInvoicesEmpty": "Brak faktur — każda zamówienie generuje jedną.",
     "pay_PAID": "Opłacono",
@@ -2979,7 +2961,7 @@
     "auditLogTotals": "{year}: {kg} kg dostarczone · {t} t CO₂e",
     "exportPdf": "Eksportuj PDF",
     "exportCsv": "Eksportuj CSV",
-    "docsSds": "Karty charakterystyki (SDS) i certyfikaty analizy",
+    "docsSds": "Karty charakterystyki (SDS)",
     "boughtByYou": "Kupione przez Ciebie",
     "inFavourites": "W ulubionych",
     "openSds": "Otwórz SDS (PDF)",
@@ -2998,7 +2980,10 @@
     "faqA_address": "Zapytaj na czacie wsparcia podając numer zamówienia. Nasz zespół logistyczny może zmienić miejsce dostawy do momentu wysłania zamówienia.",
     "faqQ_cylinders": "Jak mogę zwrócić puste butle?",
     "faqA_cylinders": "Profil → Butle i kaucje → Złóż wniosek o zwrot. Wybierz odbiór z jednego z Twoich adresów lub zwrot w naszym magazynie; kaucja zostanie zwrócona po przybyciu butli.",
-    "lead": "Zamówienia, butle, dokumenty i F-Gas w jednym miejscu."
+    "lead": "Zamówienia, butle, dokumenty i F-Gas w jednym miejscu.",
+    "restockKicker": "Sugerowane uzupełnienie",
+    "restockAdd": "Dodaj {count} do koszyka",
+    "restockFailed": "Nie udało się ukryć sugestii. Spróbuj ponownie."
   },
   "MarketHub": {
     "title": "Hub Rynkowy",
@@ -3397,14 +3382,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Dokumenty przesyłki",
-    "docsMeta": "Wydawane na przesyłkę lub partię, więc przychodzą z Twoim zamówieniem, a nie jako pobranie na gaz.",
+    "docsMeta": "Wystawiane na przesyłkę lub partię, a nie jako plik do pobrania dla każdego gazu.",
     "docAdrWritten": "Instrukcje ADR na piśmie (5.4.3)",
     "docAdrWrittenBody": "Czterostronicowy formularz UNECE w języku, który rozumie załoga; podróżuje w kabinie przy każdej przesyłce.",
     "docAdrTransport": "Dokument transportowy ADR (5.4.1)",
     "docAdrTransportBody": "Numer UN, właściwa nazwa przesyłki, klasa, kod tunelu i ilość — sporządzane na podstawie Twojego zamówienia.",
     "docAdrTransportLink": "Moje zamówienia",
-    "docCoa": "Certyfikat analizy (CoA) / AHRI-700",
-    "docCoaBody": "Wydawany na partię przez dostawcę i dostarczany z butlami, które certyfikuje.",
+    "docCoa": "Certyfikat analizy (CoA)",
+    "docCoaBody": "Świadectwo analizy partii na życzenie.",
     "docFgasLog": "Dziennik F-Gas i roczne sprawozdanie",
     "docFgasLogBody": "Kilogramy i t CO₂e każdego gazu dostarczonego do Ciebie, eksportowalne do raportowania EU 2024/573.",
     "docFgasLogLink": "Otwórz dziennik",
@@ -3652,11 +3637,11 @@
   },
   "FgasProof": {
     "title": "Certyfikat F-Gas (UE 2024/573)",
-    "lead": "Czynniki F-Gas sprzedajemy wyłącznie certyfikowanym firmom. Dodaj certyfikat teraz albo wyślij go naszemu menedżerowi — sprawdzimy go przed wysyłką.",
+    "lead": "Czynniki F-Gas dostarczamy tylko certyfikowanym firmom, dlatego certyfikat sprawdzamy przed wysyłką – nie przed zamówieniem. Zamów teraz i wyślij certyfikat później albo dodaj go tutaj.",
     "methodUpload": "Prześlij zdjęcie lub PDF teraz",
     "methodUploadHint": "Najszybciej — zwykle sprawdzamy tego samego dnia roboczego.",
-    "methodWhatsapp": "Wyślę przez WhatsApp / menedżerowi przed wysyłką",
-    "methodWhatsappHint": "Zamówienie jest teraz zarezerwowane; wyślemy je, gdy zobaczymy certyfikat.",
+    "methodWhatsapp": "Wyślę po złożeniu zamówienia",
+    "methodWhatsappHint": "Teraz nie musisz nic przesyłać: zamówienie zostanie zarezerwowane, a na następnej stronie znajdziesz przycisk WhatsApp i link do przesłania pliku. Wysyłamy po sprawdzeniu certyfikatu.",
     "pick": "Zrób zdjęcie lub prześlij dokument F-Gas (JPG, PNG, PDF)",
     "pickHint": "Zdjęcia są pomniejszane automatycznie · PDF do 4 MB",
     "replace": "Zmień",
@@ -3675,7 +3660,8 @@
     "managerNote": "Nasz menedżer skontaktuje się z Tobą, aby otrzymać certyfikat przed wysyłką.",
     "waCartMessage": "Dzień dobry! Przesyłam certyfikat F-Gas do mojego zamówienia.\n{items}\nFirma: {company}\nE-mail: {email}\nTelefon: {phone}",
     "waOrderMessage": "Dzień dobry! Przesyłam certyfikat F-Gas do zamówienia {order}.\nFirma: {company}\nE-mail: {email}\nTelefon: {phone}",
-    "waProfileMessage": "Dzień dobry! Przesyłam certyfikat F-Gas do mojego konta.\nFirma: {company}\nE-mail: {email}"
+    "waProfileMessage": "Dzień dobry! Przesyłam certyfikat F-Gas do mojego konta.\nFirma: {company}\nE-mail: {email}",
+    "laterBadge": "Niepotrzebny do złożenia zamówienia"
   },
   "FgasUploadPage": {
     "title": "Certyfikat F-Gas do zamówienia {order}",
@@ -3850,5 +3836,15 @@
     "rightsAfter": "Aby skorzystać ze swoich praw, napisz na {email}. Masz również prawo wnieść skargę do organu nadzorczego — w Bułgarii do Komisji Ochrony Danych Osobowych (КЗЛД, Sofia, www.cpdp.bg) — lub do organu w państwie Twojego miejsca zamieszkania lub pracy.",
     "requiredTitle": "Czy musisz podać dane?",
     "requiredBody": "Aby złożyć zamówienie lub założyć konto, musisz podać dane oznaczone jako wymagane; bez nich nie możemy zawrzeć ani wykonać umowy. Czynniki chłodnicze wymagające certyfikacji możemy dostarczyć wyłącznie po przedstawieniu ważnego dokumentu F-Gas. Zgoda na analitykę i marketing jest dobrowolna i nie wpływa na to, co możesz kupić."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — czynniki chłodnicze premium",
+    "homeDescription": "Butle z czynnikiem chłodniczym dla firm z branży klimatyzacji i chłodnictwa w UE — z kartami charakterystyki i dostawą zgodną z ADR.",
+    "cartDescription": "Sprawdź wybrane butle z czynnikiem chłodniczym i przejdź do zamówienia.",
+    "checkoutDescription": "Potwierdź dane dostawy i zamów czynnik chłodniczy — płatność przelewem na podstawie faktury.",
+    "termsDescription": "Warunki, na jakich My Energy sprzedaje czynniki chłodnicze.",
+    "termsLanguageNote": "Ten dokument jest dostępny tylko w języku angielskim.",
+    "notFoundTitle": "Nie znaleziono strony",
+    "notFoundBody": "Ta strona nie istnieje lub została przeniesiona."
   }
 }

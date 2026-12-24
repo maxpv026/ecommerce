@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
@@ -6,12 +5,9 @@ import AppChrome from "@/components/AppChrome";
 import QuoteDocument from "@/components/QuoteDocument";
 import { getQuoteForUser } from "@/lib/quotes";
 import { sellerDetails } from "@/lib/seller";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Quote — My Energy",
-  description: "A formal My Energy price quote, valid for 48 hours.",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = localizedMetadata("Quotes.docTitle", { noindex: true });
 
 // Status turns to "expired" on the clock, and an order can accept it at any time.
 export const dynamic = "force-dynamic";

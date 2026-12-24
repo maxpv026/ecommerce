@@ -108,10 +108,11 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   const tQuotes = useTranslations("Quotes");
 
   // The cart is rehydrated from localStorage on the client — until then,
-  // render the server's empty-cart markup to keep hydration clean.
+  // render a placeholder of the lines + summary (never "your cart is empty",
+  // which would flash at everyone who has something in it).
   const hydrated = useHydrated();
   const shownItems = hydrated ? items : [];
-  const empty = shownItems.length === 0;
+  const empty = hydrated && shownItems.length === 0;
 
   // Live catalog lookup for the persisted cart lines. Declared up here
   // because both the stock gate and the totals below depend on it.
@@ -162,7 +163,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   });
   const overStock = shownItems.some((i) => bySku.has(i.sku) && shelfOf(i.sku) > 0 && i.qty > shelfOf(i.sku));
   const hasBlockedLines = blockedLines.length > 0 || overStock;
-  const checkoutLocked = empty || hasBlockedLines;
+  const checkoutLocked = shownItems.length === 0 || hasBlockedLines;
 
   const openAuth = (intent: "checkout" | "inline") => {
     setAuthIntent(intent);
@@ -337,7 +338,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   };
 
   const toneCls = {
-    warn: "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#b45309] dark:text-[#fbbf24]",
+    warn: "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#a34a08] dark:text-[#fbbf24]",
     ok: "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]",
     muted: "border-slate-900/[.07] bg-slate-100 text-slate-600 dark:border-hairline dark:bg-surface-3 dark:text-ink-muted",
   } as const;
@@ -370,17 +371,17 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
               <div className="min-w-0">
                 <h1 className="m-0 text-[34px] font-semibold leading-[1.1] tracking-[-.04em] max-sm:text-[28px]">{empty ? t("headEmpty") : t("yourCart")}</h1>
                 <p className="m-0 mt-2 text-[14px] text-slate-500 tabular-nums dark:text-ink-muted" data-cart-meta>
-                  {empty ? t("sublineEmpty") : metaLine}
+                  {empty ? t("sublineEmpty") : hydrated ? metaLine : <span aria-hidden>&nbsp;</span>}
                 </p>
               </div>
-              {!empty && (
+              {!empty && hydrated && (
                 <div className="flex flex-wrap items-center gap-2" data-cart-toolbar>
                   <button
                     type="button"
                     onClick={runAudit}
                     disabled={thinking}
                     data-audit-run
-                    className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-slate-900/[.12] bg-white/70 px-3.5 text-[13px] font-semibold tracking-[-.01em] text-slate-800 transition-colors hover:bg-slate-900/[.04] disabled:opacity-70 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 dark:hover:bg-white/[.09]"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-900/[.12] bg-white/70 px-3.5 text-[13px] font-semibold tracking-[-.01em] text-slate-800 transition-colors hover:bg-slate-900/[.04] disabled:opacity-70 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 dark:hover:bg-white/[.09]"
                   >
                     {thinking ? <Loader2 size={15} className="animate-spin" /> : <ScanSearch size={15} strokeWidth={2} />}
                     {thinking ? t("auditAnalysing") : audited ? t("auditRerun") : t("auditRun")}
@@ -389,7 +390,12 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
               )}
             </div>
 
-            {empty ? (
+            {!hydrated ? (
+              <div className="grid animate-pulse grid-cols-1 items-start gap-6 lg:grid-cols-12" aria-hidden data-cart-skeleton>
+                <div className="h-[230px] rounded-[22px] border border-slate-900/[.06] bg-white/60 lg:col-span-8 dark:border-white/[.06] dark:bg-white/[.03]" />
+                <div className="h-[520px] rounded-[22px] border border-slate-900/[.06] bg-white/60 lg:col-span-4 dark:border-white/[.06] dark:bg-white/[.03]" />
+              </div>
+            ) : empty ? (
               /* Empty: one centred workspace — back to the catalogue, the fast
                  track from a spec / BOM, and what every order comes with. */
               <div className="mx-auto flex max-w-3xl flex-col gap-4" data-cart-empty>
@@ -497,6 +503,23 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                         const showBreakdown = product ? product.pricedPerKg : pricing.weightKg !== 1;
                         const chips = tagChips(product);
                         const co2eT = lineCo2eT(item, product);
+                        // The image and the name open the product page; a line whose
+                        // product left the catalogue has nowhere to go and stays plain.
+                        const href = product ? `/products/${product.id}` : null;
+                        const thumbCls = "relative block h-16 w-16 overflow-hidden rounded-2xl border bg-slate-50 max-sm:h-14 max-sm:w-14 dark:bg-white/[.04]";
+                        const thumb = (
+                          <ProductThumbnail
+                            sku={item.sku}
+                            name={item.name}
+                            sizes="64px"
+                            className="absolute inset-1.5"
+                            fallback={
+                              <span className="flex h-full w-full items-center justify-center rounded-xl" style={{ background: `${tint}1f` }}>
+                                <Package size={22} strokeWidth={1.8} style={{ color: tint }} />
+                              </span>
+                            }
+                          />
+                        );
                         return (
                           <motion.div
                             key={item.sku}
@@ -507,30 +530,41 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                             data-cart-line={item.sku}
                             // Phones: thumb · name · remove (row 1), stepper ↔ price (row 2).
-                            className="grid grid-cols-[64px_minmax(0,1fr)_auto_170px_36px] items-center gap-4 border-b border-slate-900/[.06] px-5 py-4 transition-colors last:border-b-0 hover:bg-slate-900/[.02] max-sm:grid-cols-[56px_minmax(0,1fr)_36px] max-sm:gap-x-3 max-sm:gap-y-3 max-sm:px-4 dark:border-white/[.06] dark:hover:bg-white/[.03]"
+                            className="grid grid-cols-[64px_minmax(0,1fr)_auto_170px_36px] items-center gap-4 border-b border-slate-900/[.06] px-5 py-4 last:border-b-0 max-sm:grid-cols-[56px_minmax(0,1fr)_40px] max-sm:gap-x-3 max-sm:gap-y-3 max-sm:px-4 dark:border-white/[.06]"
                           >
                             {/* 1 · visual */}
-                            <span
-                              className="relative h-16 w-16 overflow-hidden rounded-2xl border bg-slate-50 max-sm:h-14 max-sm:w-14 dark:bg-white/[.04]"
-                              style={{ borderColor: `${tint}55` }}
-                              data-line-thumb
-                            >
-                              <ProductThumbnail
-                                sku={item.sku}
-                                name={item.name}
-                                sizes="64px"
-                                className="absolute inset-1.5"
-                                fallback={
-                                  <span className="flex h-full w-full items-center justify-center rounded-xl" style={{ background: `${tint}1f` }}>
-                                    <Package size={22} strokeWidth={1.8} style={{ color: tint }} />
-                                  </span>
-                                }
-                              />
-                            </span>
+                            {href ? (
+                              // The name beside it is the same link: this one stays out of the tab order and the accessibility tree.
+                              <Link
+                                href={href}
+                                tabIndex={-1}
+                                aria-hidden
+                                className={`${thumbCls} cursor-pointer transition-[box-shadow,transform] duration-200 hover:scale-[1.04] hover:shadow-[0_10px_22px_-12px_rgba(15,23,42,.45)] active:scale-100`}
+                                style={{ borderColor: `${tint}55` }}
+                                data-line-thumb
+                              >
+                                {thumb}
+                              </Link>
+                            ) : (
+                              <span className={thumbCls} style={{ borderColor: `${tint}55` }} data-line-thumb>
+                                {thumb}
+                              </span>
+                            )}
 
                             {/* 2 · identity */}
                             <div className="min-w-0">
-                              <div className="truncate text-[15px] font-semibold tracking-[-.025em]">{item.name}</div>
+                              {href ? (
+                                <Link
+                                  href={href}
+                                  title={t("viewProduct", { name: item.name })}
+                                  className="block max-w-fit cursor-pointer truncate rounded-[4px] text-[15px] font-semibold tracking-[-.025em] underline-offset-[3px] transition-colors hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:text-blue-300"
+                                  data-line-name
+                                >
+                                  {item.name}
+                                </Link>
+                              ) : (
+                                <div className="truncate text-[15px] font-semibold tracking-[-.025em]" data-line-name>{item.name}</div>
+                              )}
                               <div className="mt-0.5 truncate text-[12px] text-slate-500 dark:text-ink-muted">
                                 {t("skuLine", { variant: packLabel(pricing.weightKg, product?.containerType, showBreakdown), sku: item.sku })}
                               </div>
@@ -559,13 +593,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                             {/* 3 + 4 share one row on phones; on wider screens they are two grid cells (contents). */}
                             <div className="sm:contents max-sm:col-span-3 max-sm:row-start-2 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3">
                             {/* 3 · quantity */}
-                            <div className="flex h-9 flex-none items-center gap-0.5 rounded-full border border-slate-900/[.1] bg-slate-50 px-0.5 dark:border-white/[.12] dark:bg-white/[.05]">
+                            <div className="flex h-9 flex-none items-center gap-0.5 rounded-full border border-slate-900/[.1] bg-slate-50 px-0.5 max-sm:h-11 dark:border-white/[.12] dark:bg-white/[.05]">
                               <motion.button
                                 type="button"
                                 whileTap={{ scale: 0.9 }}
                                 onClick={() => decrement(item.sku)}
                                 aria-label={t("decreaseQtyAria", { item: item.name })}
-                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] dark:text-slate-300 dark:hover:bg-white/10"
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] max-sm:h-10 max-sm:w-10 dark:text-slate-300 dark:hover:bg-white/10"
                               >
                                 <Minus size={13} strokeWidth={2.2} />
                               </motion.button>
@@ -578,7 +612,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                                 onClick={() => increment(item.sku)}
                                 disabled={product !== undefined && item.qty >= shelfOf(item.sku)}
                                 aria-label={t("increaseQtyAria", { item: item.name })}
-                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-white/10"
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-900/[.07] max-sm:h-10 max-sm:w-10 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-white/10"
                               >
                                 <Plus size={13} strokeWidth={2.2} />
                               </motion.button>
@@ -610,7 +644,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                               aria-label={t("removeItemAria", { item: item.name })}
                               title={t("removeItemAria", { item: item.name })}
                               data-line-remove
-                              className="flex h-9 w-9 items-center max-sm:col-start-3 max-sm:row-start-1 justify-center rounded-full text-slate-400 transition-colors hover:bg-red-500/[.1] hover:text-red-600 dark:text-ink-muted dark:hover:text-red-400"
+                              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 max-sm:col-start-3 max-sm:row-start-1 max-sm:h-10 max-sm:w-10 transition-colors hover:bg-red-500/[.1] hover:text-red-600 dark:text-ink-muted dark:hover:text-red-400"
                             >
                               <Trash2 size={15} strokeWidth={2} />
                             </button>
@@ -620,13 +654,13 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                     </AnimatePresence>
 
                     {/* footer: back to the catalogue · bulk import · clear */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/[.06] bg-slate-900/[.015] px-5 py-3 max-sm:px-4 dark:border-white/[.06] dark:bg-white/[.02]" data-cart-lines-footer>
-                      <Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 dark:text-ink-muted dark:hover:text-slate-100">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/[.06] bg-slate-900/[.015] px-5 py-3 max-sm:gap-0 max-sm:px-4 dark:border-white/[.06] dark:bg-white/[.02]" data-cart-lines-footer>
+                      <Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 max-sm:min-h-10 dark:text-ink-muted dark:hover:text-slate-100">
                         <ArrowLeft size={14} strokeWidth={2} />
                         {t("continueShopping")}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <SmartOrderButton variant="link" source="cart" label={t("bulkFormats")} className="text-[13px]" />
+                      <div className="flex flex-wrap items-center gap-3 max-sm:gap-0">
+                        <SmartOrderButton variant="link" source="cart" label={t("bulkFormats")} className="text-[13px] max-sm:min-h-10" />
                       <button
                         type="button"
                         onClick={() => {
@@ -636,7 +670,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                           setSuggestions([]);
                         }}
                         data-clear-cart
-                        className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-slate-500 transition-colors hover:bg-red-500/[.08] hover:text-red-600 dark:text-ink-muted dark:hover:text-red-400"
+                        className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-2.5 text-[13px] max-sm:-ml-2.5 max-sm:min-h-10 font-medium text-slate-500 transition-colors hover:bg-red-500/[.08] hover:text-red-600 dark:text-ink-muted dark:hover:text-red-400"
                       >
                         <Trash2 size={14} strokeWidth={2} />
                         {t("clearCart")}
@@ -684,7 +718,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                                     <Icon size={16} strokeWidth={2} className="text-blue-700 dark:text-blue-300" />
                                   </span>
                                   <span className="min-w-0 flex-1">
-                                    <span className="block text-[13px] font-semibold tracking-[-.02em]">{product.name}</span>
+                                    <Link href={`/products/${product.id}`} className="block max-w-fit text-[13px] font-semibold tracking-[-.02em] underline-offset-[3px] hover:text-blue-700 hover:underline dark:hover:text-blue-300">{product.name}</Link>
                                     <span className="mt-0.5 block text-[11.5px] leading-[1.5] text-slate-400 dark:text-ink-muted">
                                       {s.reason}
                                     </span>
@@ -737,7 +771,7 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                         <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                           <dt className="min-w-0 text-slate-600 dark:text-ink-muted">
                             {t("cylinderDeposit")}
-                            <span className="ml-1.5 text-[11.5px] text-slate-400 dark:text-ink-muted/80">· {t("depositUnitsShort", { count: depositUnits })}</span>
+                            <span className="ml-1.5 text-[11.5px] text-slate-500 dark:text-ink-muted/80">· {t("depositUnitsShort", { count: depositUnits })}</span>
                           </dt>
                           <dd className="m-0 flex-none font-semibold tabular-nums">{eur(deposit)}</dd>
                         </div>

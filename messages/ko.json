@@ -7,7 +7,8 @@
     "profile": "프로필",
     "search": "검색",
     "ariaLabel": "주 내비게이션",
-    "cartWithCount": "장바구니, {count, plural, other {#개}}"
+    "cartWithCount": "장바구니, {count, plural, other {#개}}",
+    "back": "뒤로"
   },
   "Header": {
     "favoritesAria": "즐겨찾기",
@@ -210,35 +211,6 @@
   },
   "LanguageSwitcher": {
     "title": "언어"
-  },
-  "Home": {
-    "heroBadge": "F-Gas 인증 · 24시간 내 출고",
-    "heroTitleLine1": "프리미엄 냉매.",
-    "heroTitleLine2": "스마트한 매칭.",
-    "heroSubtitle": "상업용 HVAC를 위한 인증된 신품 및 재생 실린더. 설비만 알려주시면 정확한 충전량을 찾아드립니다.",
-    "heroSearchPlaceholder": "AI에게 물어보세요 — \"Carrier 38MURA 옥상형에 30 lb\"",
-    "heroMatchButton": "매칭",
-    "filterClear": "초기화",
-    "popularCylinders": "인기 실린더",
-    "inStockShipsFrom": "재고 보유, 물류 허브에서 출고",
-    "resultsFor": "\"{query}\" 검색 결과 {count, plural, other {#건}}",
-    "noResults": "\"{query}\"에 해당하는 실린더가 없습니다.",
-    "addToCart": "장바구니 담기"
-  },
-  "Trust": {
-    "eyebrow": "EU 물류와 신뢰",
-    "title": "유럽 서비스 팀을 위해 설계",
-    "deliveryTitle": "EU 전역 원활한 배송. 놀랍도록 빠르게.",
-    "deliveryBody": "유럽연합 전 회원국에 프리미엄 냉매를 배송합니다. 전략적으로 배치된 물류 허브 덕분에 당일 출고와 대부분 지역 1~3일 배송을 보장합니다.",
-    "statCountriesLabel": "서비스 중인 EU 국가",
-    "statHubsLabel": "물류 허브",
-    "statTransitLabel": "평균 운송 기간",
-    "safetyCardTitle": "100% 안전·인증 완료",
-    "safetyCardBody": "압축가스 운송에 관한 EU ADR 규정을 완전히 준수합니다. 모든 배송은 전액 보험에 가입되고 추적되며 실험실 수준의 관리로 취급됩니다.",
-    "safetyCardTag": "ADR 클래스 2 운송사",
-    "trustedCardTitle": "업계 선도 기업들의 신뢰",
-    "trustedCardBody": "보증된 순도와 번거로움 없는 규정 준수를 위해 My Energy를 선택한 유럽 전역 수천 명의 인증 HVAC 전문가와 함께하세요.",
-    "trustedCardTag": "9,400명 이상의 검증된 기술자"
   },
   "Footer": {
     "tagline": "정밀하게 소싱한 프리미엄 냉매. 지능적으로 배송합니다.",
@@ -535,7 +507,7 @@
     "bulkTitle": "스마트 대량 주문 (BOM / CSV / PDF)",
     "bulkSubtitle": "목록을 붙여넣거나 파일을 드롭하세요 — 각 줄은 실시간 재고와 일치합니다",
     "bulkOpen": "수입 터미널 열기",
-    "sdsTitle": "물질안전보건자료 (SDS & CoA)",
+    "sdsTitle": "물질안전보건자료 (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "모든 문서",
     "hubEyebrow": "가격 지수 및 F-Gas 상태",
@@ -803,7 +775,6 @@
     "adrChip": "ADR 운송",
     "manageAddresses": "주소 관리",
     "statSinceNote": "{year}년부터",
-    "statPurityNote": "AHRI-700 검증",
     "adrHeading": "저장된 주소",
     "adrCount": "{count}개 저장됨",
     "adrAddNew": "새 주소 추가",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "호환 — 확인됨",
     "aiIncompatible": "호환 불가",
     "aiUnknown": "추가 정보 필요",
-    "assurance1": "배치 추적 CoA",
     "assurance2": "ADR 운송",
     "assurance3": "F-Gas 검증",
     "specsTitle": "기술 사양",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0.6 MB · 2027년까지 유효",
     "docCoa": "분석 증명서",
     "docCoaMeta": "PDF · 로트별",
-    "docAhri": "AHRI-700 적합성",
-    "docAhriMeta": "PDF · 0.9 MB",
     "docOnRequest": "요청 시 제공",
     "noteTitle": "취급 및 운송",
     "noteLink": "취급 가이드 읽기",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "빠른 수량 선택",
     "trustVat": "EU 부가세 인보이스",
     "trustAdr": "ADR 준수 배송",
-    "trustDocs": "SDS 및 CoA 포함",
     "trustDocsOnRequest": "SDS 및 CoA 요청 시 제공",
     "specCas": "CAS 번호",
     "specUn": "UN 번호",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "복구 구문: 사용자 정의"
   },
   "Theme": {
-    "saveFailed": "테마를 저장할 수 없습니다. 원래대로 전환되었습니다."
+    "saveFailed": "테마를 저장할 수 없습니다. 원래대로 전환되었습니다.",
+    "toDark": "어두운 테마로 전환",
+    "toLight": "밝은 테마로 전환"
   },
   "OrderDetail": {
     "back": "뒤로",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "모든 문서",
     "docsFilter_invoices": "청구서 PDF",
     "docsFilter_fgas": "F-Gas 및 감사",
-    "docsFilter_sds": "SDS 및 CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "청구서 및 주요 문서",
     "docsInvoicesEmpty": "아직 청구서가 없습니다 — 모든 주문에 대해 하나가 발행됩니다.",
     "pay_PAID": "지급 완료",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg 공급 · {t} t CO₂e",
     "exportPdf": "PDF 내보내기",
     "exportCsv": "CSV 내보내기",
-    "docsSds": "물질안전보건자료(SDS) 및 분석 인증서",
+    "docsSds": "물질안전보건자료(SDS)",
     "boughtByYou": "구매한 항목",
     "inFavourites": "즐겨찾기",
     "openSds": "SDS 열기 (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "선적 문서",
-    "docsMeta": "각 화물 또는 로트별로 발행되므로 가스별 다운로드가 아닌 귀하의 주문과 함께 제공됩니다.",
+    "docsMeta": "가스별 다운로드가 아니라 운송 건 또는 배치별로 발급됩니다.",
     "docAdrWritten": "서면 ADR 지침 (5.4.3)",
     "docAdrWrittenBody": "승무원이 읽는 언어로 된 UNECE 4페이지 양식; 모든 선적의 캐빈에 탑재됩니다.",
     "docAdrTransport": "ADR 운송 문서 (5.4.1)",
     "docAdrTransportBody": "UN 번호, 적절한 운송 이름, 클래스, 터널 코드 및 수량 — 귀하의 주문에서 작성됩니다.",
     "docAdrTransportLink": "내 주문",
-    "docCoa": "분석 인증서 (CoA) / AHRI-700",
-    "docCoaBody": "로트별로 공급자가 발행하고 인증하는 실린더와 함께 전달됩니다.",
+    "docCoa": "분석 인증서 (CoA)",
+    "docCoaBody": "배치 분석 증명서는 요청 시 제공.",
     "docFgasLog": "F-Gas 로그북 및 연간 보고서",
     "docFgasLogBody": "귀하에게 공급된 모든 가스의 킬로그램 및 t CO₂e, EU 2024/573 보고를 위해 내보낼 수 있습니다.",
     "docFgasLogLink": "로그북 열기",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "발송 전에 WhatsApp / 담당자에게 보내겠습니다",
     "whatsapp": "WhatsApp으로 관리자에게 보내기",
     "whatsappHint": "주문 정보가 입력된 WhatsApp이 열립니다 — 사진만 첨부하고 보내기를 누르세요."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — 프리미엄 냉매",
+    "homeDescription": "EU 내 공조·냉동 전문 업체를 위한 냉매 실린더 — 물질안전보건자료 제공 및 ADR 준수 배송.",
+    "cartDescription": "선택한 냉매 실린더를 확인하고 주문을 진행하세요.",
+    "checkoutDescription": "배송 정보를 확인하고 냉매를 주문하세요 — 청구서에 따른 은행 송금 결제.",
+    "termsDescription": "My Energy의 냉매 판매 조건입니다.",
+    "termsLanguageNote": "이 문서는 영어로만 제공됩니다.",
+    "notFoundTitle": "페이지를 찾을 수 없습니다",
+    "notFoundBody": "이 페이지는 존재하지 않거나 이동되었습니다."
   }
 }

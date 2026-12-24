@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
 import DesktopRedirect from "@/components/DesktopRedirect";
 import MobileAddresses from "@/components/profile/hub/MobileAddresses";
 import { auth } from "@/auth";
 import { getUserAddresses } from "@/lib/data";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Addresses — My Energy",
-  description: "Delivery and site addresses for My Energy cylinder shipments.",
-};
+export const generateMetadata = localizedMetadata("ProfileHub.addressesTitle");
 
 export default async function AddressesPage() {
   const session = await auth();

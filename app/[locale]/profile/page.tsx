@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/PageSkeleton";
 import { auth } from "@/auth";
@@ -10,11 +9,9 @@ import type { OrderTrackingView } from "@/lib/tracking";
 import { resolveOrderTracking } from "@/lib/shipping/resolve";
 import { getProfileHub } from "@/lib/profileHub";
 import { PROFILE_TABS, type ProfileTab } from "@/lib/profileTabs";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Profile — My Energy",
-  description: "Manage your My Energy profile, order history, and account security.",
-};
+export const generateMetadata = localizedMetadata("Nav.profile", { descriptionKey: "ProfileHub.lead" });
 
 /**
  * The segment skeleton lives inside the page now, not in a

@@ -384,7 +384,7 @@ export default function ProductBrowser({ products, searchTerm }: ProductBrowserP
                           aria-checked={view === v}
                           onClick={() => setView(v)}
                           data-view={v}
-                          className={`inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors ${
+                          className={`inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[12.5px] max-sm:h-10 font-semibold transition-colors ${
                             view === v ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                           }`}
                         >
@@ -403,7 +403,7 @@ export default function ProductBrowser({ products, searchTerm }: ProductBrowserP
                     {SORTS.map((s) => {
                       const on = sort === s && !aiSkus;
                       return (
-                        <button key={s} type="button" onClick={() => setSort(s)} aria-pressed={on} data-sort={s} className={`h-8 flex-none whitespace-nowrap rounded-full px-3 text-[12px] font-semibold transition-colors ${on ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border border-slate-900/[.12] text-slate-600 hover:bg-slate-900/[.04] dark:border-white/[.14] dark:text-slate-300 dark:hover:bg-white/[.06]"}`}>
+                        <button key={s} type="button" onClick={() => setSort(s)} aria-pressed={on} data-sort={s} className={`h-8 flex-none whitespace-nowrap rounded-full px-3 text-[12px] max-sm:h-10 font-semibold transition-colors ${on ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border border-slate-900/[.12] text-slate-600 hover:bg-slate-900/[.04] dark:border-white/[.14] dark:text-slate-300 dark:hover:bg-white/[.06]"}`}>
                           {t(`sort_${s}`)}
                         </button>
                       );

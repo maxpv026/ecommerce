@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ArrowLeft, ChevronRight, Receipt } from "lucide-react";
 import { auth } from "@/auth";
 import { Link, redirect } from "@/i18n/navigation";
 import AppChrome from "@/components/AppChrome";
 import { getUserQuotes, type QuoteView } from "@/lib/quotes";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "My Quotes — My Energy",
-  description: "Your active and past My Energy price quotes.",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = localizedMetadata("Quotes.listTitle", { noindex: true });
 
 export const dynamic = "force-dynamic";
 

@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, MessageCircle, Package, Pencil, Phone, Plus, ShieldCheck, Truck, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, MessageCircle, Package, Pencil, Phone, Plus, ReceiptText, ShieldCheck, Store, Truck, Upload } from "lucide-react";
 import CheckoutAddressForm from "./CheckoutAddressForm";
 import QuoteCartBanner from "./QuoteCartBanner";
 import { FgasVerifiedLine } from "./FgasGateAlert";
@@ -83,7 +83,28 @@ interface CheckoutPageProps {
   payer: CheckoutPayer;
   /** Receiving bank, for the payment-method row. */
   bankName: string;
+  /** The company selling — the name on the Impressum and the invoice (lib/legalEntity). */
+  sellerName: string;
 }
+
+type ProofMethod = "UPLOAD" | "WHATSAPP";
+interface CheckoutDraft {
+  guest: Record<GuestKey, string>;
+  note: string;
+  certNumber: string;
+  proofMethod: ProofMethod;
+}
+
+/**
+ * What has been typed so far, so a trip away and back — another language, the
+ * cart, a link in the header — doesn't empty the form. In memory only: contact
+ * details are never written to the browser's storage, and a reload or a closed
+ * tab forgets them. The server never writes it (effects don't run there).
+ */
+let checkoutDraft: CheckoutDraft | null = null;
+const keepDraft = (draft: CheckoutDraft | null) => {
+  checkoutDraft = draft;
+};
 
 /** Guest details: big, readable, one column on a phone. */
 const BIG_INPUT = "h-12 w-full rounded-[12px] border border-slate-900/[.16] bg-white px-3.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/15 dark:border-white/[.18] dark:bg-white/[.04] dark:text-white";
@@ -116,11 +137,12 @@ function SectionHead({ n, title, action }: { n: number; title: string; action?: 
   );
 }
 
-export default function CheckoutPage({ guest = false, addresses: savedAddresses, products, fgas, payer: initialPayer, bankName }: CheckoutPageProps) {
+export default function CheckoutPage({ guest = false, addresses: savedAddresses, products, fgas, payer: initialPayer, bankName, sellerName }: CheckoutPageProps) {
   const t = useTranslations("Checkout");
   const tProof = useTranslations("FgasProof");
   const locale = useLocale();
   const tCart = useTranslations("Cart");
+  const tFooter = useTranslations("Footer");
   const tDash = useTranslations("ProfileDashboard");
   const format = useFormatter();
   const router = useRouter();
@@ -130,7 +152,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const fgasCleared = !guest && fgas?.status === "VERIFIED";
 
   // ── Guest: who is buying, and where it goes ──
-  const [guestForm, setGuestForm] = useState(GUEST_EMPTY);
+  const [guestForm, setGuestForm] = useState(() => checkoutDraft?.guest ?? GUEST_EMPTY);
   const [guestErrors, setGuestErrors] = useState<Set<GuestKey>>(new Set());
   const setGuestField = (key: GuestKey, value: string) => {
     setGuestForm((f) => ({ ...f, [key]: value }));
@@ -147,9 +169,12 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const [accountExists, setAccountExists] = useState(false);
 
   // ── F-Gas proof for THIS order (lib/orderFgas) ──
-  const [proofMethod, setProofMethod] = useState<"UPLOAD" | "WHATSAPP">("UPLOAD");
+  // Starts on "send it after placing the order" (WHATSAPP to the API: the
+  // order is reserved without a document): a certificate that isn't at hand
+  // must not stop the order. Uploading now is one tap away.
+  const [proofMethod, setProofMethod] = useState<ProofMethod>(() => checkoutDraft?.proofMethod ?? "WHATSAPP");
   const [proofDoc, setProofDoc] = useState<PickedDocument | null>(null);
-  const [certNumber, setCertNumber] = useState("");
+  const [certNumber, setCertNumber] = useState(() => checkoutDraft?.certNumber ?? "");
   const [declared, setDeclared] = useState(false);
   const [fgasError, setFgasError] = useState<string | null>(null);
 
@@ -164,7 +189,8 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   // With nothing saved, the form IS the address block.
   const [addingAddress, setAddingAddress] = useState(savedAddresses.length === 0);
   const hasAddresses = addresses.length > 0;
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(() => checkoutDraft?.note ?? "");
+  useEffect(() => keepDraft({ guest: guestForm, note, certNumber, proofMethod }), [guestForm, note, certNumber, proofMethod]);
 
   const handleAddressSaved = (address: SavedAddress) => {
     setCreatedAddresses((current) => [...current, address]);
@@ -244,6 +270,9 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   // Selection is only real if the row still exists.
   const addressSelected = guest || (addressId !== null && addresses.some((a) => a.id === addressId));
   const canPlace = shownItems.length > 0 && addressSelected && !placing && !editingPayer;
+
+  // "Invoice issued instantly" only holds when no certificate check comes first.
+  const bankLine = needsProof ? `${t("bankTransferShort")} · ${bankName}` : t("bankPill", { bank: bankName });
 
   // The WhatsApp message: the basket and how to reach them, typed in for the buyer.
   const contact = guest
@@ -326,6 +355,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
       }
       // The order is committed and the stock reserved — the basket is spent.
       clearCart();
+      keepDraft(null);
       toast.success(t("toastOrderPlaced"));
       router.push({ pathname: "/checkout/success", query: { orderId: result.orderId, ...(result.accessToken ? { t: result.accessToken } : {}) } });
     } catch {
@@ -354,44 +384,94 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
             {guest && (
               <p className="m-0 mt-2 text-[14px] text-slate-600 dark:text-slate-300" data-checkout-signin>
                 {t("signInPrompt")}{" "}
-                <Link href={{ pathname: "/auth", query: { callbackUrl: "/checkout" } }} className="inline-flex items-center gap-1 font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">
-                  <LogIn size={14} strokeWidth={2.2} />
+                <Link href={{ pathname: "/auth", query: { callbackUrl: "/checkout" } }} className="font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">
+                  <LogIn size={14} strokeWidth={2.2} className="mr-1 inline -translate-y-px" />
                   {t("signInLink")}
                 </Link>
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:flex-none lg:pt-1">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between sm:flex-none lg:pt-1">
             <ol className="m-0 flex list-none items-center gap-1 p-0" aria-label={t("stepsLabel")} data-checkout-steps>
               {steps.map((s, i) => (
                 <li key={s.n} className="flex items-center gap-1">
                   {i > 0 && <span aria-hidden className="h-px w-3 bg-slate-900/[.15] dark:bg-white/[.2]" />}
                   {s.state === "done" ? (
-                    <Link href="/cart" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300" data-step="done">
+                    <Link href="/cart" className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[12px] font-semibold text-emerald-800 max-sm:h-10 dark:text-emerald-300" data-step="done">
                       <Check size={12} strokeWidth={3} />
-                      {s.n}. {s.label}
+                      <span>
+                        {s.n}
+                        <span className="max-sm:sr-only">. {s.label}</span>
+                      </span>
                     </Link>
                   ) : (
                     <span
                       aria-current={s.state === "current" ? "step" : undefined}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold ${s.state === "current" ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border border-slate-900/[.12] text-slate-500 dark:border-white/[.14] dark:text-ink-muted"}`}
+                      className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold max-sm:h-10 max-sm:min-w-10 max-sm:justify-center ${s.state === "current" ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border border-slate-900/[.12] text-slate-500 dark:border-white/[.14] dark:text-ink-muted"}`}
                       data-step={s.state}
                     >
                       {s.state === "current" && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />}
-                      {s.n}. {s.label}
+                      <span>
+                        {s.n}
+                        {/* Phones: only the current step is spelled out, so the row fits beside "Back to cart". */}
+                        <span className={s.state === "current" ? "" : "max-sm:sr-only"}>. {s.label}</span>
+                      </span>
                     </span>
                   )}
                 </li>
               ))}
             </ol>
-            <Link href="/cart" className="inline-flex h-8 items-center gap-1 px-1.5 text-[12.5px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white" data-back-to-cart>
+            <Link href="/cart" className="inline-flex h-8 items-center gap-1 px-1.5 text-[12.5px] font-semibold text-slate-600 max-sm:h-10 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white" data-back-to-cart>
               <ArrowLeft size={13} strokeWidth={2.4} />
               {t("backToCart")}
             </Link>
           </div>
         </div>
 
-        {shownItems.length === 0 ? (
+        {/* What a first-time buyer asks before typing anything: do I pay now,
+            what about the certificate, who am I buying from. The links open in
+            a new tab, so the form stays. */}
+        {(!hydrated || shownItems.length > 0) && (
+          <ul className={`m-0 mb-6 grid list-none gap-x-6 gap-y-3 p-0 px-5 py-4 md:grid-cols-3 ${SURFACE}`} data-checkout-strip>
+            <li className="flex items-start gap-2.5 text-[13.5px] font-semibold leading-[1.45] text-emerald-900 dark:text-emerald-200" data-strip="pay">
+              <ReceiptText size={17} strokeWidth={2} className="mt-0.5 flex-none text-emerald-700 dark:text-emerald-400" aria-hidden />
+              {t("stripPay")}
+            </li>
+            <li className={`flex items-start gap-2.5 text-[13.5px] font-semibold leading-[1.45] text-slate-800 dark:text-slate-100 ${hydrated && !needsProof ? "hidden" : ""}`} data-strip="fgas">
+              <ShieldCheck size={17} strokeWidth={2} className="mt-0.5 flex-none text-blue-700 dark:text-blue-400" aria-hidden />
+              {t("stripFgas")}
+            </li>
+            <li className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-slate-700 dark:text-slate-200" data-strip="seller">
+              <Store size={17} strokeWidth={2} className="mt-0.5 flex-none text-slate-500 dark:text-ink-muted" aria-hidden />
+              <span className="min-w-0">
+                {t("stripSeller", { name: sellerName })}
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px]">
+                  {(["linkImpressum", "linkShipping"] as const).map((key) => (
+                    <Link
+                      key={key}
+                      href={key === "linkImpressum" ? "/legal/impressum" : "/shipping"}
+                      target="_blank"
+                      rel="noopener"
+                      title={t("opensNewTab")}
+                      className="font-medium text-slate-600 underline underline-offset-2 hover:text-blue-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-ink-muted dark:hover:text-blue-300"
+                      data-strip-link={key}
+                    >
+                      {tFooter(key)}
+                    </Link>
+                  ))}
+                </span>
+              </span>
+            </li>
+          </ul>
+        )}
+
+        {!hydrated ? (
+          // The basket is read from the browser: until then hold the page's shape, never "your cart is empty".
+          <div className="grid animate-pulse grid-cols-1 items-start gap-6 lg:grid-cols-12" aria-hidden data-checkout-skeleton>
+            <div className="h-[1200px] rounded-[22px] border border-slate-900/[.06] bg-white/60 lg:col-span-8 dark:border-white/[.06] dark:bg-white/[.03]" />
+            <div className="h-[560px] rounded-[22px] border border-slate-900/[.06] bg-white/60 lg:col-span-4 dark:border-white/[.06] dark:bg-white/[.03]" />
+          </div>
+        ) : shownItems.length === 0 ? (
           <div className={`${SURFACE} px-5 py-14 text-center`} data-checkout-empty>
             <p className="m-0 mb-4 text-[14px] text-slate-500 dark:text-ink-muted">{tCart("cartEmpty")}</p>
             <Link href="/products" className="text-[13.5px] font-semibold text-blue-700 dark:text-blue-400">
@@ -461,7 +541,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   </label>
                   <div className="mt-4 flex items-center gap-2.5 rounded-[14px] border border-slate-900/[.08] bg-slate-50/80 px-3.5 py-2.5 text-[13px] dark:border-white/[.08] dark:bg-white/[.03]" data-bank-pill>
                     <Landmark size={15} strokeWidth={2} className="flex-none text-blue-700 dark:text-blue-400" />
-                    <span className="min-w-0">{t("bankPill", { bank: bankName })}</span>
+                    <span className="min-w-0">{bankLine}</span>
                   </div>
                 </section>
               )}
@@ -591,7 +671,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                 )}
                 <div className="mt-4 flex items-center gap-2.5 rounded-[14px] border border-slate-900/[.08] bg-slate-50/80 px-3.5 py-2.5 text-[12.5px] dark:border-white/[.08] dark:bg-white/[.03]" data-bank-pill>
                   <Landmark size={15} strokeWidth={2} className="flex-none text-blue-700 dark:text-blue-400" />
-                  <span className="min-w-0">{t("bankPill", { bank: bankName })}</span>
+                  <span className="min-w-0">{bankLine}</span>
                 </div>
               </section>
               )}
@@ -599,12 +679,23 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
               {/* F-Gas (EU 2024/573): the declaration, and the proof for this order */}
               {needsFgas && (
                 <section className="px-5 py-5" data-fgas-block data-fgas-mode={needsProof ? "proof" : "account"}>
-                  <SectionHead n={guest ? 2 : 3} title={tProof("title")} />
+                  <SectionHead
+                    n={guest ? 2 : 3}
+                    title={tProof("title")}
+                    action={
+                      needsProof ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/[.1] px-3 py-1 text-[12.5px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300" data-fgas-later-badge>
+                          <Check size={13} strokeWidth={2.8} aria-hidden />
+                          {tProof("laterBadge")}
+                        </span>
+                      ) : null
+                    }
+                  />
                   {needsProof ? (
                     <>
                       <p className="m-0 mt-3 text-[14.5px] leading-[1.55] text-slate-600 dark:text-slate-300">{tProof("lead")}</p>
                       <div role="radiogroup" aria-label={tProof("title")} className="mt-4 flex flex-col gap-3">
-                        {(["UPLOAD", "WHATSAPP"] as const).map((m) => {
+                        {(["WHATSAPP", "UPLOAD"] as const).map((m) => {
                           const on = proofMethod === m;
                           return (
                             <div key={m} className={`rounded-[16px] border-2 p-3.5 transition-colors ${on ? "border-blue-700 bg-blue-600/[.04] dark:border-blue-400 dark:bg-blue-400/[.06]" : "border-slate-900/[.1] dark:border-white/[.12]"}`} data-fgas-method={m} data-selected={on ? "true" : undefined}>
@@ -621,15 +712,13 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                                 </span>
                               </button>
                               {on && m === "UPLOAD" && (
-                                <div className="mt-3.5 flex flex-col gap-3">
+                                <div className="mt-3.5">
                                   <FgasDocumentPicker value={proofDoc} onChange={(d) => { setProofDoc(d); setFgasError(null); }} disabled={placing} />
-                                  {hasAdminWhatsApp() && <p className="m-0 text-center text-[13px] font-semibold uppercase tracking-[.08em] text-slate-400">{tProof("or")}</p>}
-                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" />
                                 </div>
                               )}
                               {on && m === "WHATSAPP" && (
                                 <div className="mt-3.5">
-                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" />
+                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" quiet />
                                   {!hasAdminWhatsApp() && <p className="m-0 text-[13.5px] text-slate-600 dark:text-ink-muted">{tProof("managerNote")}</p>}
                                 </div>
                               )}
@@ -659,6 +748,12 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   {fgasError && (
                     <p role="alert" className="m-0 mt-2.5 text-[14px] font-semibold text-red-700 dark:text-red-400" data-fgas-error>
                       {fgasError}
+                      {/* No document at hand after all: one tap back to sending it after the order. */}
+                      {needsProof && proofMethod === "UPLOAD" && !proofDoc && (
+                        <button type="button" onClick={() => { setProofMethod("WHATSAPP"); setFgasError(null); }} className="ml-2 inline-flex min-h-10 items-center font-semibold text-blue-700 underline underline-offset-2 dark:text-blue-400" data-fgas-send-later>
+                          {tProof("methodWhatsapp")}
+                        </button>
+                      )}
                     </p>
                   )}
                 </section>
@@ -718,7 +813,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                     <div className="flex items-baseline justify-between gap-3" data-summary-deposit>
                       <dt className="text-slate-600 dark:text-ink-muted">
                         {tCart("cylinderDeposit")}
-                        <span className="ml-1.5 text-[11.5px] text-slate-400">· {tCart("depositUnitsShort", { count: depositUnits })}</span>
+                        <span className="ml-1.5 text-[11.5px] text-slate-500 dark:text-ink-muted">· {tCart("depositUnitsShort", { count: depositUnits })}</span>
                       </dt>
                       <dd className="m-0 font-semibold tabular-nums">{eur(deposit)}</dd>
                     </div>
@@ -775,9 +870,14 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                 <p className="m-0 mt-3 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-bank-transfer-note>
                   {needsProof ? t("reserveNote") : t("bankTransferNote")}
                 </p>
-                <p className="m-0 mt-2 text-center text-[11px] leading-[1.5] text-slate-400 dark:text-ink-muted/80" data-legal-note>
+                <p className="m-0 mt-2 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-legal-note>
                   {t("legalNote")}{" "}
-                  <Link href="/shipping" className="font-medium text-slate-500 underline underline-offset-2 hover:text-blue-700 dark:text-ink-muted dark:hover:text-blue-400" data-shipping-terms-link>
+                  {/* New tabs: reading the terms must not cost the half-typed order. */}
+                  <Link href="/legal/terms" target="_blank" rel="noopener" title={t("opensNewTab")} className="font-medium text-slate-600 underline underline-offset-2 hover:text-blue-700 dark:text-ink-muted dark:hover:text-blue-400" data-legal-terms-link>
+                    {tFooter("termsOfService")}
+                  </Link>
+                  {" · "}
+                  <Link href="/shipping" target="_blank" rel="noopener" title={t("opensNewTab")} className="font-medium text-slate-600 underline underline-offset-2 hover:text-blue-700 dark:text-ink-muted dark:hover:text-blue-400" data-shipping-terms-link>
                     {t("shippingTermsLink")}
                   </Link>
                 </p>

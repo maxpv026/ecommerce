@@ -280,7 +280,7 @@ function HeaderSearchBox({ onQueryChange }: HeaderSearchProps) {
           </button>
         )}
         {value.length === 0 && (
-          <kbd aria-hidden data-search-shortcut className="flex-none rounded-md border border-slate-200 bg-white px-1.5 py-px font-sans text-[10.5px] font-semibold text-slate-400 dark:border-white/10 dark:bg-white/[.04] dark:text-slate-500">
+          <kbd aria-hidden data-search-shortcut className="flex-none rounded-md border border-slate-200 bg-white px-1.5 py-px font-sans text-[10.5px] font-semibold text-slate-500 dark:border-white/10 dark:bg-white/[.04] dark:text-slate-500">
             {shortcut}
           </kbd>
         )}

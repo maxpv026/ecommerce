@@ -95,7 +95,8 @@ export default function AccountLayoutClient({
           </>
         ) : (
           // No session (a race past the proxy gate): ask to sign in — never a sample account.
-          <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-9" data-profile-signed-out>
+          // As tall as the skeleton before it, so the footer doesn't jump up when it arrives.
+          <main className="mx-auto min-h-screen max-w-7xl px-4 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-9" data-profile-signed-out>
             <h1 className="m-0 text-[34px] font-semibold max-sm:text-[28px] leading-[1.1] tracking-[-.04em]">{t("signedOutTitle")}</h1>
             <p className="m-0 mt-2 text-[14px] text-slate-500 dark:text-ink-muted">{t("signedOutBody")}</p>
             <Link href="/auth" className="mt-6 inline-flex h-12 items-center rounded-[14px] bg-blue-700 px-6 text-[14.5px] font-semibold text-white hover:bg-blue-800">

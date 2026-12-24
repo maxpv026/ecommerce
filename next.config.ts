@@ -64,6 +64,15 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // The addresses people type for the account pages; both live elsewhere.
+      ...[
+        { from: "login", to: "auth" },
+        { from: "register", to: "auth" },
+        { from: "account", to: "profile" },
+      ].flatMap(({ from, to }) => [
+        { source: `/:locale(${LOCALE_PATTERN})/${from}`, destination: `/:locale/${to}`, permanent: false },
+        { source: `/${from}`, destination: `/${to}`, permanent: false },
+      ]),
       // /cylinders was consolidated into /products. Permanent (308) so search
       // engines drop the old URL and browsers stop re-requesting it — and so
       // the method is preserved, unlike a 301.

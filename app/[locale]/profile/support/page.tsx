@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
 import DesktopRedirect from "@/components/DesktopRedirect";
 import MobileSupportLayout from "@/components/MobileSupportLayout";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Help Center — My Energy",
-  description: "FAQs and contact support for your My Energy account.",
-};
+export const generateMetadata = localizedMetadata("ProfileHub.helpTitle");
 
 export default function SupportPage() {
   return (

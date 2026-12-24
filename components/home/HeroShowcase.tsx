@@ -177,7 +177,7 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
                 aria-checked={on}
                 onClick={() => pick(i)}
                 data-hero-dock-gas={it.mark}
-                className={`h-8 flex-none whitespace-nowrap rounded-full px-3 text-[12.5px] max-md:px-2.5 max-md:text-[12px] font-semibold tracking-[-.01em] transition-colors ${
+                className={`h-8 flex-none whitespace-nowrap rounded-full px-3 text-[12.5px] max-md:h-10 max-md:px-2.5 max-md:text-[12px] font-semibold tracking-[-.01em] transition-colors ${
                   on ? "bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-900/[.05] dark:text-slate-300 dark:hover:bg-white/[.08]"
                 }`}
               >
@@ -192,7 +192,7 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
           aria-label={t("dockNext")}
           title={t("dockNext")}
           data-hero-dock-next
-          className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/75 text-slate-700 max-md:h-9 max-md:w-9 transition-colors hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.09]"
+          className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/75 text-slate-700 transition-colors hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.09]"
         >
           <ChevronRight size={16} strokeWidth={2.2} />
         </button>
@@ -203,7 +203,7 @@ export default function HeroShowcase({ items, onNotify }: { items: ShowcaseItem[
           aria-label={t("dockAutoplay")}
           title={t("dockAutoplay")}
           data-hero-dock-auto
-          className={`flex h-10 w-10 flex-none items-center justify-center rounded-full border transition-colors max-md:h-9 max-md:w-9 ${
+          className={`flex h-10 w-10 flex-none items-center justify-center rounded-full border transition-colors ${
             auto ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border-slate-900/[.1] bg-white/75 text-slate-700 hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.09]"
           }`}
         >

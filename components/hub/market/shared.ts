@@ -24,6 +24,6 @@ export const TAB_OFF =
 
 /** Small segmented-filter pill (as the Documents tab's filter bar). */
 export const chip = (on: boolean) =>
-  `inline-flex h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
+  `inline-flex h-8 max-sm:h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
     on ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border-slate-900/[.12] text-slate-600 hover:bg-slate-900/[.04] dark:border-white/[.14] dark:text-slate-300 dark:hover:bg-white/[.06]"
   }`;

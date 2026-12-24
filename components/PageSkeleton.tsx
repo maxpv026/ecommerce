@@ -11,7 +11,7 @@
  */
 export default function PageSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="flex-1 animate-pulse px-4 py-6 md:px-8 md:py-10" aria-hidden>
+    <div className="min-h-screen flex-1 animate-pulse px-4 py-6 md:px-8 md:py-10" aria-hidden>
       {/* Heading */}
       <div className="h-7 w-48 rounded-lg bg-black/5 dark:bg-white/10" />
       <div className="mt-2 h-4 w-72 max-w-full rounded-lg bg-black/5 dark:bg-white/10" />

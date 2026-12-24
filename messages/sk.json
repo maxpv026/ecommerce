@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Hľadať",
     "ariaLabel": "Hlavná navigácia",
-    "cartWithCount": "Košík, {count, plural, one {# položka} few {# položky} many {# položiek} other {# položiek}}"
+    "cartWithCount": "Košík, {count, plural, one {# položka} few {# položky} many {# položiek} other {# položiek}}",
+    "back": "Späť"
   },
   "Header": {
     "favoritesAria": "Obľúbené",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Pokračovať s Google",
     "protectedCheckout": "Chránené pomocou My Energy Secure Checkout.",
     "agreeTerms": "Pokračovaním súhlasíte s našimi Podmienkami a Zásadami ochrany osobných údajov."
-  },
-  "Home": {
-    "heroBadge": "Certifikát F-Gas · Odoslanie do 24h",
-    "heroTitleLine1": "Prémiové chladivá.",
-    "heroTitleLine2": "Inteligentne priradené.",
-    "heroSubtitle": "Certifikované nové a regenerované fľaše pre komerčné HVAC. Povedzte nám jednotku, my zistíme presnú náplň.",
-    "heroSearchPlaceholder": "Opýtajte sa AI — „30 lb pre strešnú jednotku Carrier 38MURA“",
-    "heroMatchButton": "Nájsť",
-    "filterClear": "Vymazať",
-    "popularCylinders": "Obľúbené fľaše",
-    "inStockShipsFrom": "Skladom, expedícia z Dallasu a Newarku",
-    "resultsFor": "{count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}} pre \"{query}\"",
-    "noResults": "Žiadna fľaša nezodpovedá \"{query}\".",
-    "addToCart": "Pridať do košíka"
-  },
-  "Trust": {
-    "eyebrow": "LOGISTIKA A DÔVERA V EÚ",
-    "title": "Vytvorené pre európske servisné tímy",
-    "deliveryTitle": "Bezproblémové doručenie po celej EÚ. Bleskovo rýchle.",
-    "deliveryBody": "Dodávame prémiové chladivá do všetkých krajín Európskej únie. Vďaka strategicky umiestneným distribučným centrám garantujeme expedíciu v ten istý deň a doručenie do 1–3 dní do väčšiny destinácií.",
-    "statCountriesLabel": "Obslúžených krajín EÚ",
-    "statHubsLabel": "Distribučné centrá",
-    "statTransitLabel": "Typický čas prepravy",
-    "safetyCardTitle": "100% bezpečné a certifikované",
-    "safetyCardBody": "Plne v súlade s predpismi EÚ ADR pre prepravu stlačených plynov. Každá zásielka je plne poistená, sledovaná a spracovaná s laboratórnou starostlivosťou.",
-    "safetyCardTag": "DOPRAVCOVIA ADR TRIEDY 2",
-    "trustedCardTitle": "Dôveryhodný pre lídrov odvetvia",
-    "trustedCardBody": "Pridajte sa k tisíckam certifikovaných HVAC odborníkov po celej Európe, ktorí sa spoliehajú na My Energy pre zaručenú čistotu a bezproblémový súlad s predpismi.",
-    "trustedCardTag": "9 400+ OVERENÝCH TECHNIKOV"
   },
   "Footer": {
     "tagline": "Prémiové chladivá, presne obstarané. Inteligentne doručené.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Inteligentná hromadná objednávka (BOM / CSV / PDF)",
     "bulkSubtitle": "Vložte zoznam alebo nahrajte súbor — každá línia je zhodnotená s aktuálnymi zásobami",
     "bulkOpen": "Otvoriť importný terminál",
-    "sdsTitle": "Karty bezpečnostných údajov (SDS & CoA)",
+    "sdsTitle": "Karty bezpečnostných údajov (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Všetky dokumenty",
     "hubEyebrow": "Index cien & stav F-Gas",
@@ -803,7 +775,6 @@
     "adrChip": "Preprava ADR",
     "manageAddresses": "Spravovať adresy",
     "statSinceNote": "Od {year}",
-    "statPurityNote": "Overené podľa AHRI-700",
     "adrHeading": "ULOŽENÉ ADRESY",
     "adrCount": "{count} uložených",
     "adrAddNew": "Pridať novú adresu",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Kompatibilné — overené",
     "aiIncompatible": "Nekompatibilné",
     "aiUnknown": "Chýbajú podrobnosti",
-    "assurance1": "CoA podľa šarže",
     "assurance2": "Preprava ADR",
     "assurance3": "Overené F-Gas",
     "specsTitle": "TECHNICKÉ PARAMETRE",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · platný do 2027",
     "docCoa": "Certifikát analýzy",
     "docCoaMeta": "PDF · na šaržu",
-    "docAhri": "Zhoda AHRI-700",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Dostupné na požiadanie",
     "noteTitle": "Manipulácia a preprava",
     "noteLink": "Prečítať príručku manipulácie",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Rýchly výber množstva",
     "trustVat": "Faktúra s DPH (EÚ)",
     "trustAdr": "Doprava v súlade s ADR",
-    "trustDocs": "Karta bezpečnostných údajov a CoA v cene",
     "trustDocsOnRequest": "Karta bezpečnostných údajov a CoA na vyžiadanie",
     "specCas": "Číslo CAS",
     "specUn": "Číslo UN",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Obnovovacia fráza: vlastná"
   },
   "Theme": {
-    "saveFailed": "Nepodarilo sa uložiť vašu tému. Bola vrátená späť."
+    "saveFailed": "Nepodarilo sa uložiť vašu tému. Bola vrátená späť.",
+    "toDark": "Prepnúť na tmavý režim",
+    "toLight": "Prepnúť na svetlý režim"
   },
   "OrderDetail": {
     "back": "Späť",
@@ -2844,7 +2813,7 @@
     "docsFilter_all": "Všetky dokumenty",
     "docsFilter_invoices": "Faktúry PDF",
     "docsFilter_fgas": "F-Gas a audit",
-    "docsFilter_sds": "KBÚ a CoA",
+    "docsFilter_sds": "KBÚ",
     "docsInvoices": "Faktúry a primárne dokumenty",
     "docsInvoicesEmpty": "Zatiaľ žiadne faktúry — jedna sa vystavuje s každou objednávkou.",
     "pay_PAID": "Zaplatené",
@@ -2868,7 +2837,7 @@
     "auditLogTotals": "{year}: {kg} kg dodané · {t} t CO₂e",
     "exportPdf": "Exportovať PDF",
     "exportCsv": "Exportovať CSV",
-    "docsSds": "Karty bezpečnostných údajov (SDS) a certifikáty analýzy",
+    "docsSds": "Karty bezpečnostných údajov (SDS)",
     "boughtByYou": "Kúpené vami",
     "inFavourites": "V obľúbených",
     "openSds": "Otvoriť SDS (PDF)",
@@ -3286,14 +3255,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Dokumenty zásielky",
-    "docsMeta": "Vydané na základe zásielky alebo dávky, takže prichádzajú s vašou objednávkou, nie ako stiahnutie na plyn.",
+    "docsMeta": "Vydávajú sa na zásielku alebo šaržu, nie ako súbor na stiahnutie pre každý plyn.",
     "docAdrWritten": "ADR pokyny písomne (5.4.3)",
     "docAdrWrittenBody": "Štvorstranový formulár UNECE v jazyku, ktorému posádka rozumie; cestuje v kabíne pri každej zásielke.",
     "docAdrTransport": "ADR prepravný dokument (5.4.1)",
     "docAdrTransportBody": "UN číslo, správny názov prepravy, trieda, kód tunela a množstvo — vypracované z vašej objednávky.",
     "docAdrTransportLink": "Moje objednávky",
-    "docCoa": "Certifikát analýzy (CoA) / AHRI-700",
-    "docCoaBody": "Vydané na dávku dodávateľom a dodané s fľašami, ktoré certifikuje.",
+    "docCoa": "Certifikát analýzy (CoA)",
+    "docCoaBody": "Certifikát analýzy šarže na požiadanie.",
     "docFgasLog": "F-Gas denník a ročná správa",
     "docFgasLogBody": "Kilogramy a t CO₂e každého plynu dodaného vám, exportovateľné na hlásenie EU 2024/573.",
     "docFgasLogLink": "Otvoriť denník",
@@ -3546,5 +3515,15 @@
     "methodWhatsapp": "Pošlem ho cez WhatsApp / manažérovi pred odoslaním",
     "whatsapp": "Odoslať administrátorovi cez WhatsApp",
     "whatsappHint": "Otvorí WhatsApp s údajmi objednávky — stačí priložiť fotku a ťuknúť na Odoslať."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — prémiové chladivá",
+    "homeDescription": "Fľaše s chladivom pre firmy z oblasti klimatizácie a chladenia v EÚ — s kartami bezpečnostných údajov a dopravou v súlade s ADR.",
+    "cartDescription": "Skontrolujte vybrané fľaše s chladivom a pokračujte k objednávke.",
+    "checkoutDescription": "Potvrďte dodacie údaje a objednajte chladivo — platba prevodom na základe faktúry.",
+    "termsDescription": "Podmienky, za ktorých My Energy predáva chladivá.",
+    "termsLanguageNote": "Tento dokument je k dispozícii iba v angličtine.",
+    "notFoundTitle": "Stránka sa nenašla",
+    "notFoundBody": "Táto stránka neexistuje alebo bola presunutá."
   }
 }

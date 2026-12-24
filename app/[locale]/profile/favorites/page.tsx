@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import prisma from "@/lib/prisma";
 import AppChrome from "@/components/AppChrome";
 import FavoritesView from "@/components/FavoritesView";
 import { getFavorites } from "@/lib/actions/favorites";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Favorites — My Energy",
-  description: "Product sizes you saved, with price-drop alerts.",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = localizedMetadata("Favorites.title", { noindex: true });
 
 // Prices and stock on the cards are live; never serve a cached list.
 export const dynamic = "force-dynamic";

@@ -4,17 +4,19 @@ import { getTranslations } from "next-intl/server";
 import MobileAuthLayout from "@/components/MobileAuthLayout";
 import DesktopAuthCard from "@/components/DesktopAuthCard";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Auth");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
   return {
-    title: `${t("welcomeTitle")} — My Energy`,
-    description: t("welcomeSubtitle"),
+    title: `${t("Header.signIn")} — My Energy`,
+    description: t("Auth.welcomeSubtitle"),
   };
 }
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={null}>
+    // Holds the page open, so the footer doesn't jump when the form arrives.
+    <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
       <div className="block md:hidden">
         <MobileAuthLayout />
       </div>

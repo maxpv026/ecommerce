@@ -74,22 +74,6 @@ export interface SdsDocument {
   gas: string;
 }
 
-export interface CertificationStat {
-  value: string;
-  label: string;
-}
-
-export type CertificationIconKey = "shield-check" | "package-check" | "award";
-
-export interface CertificationStandard {
-  id: string;
-  icon: CertificationIconKey;
-  title: string;
-  tag: string;
-  body: string;
-  audit: string;
-}
-
 export interface TrustStat {
   value: string;
   labelKey: string;

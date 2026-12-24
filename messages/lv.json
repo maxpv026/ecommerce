@@ -7,7 +7,8 @@
     "profile": "Profils",
     "search": "Meklēt",
     "ariaLabel": "Galvenā navigācija",
-    "cartWithCount": "Groza, {count, plural, zero {# preces} one {# prece} other {# preces}}"
+    "cartWithCount": "Groza, {count, plural, zero {# preces} one {# prece} other {# preces}}",
+    "back": "Atpakaļ"
   },
   "Header": {
     "favoritesAria": "Izlase",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Turpināt ar Google",
     "protectedCheckout": "Aizsargāts ar My Energy Secure Checkout.",
     "agreeTerms": "Turpinot, jūs piekrītat mūsu Noteikumiem un Privātuma politikai."
-  },
-  "Home": {
-    "heroBadge": "F-gāzes sertifikāts · Piegāde 24 stundu laikā",
-    "heroTitleLine1": "Prēmijas klases aukstumaģenti.",
-    "heroTitleLine2": "Gudri saskaņoti.",
-    "heroSubtitle": "Sertificēti jauni un reģenerēti baloni komerciālai HVAC. Pasakiet mums iekārtu, mēs noteiksim precīzu uzpildes daudzumu.",
-    "heroSearchPlaceholder": "Jautā AI — \"30 lb Carrier 38MURA jumta iekārtai\"",
-    "heroMatchButton": "Meklēt",
-    "filterClear": "Notīrīt",
-    "popularCylinders": "Populāri baloni",
-    "inStockShipsFrom": "Ir noliktavā, sūta no Dalasas un Ņūarkas",
-    "resultsFor": "{count, plural, one {# rezultāts} other {# rezultāti}} pēc \"{query}\"",
-    "noResults": "Neviens balons neatbilst \"{query}\".",
-    "addToCart": "Pievienot grozam"
-  },
-  "Trust": {
-    "eyebrow": "ES LOĢISTIKA UN UZTICĪBA",
-    "title": "Veidots Eiropas servisa komandām",
-    "deliveryTitle": "Nevainojama piegāde visā ES. Zibens ātra.",
-    "deliveryBody": "Mēs piegādājam prēmijas klases aukstumaģentus uz visām Eiropas Savienības valstīm. Pateicoties stratēģiski izvietotiem izpildes centriem, mēs garantējam nosūtīšanu tajā pašā dienā un piegādi 1–3 dienu laikā uz lielāko daļu galamērķu.",
-    "statCountriesLabel": "Apkalpotās ES valstis",
-    "statHubsLabel": "Izpildes centri",
-    "statTransitLabel": "Tipiskais transporta laiks",
-    "safetyCardTitle": "100% droši un sertificēti",
-    "safetyCardBody": "Pilnībā atbilst ES ADR noteikumiem par saspiestu gāzu pārvadāšanu. Katrs sūtījums ir pilnībā apdrošināts, izsekojams un apstrādāts ar laboratorijas rūpību.",
-    "safetyCardTag": "ADR 2. KLASES PĀRVADĀTĀJI",
-    "trustedCardTitle": "Nozares līderu uzticība",
-    "trustedCardBody": "Pievienojieties tūkstošiem sertificētu HVAC profesionāļu visā Eiropā, kuri paļaujas uz My Energy garantētas tīrības un vienkāršas atbilstības dēļ.",
-    "trustedCardTag": "9400+ PĀRBAUDĪTI TEHNIĶI"
   },
   "Footer": {
     "tagline": "Prēmijas klases aukstumaģenti, precīzi iegādāti. Gudri piegādāti.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Gudra vairumtirdzniecības pasūtīšana (BOM / CSV / PDF)",
     "bulkSubtitle": "Ielīmējiet sarakstu vai ievietojiet failu — katra rinda tiek saskaņota ar dzīvo krājumu",
     "bulkOpen": "Atvērt importa termināli",
-    "sdsTitle": "Drošības datu lapas (SDS & CoA)",
+    "sdsTitle": "Drošības datu lapas (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Visi dokumenti",
     "hubEyebrow": "Cenu indekss & F-gāzes statuss",
@@ -803,7 +775,6 @@
     "adrChip": "ADR pārvadājumi",
     "manageAddresses": "Pārvaldīt adreses",
     "statSinceNote": "Kopš {year}",
-    "statPurityNote": "Pārbaudīts pēc AHRI-700",
     "adrHeading": "SAGLABĀTĀS ADRESES",
     "adrCount": "{count} saglabātas",
     "adrAddNew": "Pievienot jaunu adresi",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Saderīgs — pārbaudīts",
     "aiIncompatible": "Nav saderīgs",
     "aiUnknown": "Vajag vairāk datu",
-    "assurance1": "Partijas CoA",
     "assurance2": "ADR pārvadājums",
     "assurance3": "F-gāzes pārbaudīts",
     "specsTitle": "TEHNISKĀ SPECIFIKĀCIJA",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · derīgs līdz 2027",
     "docCoa": "Analīzes sertifikāts",
     "docCoaMeta": "PDF · uz partiju",
-    "docAhri": "AHRI-700 atbilstība",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Pieejams pēc pieprasījuma",
     "noteTitle": "Apstrāde un transports",
     "noteLink": "Lasīt apstrādes ceļvedi",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Ātrā izvēle",
     "trustVat": "ES PVN rēķins",
     "trustAdr": "ADR prasībām atbilstoša piegāde",
-    "trustDocs": "DDL un CoA iekļauti",
     "trustDocsOnRequest": "DDL un CoA pēc pieprasījuma",
     "specCas": "CAS numurs",
     "specUn": "ANO numurs",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Atkopšanas frāze: pielāgota"
   },
   "Theme": {
-    "saveFailed": "Neizdevās saglabāt jūsu tēmu. Tā ir atgriezta atpakaļ."
+    "saveFailed": "Neizdevās saglabāt jūsu tēmu. Tā ir atgriezta atpakaļ.",
+    "toDark": "Pārslēgt uz tumšo motīvu",
+    "toLight": "Pārslēgt uz gaišo motīvu"
   },
   "OrderDetail": {
     "back": "Atpakaļ",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Visi dokumenti",
     "docsFilter_invoices": "Rēķini PDF",
     "docsFilter_fgas": "F-gāzes un revīzija",
-    "docsFilter_sds": "DDL un CoA",
+    "docsFilter_sds": "DDL",
     "docsInvoices": "Rēķini un galvenie dokumenti",
     "docsInvoicesEmpty": "Nav rēķinu — katram pasūtījumam tiek izsniegts viens.",
     "pay_PAID": "Samaksāts",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg piegādāts · {t} t CO₂e",
     "exportPdf": "Eksportēt PDF",
     "exportCsv": "Eksportēt CSV",
-    "docsSds": "Drošības datu lapas (DDL) un analīzes sertifikāti",
+    "docsSds": "Drošības datu lapas (DDL)",
     "boughtByYou": "Jūs iegādājāties",
     "inFavourites": "Izvēlnē",
     "openSds": "Atvērt DDL (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "ES 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Sūtījumu dokumenti",
-    "docsMeta": "Izsniegti katram sūtījumam vai partijai, tāpēc tie nāk kopā ar jūsu pasūtījumu, nevis kā lejupielāde katram gāzei.",
+    "docsMeta": "Tiek izsniegti par sūtījumu vai partiju, nevis kā lejupielāde katrai gāzei.",
     "docAdrWritten": "ADR instrukcijas rakstveidā (5.4.3)",
     "docAdrWrittenBody": "UNECE četrlapu veidlapa valodā, ko saprot apkalpe; tā ceļo kabīnē katrā sūtījumā.",
     "docAdrTransport": "ADR transporta dokuments (5.4.1)",
     "docAdrTransportBody": "UN numurs, pareizais nosaukums, klase, tunelis un daudzums — sagatavots no jūsu pasūtījuma.",
     "docAdrTransportLink": "Mani pasūtījumi",
-    "docCoa": "Analīzes sertifikāts (CoA) / AHRI-700",
-    "docCoaBody": "Izsniegts katrai partijai no piegādātāja un piegādāts kopā ar sertificētajiem baloniem.",
+    "docCoa": "Analīzes sertifikāts (CoA)",
+    "docCoaBody": "Partijas analīzes sertifikāts pēc pieprasījuma.",
     "docFgasLog": "F-gāzes žurnāls un gada pārskats",
     "docFgasLogBody": "Kilogrami un t CO₂e katrai gāzei, kas jums piegādāta, eksportējami ES 2024/573 ziņošanai.",
     "docFgasLogLink": "Atvērt žurnālu",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Nosūtīšu to WhatsApp / menedžerim pirms nosūtīšanas",
     "whatsapp": "Sūtīt administratoram WhatsApp",
     "whatsappHint": "Atver WhatsApp ar pasūtījuma datiem — tikai pievienojiet foto un pieskarieties Sūtīt."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — augstākās kvalitātes aukstumnesēji",
+    "homeDescription": "Aukstumnesēju baloni kondicionēšanas un saldēšanas uzņēmumiem ES — ar drošības datu lapām un ADR prasībām atbilstošu piegādi.",
+    "cartDescription": "Pārskatiet izvēlētos aukstumnesēju balonus un turpiniet pasūtījumu.",
+    "checkoutDescription": "Apstipriniet piegādes datus un pasūtiet aukstumnesēju — apmaksa ar bankas pārskaitījumu pēc rēķina.",
+    "termsDescription": "Noteikumi, saskaņā ar kuriem My Energy pārdod aukstumnesējus.",
+    "termsLanguageNote": "Šis dokuments ir pieejams tikai angļu valodā.",
+    "notFoundTitle": "Lapa nav atrasta",
+    "notFoundBody": "Šīs lapas nav vai tā ir pārvietota."
   }
 }

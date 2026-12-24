@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Søg",
     "ariaLabel": "Hovednavigation",
-    "cartWithCount": "Kurv, {count, plural, one {# vare} other {# varer}}"
+    "cartWithCount": "Kurv, {count, plural, one {# vare} other {# varer}}",
+    "back": "Tilbage"
   },
   "Header": {
     "favoritesAria": "Favoritter",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Fortsæt med Google",
     "protectedCheckout": "Beskyttet af My Energy Secure Checkout.",
     "agreeTerms": "Ved at fortsætte accepterer du vores vilkår og privatlivspolitik."
-  },
-  "Home": {
-    "heroBadge": "F-gas-certificeret · Afsendes inden for 24 timer",
-    "heroTitleLine1": "Kølemidler i topkvalitet.",
-    "heroTitleLine2": "Match'et med omtanke.",
-    "heroSubtitle": "Certificerede nye og regenererede cylindre til kommerciel HVAC. Fortæl os enheden, så finder vi den præcise fyldning.",
-    "heroSearchPlaceholder": "Spørg AI — \"30 lb til en Carrier 38MURA tagenhed\"",
-    "heroMatchButton": "Match",
-    "filterClear": "Ryd",
-    "popularCylinders": "Populære cylindre",
-    "inStockShipsFrom": "På lager, sendes fra Dallas & Newark",
-    "resultsFor": "{count, plural, one {# match} other {# match}} for \"{query}\"",
-    "noResults": "Ingen cylindre matcher \"{query}\".",
-    "addToCart": "Læg i kurv"
-  },
-  "Trust": {
-    "eyebrow": "EU-LOGISTIK & TILLID",
-    "title": "Bygget til europæiske serviceteams",
-    "deliveryTitle": "Problemfri levering i hele EU. Lynhurtig.",
-    "deliveryBody": "Vi leverer kølemidler i topkvalitet til alle lande i Den Europæiske Union. Med strategisk placerede fulfillment-centre garanterer vi afsendelse samme dag og levering på 1-3 dage til de fleste destinationer.",
-    "statCountriesLabel": "Betjente EU-lande",
-    "statHubsLabel": "Fulfillment-centre",
-    "statTransitLabel": "Typisk transittid",
-    "safetyCardTitle": "100 % sikker og certificeret",
-    "safetyCardBody": "Fuldt ud i overensstemmelse med EU's ADR-regler for transport af trykgasser. Hver forsendelse er fuldt forsikret, sporet og håndteret med laboratoriepræcision.",
-    "safetyCardTag": "ADR KLASSE 2-TRANSPORTØRER",
-    "trustedCardTitle": "Betroet af branchens førende virksomheder",
-    "trustedCardBody": "Slut dig til tusindvis af certificerede HVAC-fagfolk i hele Europa, der stoler på My Energy for garanteret renhed og problemfri overholdelse.",
-    "trustedCardTag": "9.400+ VERIFICEREDE TEKNIKERE"
   },
   "Footer": {
     "tagline": "Kølemidler i topkvalitet, præcist sourcet. Leveret intelligent.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Smart bulk bestilling (BOM / CSV / PDF)",
     "bulkSubtitle": "Indsæt en liste eller drop en fil — hver linje matches til live lager",
     "bulkOpen": "Åbn importterminal",
-    "sdsTitle": "Sikkerhedsdatablade (SDS & CoA)",
+    "sdsTitle": "Sikkerhedsdatablade (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "Alle dokumenter",
     "hubEyebrow": "Priskatalog & F-gas-status",
@@ -803,7 +775,6 @@
     "adrChip": "ADR-fragt",
     "manageAddresses": "Administrér adresser",
     "statSinceNote": "Siden {year}",
-    "statPurityNote": "AHRI-700-verificeret",
     "adrHeading": "GEMTE ADRESSER",
     "adrCount": "{count} gemt",
     "adrAddNew": "Tilføj ny adresse",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Kompatibel — verificeret",
     "aiIncompatible": "Ikke kompatibel",
     "aiUnknown": "Kræver flere detaljer",
-    "assurance1": "Batchsporbart CoA",
     "assurance2": "ADR-fragt",
     "assurance3": "F-gasverificeret",
     "specsTitle": "TEKNISKE SPECIFIKATIONER",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · gyldigt til 2027",
     "docCoa": "Analysecertifikat",
     "docCoaMeta": "PDF · pr. parti",
-    "docAhri": "AHRI-700-overensstemmelse",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Tilgængelig på forespørgsel",
     "noteTitle": "Håndtering & transport",
     "noteLink": "Læs håndteringsguiden",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Hurtigt antal",
     "trustVat": "EU-faktura med moms",
     "trustAdr": "ADR-godkendt levering",
-    "trustDocs": "SDS og CoA inkluderet",
     "trustDocsOnRequest": "SDS og CoA på forespørgsel",
     "specCas": "CAS-nummer",
     "specUn": "UN-nummer",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Gendannelsesfrase: brugerdefineret"
   },
   "Theme": {
-    "saveFailed": "Kunne ikke gemme dit tema. Det er blevet ændret tilbage."
+    "saveFailed": "Kunne ikke gemme dit tema. Det er blevet ændret tilbage.",
+    "toDark": "Skift til mørkt tema",
+    "toLight": "Skift til lyst tema"
   },
   "OrderDetail": {
     "back": "Tilbage",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Alle dokumenter",
     "docsFilter_invoices": "Fakturaer PDF",
     "docsFilter_fgas": "F-gas & revision",
-    "docsFilter_sds": "SDS & CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Fakturaer & primære dokumenter",
     "docsInvoicesEmpty": "Ingen fakturaer endnu — en udstedes med hver ordre.",
     "pay_PAID": "Betalt",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg leveret · {t} t CO₂e",
     "exportPdf": "Eksportér PDF",
     "exportCsv": "Eksportér CSV",
-    "docsSds": "Sikkerhedsdatablade (SDS) & analysecertifikater",
+    "docsSds": "Sikkerhedsdatablade (SDS)",
     "boughtByYou": "Købt af dig",
     "inFavourites": "I favoritter",
     "openSds": "Åbn SDS (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Forsendelsesdokumenter",
-    "docsMeta": "Udstedt pr. forsendelse eller pr. parti, så de følger med din ordre i stedet for som en download pr. gas.",
+    "docsMeta": "Udstedes pr. forsendelse eller parti og ikke som download pr. gas.",
     "docAdrWritten": "ADR instruktioner skriftligt (5.4.3)",
     "docAdrWrittenBody": "Den UNECE fire-siders formular på et sprog, som besætningen forstår; den rejser i førerhuset med hver forsendelse.",
     "docAdrTransport": "ADR transportdokument (5.4.1)",
     "docAdrTransportBody": "UN-nummer, korrekt forsendelsesnavn, klasse, tunnelkode og mængde — udarbejdet ud fra din ordre.",
     "docAdrTransportLink": "Mine ordrer",
-    "docCoa": "Analysecertifikat (CoA) / AHRI-700",
-    "docCoaBody": "Udstedt pr. parti af leverandøren og leveret med de cylindre, det certificerer.",
+    "docCoa": "Analysecertifikat (CoA)",
+    "docCoaBody": "Analysecertifikat for batchen på anmodning.",
     "docFgasLog": "F-gas logbog og årlig rapport",
     "docFgasLogBody": "Kilogram og t CO₂e af hver gas leveret til dig, eksportérbar til EU 2024/573 rapportering.",
     "docFgasLogLink": "Åbn logbog",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Jeg sender det via WhatsApp / til manageren før afsendelse",
     "whatsapp": "Send til administrator via WhatsApp",
     "whatsappHint": "Åbner WhatsApp med dine ordredetaljer — vedhæft blot fotoet og tryk Send."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — førsteklasses kølemidler",
+    "homeDescription": "Kølemiddelflasker til køle- og klimavirksomheder i EU — med sikkerhedsdatablade og ADR-godkendt levering.",
+    "cartDescription": "Gennemgå dine kølemiddelflasker, og fortsæt til bestilling.",
+    "checkoutDescription": "Bekræft leveringsoplysningerne, og bestil kølemiddel — betaling ved bankoverførsel mod faktura.",
+    "termsDescription": "Vilkårene for My Energys salg af kølemidler.",
+    "termsLanguageNote": "Dette dokument findes kun på engelsk.",
+    "notFoundTitle": "Siden blev ikke fundet",
+    "notFoundBody": "Denne side findes ikke eller er flyttet."
   }
 }

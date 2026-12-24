@@ -13,8 +13,8 @@ import { AdrDiamond, EU_TONE } from "./SdsDirectoryRow";
  * consignor fills in (UN, class, classification code, tunnel code, label)
  * beside what the F-Gas logbook needs (GWP, EU 2024/573 status, t CO₂e per
  * 10 kg cylinder). Below it, the shipment paperwork — named for what it is:
- * ADR documents are per consignment and the CoA per lot, so they come with
- * the order, not as a download per gas (lib/productDocuments explains why).
+ * ADR documents are per consignment and the CoA per batch, on request — not a
+ * download per gas (lib/productDocuments explains why).
  */
 
 const TH = "px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[.06em] text-slate-500 dark:text-ink-muted";

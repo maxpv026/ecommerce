@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Caută",
     "ariaLabel": "Navigare principală",
-    "cartWithCount": "Coș, {count, plural, one {# articol} few {# articole} other {# articole} }"
+    "cartWithCount": "Coș, {count, plural, one {# articol} few {# articole} other {# articole} }",
+    "back": "Înapoi"
   },
   "Header": {
     "favoritesAria": "Favorite",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Continuă cu Google",
     "protectedCheckout": "Protejat de My Energy Secure Checkout.",
     "agreeTerms": "Continuând, sunteți de acord cu Termenii și Politica de confidențialitate."
-  },
-  "Home": {
-    "heroBadge": "Certificat F-Gas · Expediere în 24h",
-    "heroTitleLine1": "Agenți frigorifici premium.",
-    "heroTitleLine2": "Potriviți inteligent.",
-    "heroSubtitle": "Butelii certificate noi și recondiționate pentru HVAC comercial. Spuneți-ne unitatea, noi determinăm încărcătura exactă.",
-    "heroSearchPlaceholder": "Întreabă AI — „30 lb pentru o unitate de acoperiș Carrier 38MURA”",
-    "heroMatchButton": "Caută",
-    "filterClear": "Șterge",
-    "popularCylinders": "Butelii populare",
-    "inStockShipsFrom": "În stoc, expediat din Dallas și Newark",
-    "resultsFor": "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}} pentru \"{query}\"",
-    "noResults": "Nicio butelie nu corespunde cu \"{query}\".",
-    "addToCart": "Adaugă în coș"
-  },
-  "Trust": {
-    "eyebrow": "LOGISTICĂ ȘI ÎNCREDERE ÎN UE",
-    "title": "Creat pentru echipele de service europene",
-    "deliveryTitle": "Livrare fără probleme în toată UE. Extrem de rapidă.",
-    "deliveryBody": "Livrăm agenți frigorifici premium în toate țările Uniunii Europene. Datorită centrelor de distribuție amplasate strategic, garantăm expedierea în aceeași zi și livrarea în 1-3 zile către majoritatea destinațiilor.",
-    "statCountriesLabel": "Țări UE deservite",
-    "statHubsLabel": "Centre de distribuție",
-    "statTransitLabel": "Timp de tranzit obișnuit",
-    "safetyCardTitle": "100% sigur și certificat",
-    "safetyCardBody": "Pe deplin conform reglementărilor ADR ale UE privind transportul gazelor sub presiune. Fiecare transport este complet asigurat, urmărit și manipulat cu grijă de laborator.",
-    "safetyCardTag": "TRANSPORTATORI ADR CLASA 2",
-    "trustedCardTitle": "De încredere pentru liderii din industrie",
-    "trustedCardBody": "Alăturați-vă miilor de profesioniști HVAC certificați din toată Europa care se bazează pe My Energy pentru puritate garantată și conformitate fără efort.",
-    "trustedCardTag": "PESTE 9.400 DE TEHNICIENI VERIFICAȚI"
   },
   "Footer": {
     "tagline": "Agenți frigorifici premium, aprovizionați cu precizie. Livrați inteligent.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Comandă inteligentă în vrac (BOM / CSV / PDF)",
     "bulkSubtitle": "Lipește o listă sau aruncă un fișier — fiecare linie este asociată cu stocul disponibil",
     "bulkOpen": "Deschide terminalul de import",
-    "sdsTitle": "Fișe cu date de securitate (FSS & CoA)",
+    "sdsTitle": "Fișe cu date de securitate (FSS)",
     "sdsPill": "{gas} FSS",
     "sdsAll": "Toate documentele",
     "hubEyebrow": "Index de prețuri & starea F-Gas",
@@ -803,7 +775,6 @@
     "adrChip": "Transport ADR",
     "manageAddresses": "Gestionează adresele",
     "statSinceNote": "Din {year}",
-    "statPurityNote": "Verificat AHRI-700",
     "adrHeading": "ADRESE SALVATE",
     "adrCount": "{count} salvate",
     "adrAddNew": "Adaugă adresă nouă",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Compatibil — verificat",
     "aiIncompatible": "Incompatibil",
     "aiUnknown": "Mai multe detalii",
-    "assurance1": "CoA trasabil pe lot",
     "assurance2": "Transport ADR",
     "assurance3": "Verificat F-Gas",
     "specsTitle": "SPECIFICAȚII TEHNICE",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · valabil până în 2027",
     "docCoa": "Certificat de analiză",
     "docCoaMeta": "PDF · pe lot",
-    "docAhri": "Conformitate AHRI-700",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Disponibil la cerere",
     "noteTitle": "Manipulare și transport",
     "noteLink": "Citește ghidul de manipulare",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Cantitate rapidă",
     "trustVat": "Factură cu TVA (UE)",
     "trustAdr": "Livrare conformă ADR",
-    "trustDocs": "FDS și CoA incluse",
     "trustDocsOnRequest": "FDS și CoA la cerere",
     "specCas": "Număr CAS",
     "specUn": "Număr ONU",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Fraza de recuperare: personalizată"
   },
   "Theme": {
-    "saveFailed": "Nu s-a putut salva tema dvs. A fost resetată."
+    "saveFailed": "Nu s-a putut salva tema dvs. A fost resetată.",
+    "toDark": "Comutare la tema întunecată",
+    "toLight": "Comutare la tema deschisă"
   },
   "OrderDetail": {
     "back": "Înapoi",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Toate documentele",
     "docsFilter_invoices": "Facturi PDF",
     "docsFilter_fgas": "F-Gas și audit",
-    "docsFilter_sds": "FDS și CoA",
+    "docsFilter_sds": "FDS",
     "docsInvoices": "Facturi și documente principale",
     "docsInvoicesEmpty": "Nu există facturi încă — una este emisă cu fiecare comandă.",
     "pay_PAID": "Plătit",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg furnizate · {t} t CO₂e",
     "exportPdf": "Export PDF",
     "exportCsv": "Export CSV",
-    "docsSds": "Fișe cu date de securitate (FDS) și certificate de analiză",
+    "docsSds": "Fișe cu date de securitate (FDS)",
     "boughtByYou": "Cumpărat de dvs.",
     "inFavourites": "În favorite",
     "openSds": "Deschideți FDS (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "UE 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Documente de expediție",
-    "docsMeta": "Emise pe fiecare expediție sau pe fiecare lot, așa că vin cu comanda dvs. în loc de a fi descărcate pe gaz.",
+    "docsMeta": "Se emit pentru fiecare expediție sau lot, nu ca fișier de descărcat pentru fiecare gaz.",
     "docAdrWritten": "Instrucțiuni ADR în scris (5.4.3)",
     "docAdrWrittenBody": "Formularul de patru pagini UNECE într-o limbă pe care echipajul o înțelege; călătorește în cabină la fiecare expediție.",
     "docAdrTransport": "Document de transport ADR (5.4.1)",
     "docAdrTransportBody": "Numărul ONU, denumirea corectă de expediere, clasa, codul tunelului și cantitatea — întocmite din comanda dvs.",
     "docAdrTransportLink": "Comenzile mele",
-    "docCoa": "Certificat de analiză (CoA) / AHRI-700",
-    "docCoaBody": "Emis pe fiecare lot de către furnizor și livrat cu buteliile pe care le certifică.",
+    "docCoa": "Certificat de analiză (CoA)",
+    "docCoaBody": "Certificat de analiză al lotului la cerere.",
     "docFgasLog": "Caiet de sarcini F-Gas și raport anual",
     "docFgasLogBody": "Kilograme și t CO₂e ale fiecărui gaz furnizat, exportabil pentru raportarea UE 2024/573.",
     "docFgasLogLink": "Deschide caietul de sarcini",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Îl trimit pe WhatsApp / managerului înainte de expediere",
     "whatsapp": "Trimite administratorului pe WhatsApp",
     "whatsappHint": "Deschide WhatsApp cu datele comenzii — atașați doar fotografia și apăsați Trimite."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Agenți frigorifici premium",
+    "homeDescription": "Butelii cu agent frigorific pentru firme de climatizare și refrigerare din UE — cu fișe cu date de securitate și livrare conformă ADR.",
+    "cartDescription": "Verificați buteliile cu agent frigorific alese și continuați comanda.",
+    "checkoutDescription": "Confirmați datele de livrare și comandați agentul frigorific — plata prin transfer bancar, pe baza facturii.",
+    "termsDescription": "Condițiile în care My Energy vinde agenți frigorifici.",
+    "termsLanguageNote": "Acest document este disponibil numai în limba engleză.",
+    "notFoundTitle": "Pagina nu a fost găsită",
+    "notFoundBody": "Această pagină nu există sau a fost mutată."
   }
 }

@@ -67,7 +67,7 @@ const brandFor = (p: StoreProduct) =>
 
 const STOCK_BADGE = {
   in: { key: "stockIn", dot: "#34d399", cls: "border-[rgba(16,185,129,.3)] bg-[rgba(16,185,129,.14)] text-[#047857] dark:text-[#34d399] shadow-[0_0_18px_-6px_#34d399]" },
-  low: { key: "stockLow", dot: "#fbbf24", cls: "border-[rgba(245,158,11,.32)] bg-[rgba(245,158,11,.15)] text-[#b45309] dark:text-[#fbbf24] shadow-[0_0_18px_-6px_#fbbf24]" },
+  low: { key: "stockLow", dot: "#fbbf24", cls: "border-[rgba(245,158,11,.32)] bg-[rgba(245,158,11,.15)] text-[#a34a08] dark:text-[#fbbf24] shadow-[0_0_18px_-6px_#fbbf24]" },
   order: { key: "stockOrder", dot: "#22d3ee", cls: "border-[rgba(56,189,248,.3)] bg-[rgba(56,189,248,.14)] text-[#0369a1] dark:text-[#38bdf8] shadow-[0_0_18px_-6px_#22d3ee]" },
   out: { key: "stockOut", dot: "#f87171", cls: "border-[rgba(248,113,113,.32)] bg-[rgba(239,68,68,.12)] text-[#b91c1c] dark:text-[#fca5a5] shadow-[0_0_18px_-6px_#f87171]" },
 } as const;
@@ -86,7 +86,6 @@ const DOCS = [
   { id: "sds", nameKey: "docSds", icon: FileText },
   { id: "adr", nameKey: "docAdr", icon: Truck },
   { id: "coa", nameKey: "docCoa", icon: FlaskConical },
-  { id: "ahri", nameKey: "docAhri", icon: ShieldCheck },
 ] as const satisfies readonly { id: ProductDocumentType; nameKey: string; icon: unknown }[];
 
 const QUICK_QTY = [1, 5, 10] as const;
@@ -235,9 +234,6 @@ export default function ProductDetail({ product: initialProduct, related, varian
     [variants]
   );
 
-  // "SDS & CoA included" only when this product really has both files.
-  const docsIncluded = Boolean(productDocument("sds", product) && productDocument("coa", product));
-
   // The heading's size ("12 kg" / "12 кг") and the facts the FAQ and the
   // route's <head> / JSON-LD are built from (lib/pdpContent — one builder, so
   // the structured data says exactly what this page shows).
@@ -272,10 +268,10 @@ export default function ProductDetail({ product: initialProduct, related, varian
   //  • compliance: the T-PED / EN 13322-1 claim only on refillable (deposit)
   //    cylinders of 10 kg and up — certification of the smaller sizes isn't
   //    confirmed — with the SDS & CoA line under it; elsewhere SDS & CoA alone.
-  //    "included" only when both files exist (docsIncluded), else "on request";
+  //    Always "on request": a CoA belongs to a batch and we hold none on file;
   //  • guest checkout and stock only when it can go in the cart;
   //  • the F-Gas check only for gases that need one.
-  const docsLabel = docsIncluded ? t("trustDocs") : t("trustDocsOnRequest");
+  const docsLabel = t("trustDocsOnRequest");
   const tped = product.containerType === "Cylinder" && product.cylinderDeposit > 0 && product.weightKg >= 10;
   const facts: { key: string; title: string; detail?: string; icon: typeof Check }[] = [
     tped ? { key: "Tped", title: t("factTped"), detail: t("factTpedDetail", { docs: docsLabel }), icon: ShieldCheck } : { key: "Docs", title: docsLabel, icon: FileText },
@@ -416,7 +412,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
       ? { box: "border-[rgba(16,185,129,.24)] bg-[rgba(16,185,129,.09)]", text: "text-[#047857] dark:text-[#34d399]", label: t("aiCompatible") }
       : aiResult?.verdict === "incompatible"
         ? { box: "border-[rgba(239,68,68,.26)] bg-[rgba(239,68,68,.09)]", text: "text-red-600 dark:text-red-400", label: t("aiIncompatible") }
-        : { box: "border-[rgba(245,158,11,.26)] bg-[rgba(245,158,11,.09)]", text: "text-[#b45309] dark:text-[#fbbf24]", label: t("aiUnknown") };
+        : { box: "border-[rgba(245,158,11,.26)] bg-[rgba(245,158,11,.09)]", text: "text-[#a34a08] dark:text-[#fbbf24]", label: t("aiUnknown") };
 
   return (
     <div className="flex-1 bg-canvas">
@@ -443,12 +439,12 @@ export default function ProductDetail({ product: initialProduct, related, varian
           className="relative mx-auto max-w-[1320px] px-4 pb-16 pt-2 sm:px-8 sm:pb-[120px] sm:pt-8"
         >
           {/* Phones: one compact text link instead of a 36 px pill — the price and the CTA need the room. */}
-          <Link href="/products" className="mb-1.5 inline-flex items-center gap-1 py-1 text-xs font-semibold text-slate-600 md:hidden dark:text-slate-300" data-pdp-back>
+          <Link href="/products" className="mb-0.5 inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-slate-600 md:hidden dark:text-slate-300" data-pdp-back>
             <ArrowLeft size={13} strokeWidth={2.2} />
             {t("backToCatalog")}
           </Link>
           {/* breadcrumb */}
-          <div className="mb-7 flex items-center gap-[9px] text-xs text-slate-400 max-md:hidden dark:text-ink-muted">
+          <div className="mb-7 flex items-center gap-[9px] text-xs text-slate-500 max-md:hidden dark:text-ink-muted">
             <Link href="/products" className="hover:text-blue-700 dark:hover:text-blue-400">
               {t("crumbRoot")}
             </Link>
@@ -666,7 +662,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     <div ref={actionRef} className="mt-5 max-md:mt-2.5 max-md:[@media(max-height:720px)]:mt-2" data-pdp-buy={isAvailable ? "cart" : "quote"}>
                       <div className="flex items-center gap-2.5">
                         <div className="flex h-[52px] flex-none items-center gap-0.5 rounded-2xl border border-slate-900/[.07] bg-slate-100 px-1 max-md:h-12 max-md:[@media(max-height:720px)]:h-11 dark:border-hairline dark:bg-surface-3">
-                          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("qtyDec")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
+                          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("qtyDec")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-10 dark:text-ink-muted dark:hover:bg-white/10">
                             <Minus size={15} strokeWidth={2} />
                           </button>
                           <input
@@ -677,7 +673,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                             data-pdp-qty
                             className="w-[34px] bg-transparent text-center text-[15px] font-semibold tabular-nums focus:outline-none"
                           />
-                          <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={shownQty >= maxQty} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-9 dark:text-ink-muted dark:hover:bg-white/10">
+                          <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={shownQty >= maxQty} aria-label={t("qtyInc")} className="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-900/[.05] max-md:h-10 max-md:w-10 dark:text-ink-muted dark:hover:bg-white/10">
                             <Plus size={15} strokeWidth={2} />
                           </button>
                         </div>
@@ -696,7 +692,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                             onClick={() => setQty(n)}
                             disabled={n > maxQty}
                             aria-pressed={shownQty === n}
-                            className={`h-7 min-w-[40px] rounded-full border px-2.5 text-[12px] font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                            className={`h-7 min-w-[40px] rounded-full border px-2.5 text-[12px] font-semibold tabular-nums max-md:h-10 max-md:min-w-[52px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
                               shownQty === n
                                 ? "border-blue-700 bg-blue-700/[.08] text-blue-800 dark:border-blue-400 dark:text-blue-300"
                                 : "border-slate-900/[.1] text-slate-600 hover:border-slate-900/[.25] dark:border-white/[.12] dark:text-slate-300"
@@ -724,7 +720,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       {quoteOnly && (
                         <div className="mt-2.5 rounded-[12px] border border-sky-500/25 bg-sky-500/[.07] px-3 py-2 text-[12px] leading-[1.45] text-sky-900 dark:text-sky-200" data-pdp-on-order>
                           {t("onOrderHint", { days: leadTimeOf(product) })}{" "}
-                          <button type="button" onClick={() => setNotifyOpen(true)} data-pdp-notify className="inline-flex items-center gap-1 font-semibold underline decoration-sky-700/40 underline-offset-2 hover:decoration-sky-700 dark:decoration-sky-300/40">
+                          <button type="button" onClick={() => setNotifyOpen(true)} data-pdp-notify className="inline-flex max-sm:min-h-10 items-center gap-1 font-semibold underline decoration-sky-700/40 underline-offset-2 hover:decoration-sky-700 dark:decoration-sky-300/40">
                             <BellRing size={12} strokeWidth={2.2} />
                             {tProducts("notifyModalTitle")}
                           </button>
@@ -759,7 +755,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                       {[
                         { label: product.taxInclusive ? t("trustVatZero") : t("trustVat"), icon: Receipt },
                         { label: t("trustAdr"), icon: Truck },
-                        { label: docsIncluded ? t("trustDocs") : t("trustDocsOnRequest"), icon: FileText },
+                        { label: t("trustDocsOnRequest"), icon: FileText },
                       ].map(({ label, icon: Icon }) => (
                         <li key={label} className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium leading-[1.25] text-slate-600 max-md:flex-col max-md:text-center max-md:text-[11px] dark:text-ink-muted">
                           <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-blue-700/[.07] dark:bg-blue-400/[.12]">
@@ -839,7 +835,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                               {[0, 0.16, 0.32].map((d) => (
                                 <span key={d} className="h-[5px] w-[5px] rounded-full bg-blue-700 dark:bg-blue-400" style={{ animation: `hc-dots 1.2s ease-in-out ${d}s infinite` }} />
                               ))}
-                              <span className="ml-1 text-xs text-slate-400 dark:text-ink-muted">{t("aiChecking")}</span>
+                              <span className="ml-1 text-xs text-slate-500 dark:text-ink-muted">{t("aiChecking")}</span>
                             </div>
                           )}
 
@@ -934,7 +930,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13px] font-semibold tracking-[-.02em] text-slate-500 dark:text-ink-muted">{t(nameKey)}</span>
-                          <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-ink-muted">{t("docOnRequest")}</span>
+                          <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-ink-muted">{t("docOnRequest")}</span>
                         </span>
                       </div>
                     );
@@ -957,7 +953,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13px] font-semibold tracking-[-.02em]">{t(nameKey)}</span>
-                          <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-ink-muted">PDF · {file.revision}</span>
+                          <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-ink-muted">PDF · {file.revision}</span>
                         </span>
                         <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[11px] transition-[background-color,box-shadow] duration-300 group-hover:bg-blue-700 group-hover:shadow-[0_12px_24px_-12px_var(--glow-700)]">
                           <Download size={15} strokeWidth={2} className="text-slate-400 transition-colors group-hover:text-white dark:text-ink-muted" />
@@ -1009,7 +1005,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
           <section className="mt-[22px] rounded-[28px] border border-slate-900/[.07] bg-white/70 p-[26px] backdrop-blur-xl backdrop-saturate-150 max-sm:rounded-[22px] max-sm:p-5 dark:border-white/5 dark:bg-surface/60" data-pdp-faq aria-labelledby="pdp-faq-title">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
               <h2 id="pdp-faq-title" className="m-0 text-[19px] font-semibold tracking-[-.035em]">{t("faqTitle")}</h2>
-              <Link href="/shipping" className="text-[12.5px] font-semibold text-blue-700 hover:underline dark:text-blue-400" data-pdp-faq-more>
+              <Link href="/shipping" className="text-[12.5px] font-semibold text-blue-700 hover:underline max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-blue-400" data-pdp-faq-more>
                 {t("faqMore")} →
               </Link>
             </div>
@@ -1029,7 +1025,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
           {/* ── frequently bought together rail ── */}
           <div className="mt-16">
             <div className="mb-5 flex items-baseline justify-between gap-5">
-              <h2 className="m-0 text-[12.5px] tracking-[.09em] text-slate-400 dark:text-ink-muted">{t("fbtTitle")}</h2>
+              <h2 className="m-0 text-[12.5px] tracking-[.09em] text-slate-500 dark:text-ink-muted">{t("fbtTitle")}</h2>
               <div className="flex items-center gap-2">
                 {[
                   { dir: -1, Icon: ChevronLeft, label: t("railPrev") },
@@ -1040,7 +1036,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                     type="button"
                     aria-label={label}
                     onClick={() => railRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" })}
-                    className="flex h-9 w-9 flex-none items-center justify-center rounded-xl border border-slate-900/[.14] text-slate-600 transition-colors hover:bg-slate-900/[.05] dark:border-hairline-strong dark:text-ink-muted dark:hover:bg-white/10"
+                    className="flex h-9 w-9 flex-none items-center justify-center rounded-xl border max-md:h-10 max-md:w-10 border-slate-900/[.14] text-slate-600 transition-colors hover:bg-slate-900/[.05] dark:border-hairline-strong dark:text-ink-muted dark:hover:bg-white/10"
                   >
                     <Icon size={15} strokeWidth={2} />
                   </button>
@@ -1129,7 +1125,7 @@ export default function ProductDetail({ product: initialProduct, related, varian
                               });
                               setRelAdded((a) => [...a, rel.sku]);
                             }}
-                            className={`flex h-9 w-9 flex-none items-center justify-center rounded-[12px] border transition-colors ${
+                            className={`flex h-9 w-9 flex-none items-center justify-center rounded-[12px] border transition-colors max-md:h-10 max-md:w-10 ${
                               inCart
                                 ? "border-green-600 bg-green-600 text-white"
                                 : "border-slate-900/[.07] bg-slate-100 text-slate-600 group-hover:border-blue-700 group-hover:bg-blue-700 group-hover:text-white dark:border-hairline dark:bg-surface-3 dark:text-ink-muted"
@@ -1152,18 +1148,19 @@ export default function ProductDetail({ product: initialProduct, related, varian
 
       {(isAvailable || quoteOnly) && (
         <div
-          aria-hidden={!stickyOn}
+          // inert, not just aria-hidden: its button must not take focus while the bar is off screen.
+          inert={!stickyOn}
           data-pdp-sticky={stickyOn ? "on" : "off"}
           className={`fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[90] border-t border-slate-900/[.08] bg-white/85 px-4 py-2.5 backdrop-blur-md backdrop-saturate-150 transition-[transform,opacity] duration-300 md:hidden dark:border-white/[.08] dark:bg-slate-950/85 ${
             stickyOn ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-none">
+            <div className="min-w-0 flex-1 basis-0">
               <div className="whitespace-nowrap text-[17px] font-semibold leading-tight tracking-[-.03em] tabular-nums" data-sticky-total>
                 {priced ? eur(unitPrice * shownQty) : tProducts("priceOnRequest")}
               </div>
-              <div className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums dark:text-ink-muted">
+              <div className="line-clamp-2 text-[11px] leading-[1.3] text-slate-500 tabular-nums dark:text-ink-muted">
                 {shownQty} × {packOf(product)} · {quoteOnly ? t("stockOrder", { days: leadTimeOf(product) }) : product.taxInclusive ? tProducts("finalPriceShort") : tProducts("exVatShort")}
               </div>
             </div>

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
@@ -11,11 +10,9 @@ import { imagePathForProduct } from "@/lib/productMedia";
 import { isPurchasable } from "@/lib/waitlist";
 import { orderBreakdown } from "@/lib/orderTotals";
 import { productDocument } from "@/lib/productDocuments";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Order Details — My Energy",
-  description: "Your My Energy order details and delivery status.",
-};
+export const generateMetadata = localizedMetadata("ProfileHub.orderDetails");
 
 interface OrderPageProps {
   params: Promise<{ locale: string; id: string }>;

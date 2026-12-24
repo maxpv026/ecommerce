@@ -72,7 +72,6 @@ export const ASSISTANT_VISIBLE_PATHS = [
   // chart, not a fixed action bar.
   "/hub",
   "/compliance/sds",
-  "/compliance/certifications",
   // The carbon record and the certificate/SDS page are where a technician is
   // already reading F-Gas figures, so they are the likeliest place for a
   // question the knowledge base can answer.

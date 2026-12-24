@@ -7,7 +7,8 @@
     "profile": "个人中心",
     "search": "搜索",
     "ariaLabel": "主要导航",
-    "cartWithCount": "购物车, {count, plural, other {# 件}}"
+    "cartWithCount": "购物车, {count, plural, other {# 件}}",
+    "back": "返回"
   },
   "Header": {
     "favoritesAria": "收藏夹",
@@ -210,35 +211,6 @@
   },
   "LanguageSwitcher": {
     "title": "语言"
-  },
-  "Home": {
-    "heroBadge": "F-Gas 认证 · 24 小时内发货",
-    "heroTitleLine1": "优质制冷剂。",
-    "heroTitleLine2": "智能匹配。",
-    "heroSubtitle": "面向商用暖通空调的认证原生与再生钢瓶。告诉我们机组型号,我们为您精确匹配充注量。",
-    "heroSearchPlaceholder": "问问 AI — “Carrier 38MURA 屋顶机配 30 lb”",
-    "heroMatchButton": "匹配",
-    "filterClear": "清除",
-    "popularCylinders": "热门钢瓶",
-    "inStockShipsFrom": "现货,由物流中心发货",
-    "resultsFor": "“{query}” 共 {count, plural, other {# 个匹配}}",
-    "noResults": "没有与“{query}”匹配的钢瓶。",
-    "addToCart": "加入购物车"
-  },
-  "Trust": {
-    "eyebrow": "欧盟物流与信赖",
-    "title": "为欧洲服务团队打造",
-    "deliveryTitle": "覆盖全欧盟的顺畅配送。快如闪电。",
-    "deliveryBody": "向所有欧盟国家配送优质制冷剂。凭借布局合理的履约中心,我们保证当日发货,大多数目的地 1–3 天送达。",
-    "statCountriesLabel": "服务的欧盟国家",
-    "statHubsLabel": "履约中心",
-    "statTransitLabel": "典型运输时长",
-    "safetyCardTitle": "100% 安全,全面认证",
-    "safetyCardBody": "完全符合欧盟 ADR 压缩气体运输法规。每件货物均全额投保、全程跟踪,并以实验室级标准处理。",
-    "safetyCardTag": "ADR 2 类运输承运商",
-    "trustedCardTitle": "深受行业领军企业信赖",
-    "trustedCardBody": "加入全欧数千名认证暖通空调专业人士的行列,他们信赖 My Energy 的纯度保证与零负担合规。",
-    "trustedCardTag": "9,400+ 位经过验证的技师"
   },
   "Footer": {
     "tagline": "精准溯源的优质制冷剂,智能配送。",
@@ -535,7 +507,7 @@
     "bulkTitle": "智能批量订单 (BOM / CSV / PDF)",
     "bulkSubtitle": "粘贴列表或拖放文件 — 每行与实时库存匹配",
     "bulkOpen": "打开进口终端",
-    "sdsTitle": "安全数据表 (SDS & CoA)",
+    "sdsTitle": "安全数据表 (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "所有文件",
     "hubEyebrow": "价格指数与 F-Gas 状态",
@@ -803,7 +775,6 @@
     "adrChip": "ADR 运输",
     "manageAddresses": "管理地址",
     "statSinceNote": "自 {year} 年",
-    "statPurityNote": "AHRI-700 验证",
     "adrHeading": "已保存的地址",
     "adrCount": "已保存 {count} 个",
     "adrAddNew": "添加新地址",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "兼容 — 已验证",
     "aiIncompatible": "不兼容",
     "aiUnknown": "需要更多信息",
-    "assurance1": "批次可追溯 CoA",
     "assurance2": "ADR 运输",
     "assurance3": "F-Gas 已验证",
     "specsTitle": "技术规格",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0.6 MB · 有效期至 2027",
     "docCoa": "分析证书",
     "docCoaMeta": "PDF · 每批次",
-    "docAhri": "AHRI-700 符合性",
-    "docAhriMeta": "PDF · 0.9 MB",
     "docOnRequest": "可根据要求提供",
     "noteTitle": "搬运与运输",
     "noteLink": "阅读搬运指南",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "快速选择数量",
     "trustVat": "欧盟增值税发票",
     "trustAdr": "符合 ADR 的运输",
-    "trustDocs": "附 SDS 和 CoA",
     "trustDocsOnRequest": "SDS 和 CoA 可按需提供",
     "specCas": "CAS 号",
     "specUn": "UN 编号",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "恢复短语：自定义"
   },
   "Theme": {
-    "saveFailed": "无法保存您的主题。已切换回原设置。"
+    "saveFailed": "无法保存您的主题。已切换回原设置。",
+    "toDark": "切换到深色主题",
+    "toLight": "切换到浅色主题"
   },
   "OrderDetail": {
     "back": "返回",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "所有文档",
     "docsFilter_invoices": "发票 PDF",
     "docsFilter_fgas": "F-Gas 与审计",
-    "docsFilter_sds": "SDS 与 CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "发票与主要文档",
     "docsInvoicesEmpty": "尚无发票 — 每个订单都会发出一份。",
     "pay_PAID": "已支付",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg 供应 · {t} t CO₂e",
     "exportPdf": "导出 PDF",
     "exportCsv": "导出 CSV",
-    "docsSds": "安全数据表（SDS）与分析证书",
+    "docsSds": "安全数据表（SDS）",
     "boughtByYou": "您购买的",
     "inFavourites": "在收藏夹中",
     "openSds": "打开 SDS（PDF）",
@@ -3204,14 +3173,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "每 10 公斤的 CO₂e 吨数",
     "docsTitle": "运输文件",
-    "docsMeta": "按每批次或每批次发出，因此它们随您的订单一起提供，而不是按气体下载。",
+    "docsMeta": "按每批货运或每个批次签发，不按气体提供下载。",
     "docAdrWritten": "书面 ADR 指令 (5.4.3)",
     "docAdrWrittenBody": "UNECE 四页表格，使用船员阅读的语言；每次运输都在驾驶室内携带。",
     "docAdrTransport": "ADR 运输文件 (5.4.1)",
     "docAdrTransportBody": "UN 编号、正确的运输名称、类别、隧道代码和数量 — 根据您的订单编制。",
     "docAdrTransportLink": "我的订单",
-    "docCoa": "分析证书 (CoA) / AHRI-700",
-    "docCoaBody": "由供应商按批次发出，并与其认证的钢瓶一起交付。",
+    "docCoa": "分析证书 (CoA)",
+    "docCoaBody": "批次分析证书可应要求提供。",
     "docFgasLog": "F-Gas 日志和年度报告",
     "docFgasLogBody": "每种气体提供给您的千克和 CO₂e 吨数，可导出用于 EU 2024/573 报告。",
     "docFgasLogLink": "打开日志",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "我将在发货前通过 WhatsApp / 发送给经理",
     "whatsapp": "通过 WhatsApp 发送给管理员",
     "whatsappHint": "将打开带有订单信息的 WhatsApp — 只需附上照片并点击发送。"
+  },
+  "Meta": {
+    "homeTitle": "My Energy — 优质制冷剂",
+    "homeDescription": "面向欧盟空调与制冷企业的制冷剂钢瓶——附安全数据表，配送符合 ADR 规定。",
+    "cartDescription": "核对所选制冷剂钢瓶，然后继续下单。",
+    "checkoutDescription": "确认收货信息并提交制冷剂订单——凭发票通过银行转账付款。",
+    "termsDescription": "My Energy 销售制冷剂所依据的条款。",
+    "termsLanguageNote": "本文件仅提供英文版。",
+    "notFoundTitle": "页面未找到",
+    "notFoundBody": "此页面不存在或已移动。"
   }
 }

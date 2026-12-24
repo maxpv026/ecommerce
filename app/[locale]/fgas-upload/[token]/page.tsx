@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppChrome from "@/components/AppChrome";
 import FgasUploadForm from "@/components/fgas/FgasUploadForm";
 import { orderForLinkToken } from "@/lib/orderFgas";
 import { orderBreakdown } from "@/lib/orderTotals";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "F-Gas certificate — My Energy",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = localizedMetadata("FgasProof.title", { noindex: true });
 export const dynamic = "force-dynamic";
 
 /**

@@ -22,7 +22,7 @@ export default function MobileSecurityLayout({ security, email, now, passwordCha
 
   const chip = (ok: boolean) =>
     `inline-flex items-center rounded-full border px-2 py-px text-[10.5px] font-semibold whitespace-nowrap ${
-      ok ? "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]" : "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#b45309] dark:text-[#fbbf24]"
+      ok ? "border-[rgba(16,185,129,.26)] bg-[rgba(16,185,129,.13)] text-[#047857] dark:text-[#34d399]" : "border-[rgba(245,158,11,.3)] bg-[rgba(245,158,11,.14)] text-[#a34a08] dark:text-[#fbbf24]"
     }`;
 
   return (

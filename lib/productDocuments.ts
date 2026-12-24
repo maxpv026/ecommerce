@@ -21,7 +21,7 @@ import { SDS_ASSET_DIR, SDS_DOCUMENTS } from "./sds";
  * while carrying hazard and first-aid text nobody qualified signed off on.
  */
 
-export const PRODUCT_DOCUMENT_TYPES = ["sds", "adr", "coa", "ahri"] as const;
+export const PRODUCT_DOCUMENT_TYPES = ["sds", "adr", "coa"] as const;
 export type ProductDocumentType = (typeof PRODUCT_DOCUMENT_TYPES)[number];
 
 export function isProductDocumentType(value: string): value is ProductDocumentType {
@@ -60,10 +60,6 @@ export function productDocument(type: ProductDocumentType, product: ProductIdent
       // Per lot, by definition: it certifies the cylinder actually shipped.
       // Needs a lot number on the order item and the supplier's certificate
       // stored against it; neither exists in the schema yet.
-      return null;
-    case "ahri":
-      // AHRI-700 purity conformance is issued by the reclaimer/supplier per
-      // batch. Same missing input as the certificate of analysis.
       return null;
   }
 }

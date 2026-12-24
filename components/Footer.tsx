@@ -28,7 +28,11 @@ import { openConsentSettings } from "@/lib/consent";
  *
  * Phones: shown wherever the bottom dock is (it carries the dock's clearance,
  * which MobileAppShell's <main> no longer does); hidden on the dock-less
- * sub-pages, whose own fixed bars (checkout's Place Order, …) own the bottom.
+ * sub-pages, whose own fixed bars own the bottom.
+ *
+ * Checkout (every width) gets a slim footer: the legal pages, in a new tab so
+ * a half-typed order survives, and nothing that would send a guest to the
+ * sign-in wall ("Order history", "Dashboard").
  */
 
 const COLUMNS: { heading: string; links: { key: string; href: string }[] }[] = [
@@ -66,12 +70,19 @@ const BADGES = ["badgeFgas", "badgeAdr", "badgePurity"] as const;
  * the 4.5:1 AA floor for text this size.
  */
 const LINK_CLASSES =
-  "text-[13.5px] text-slate-500 transition-colors hover:text-cyan-700 dark:text-slate-400 dark:hover:text-cyan-400";
+  "text-[13.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:flex max-md:min-h-10 max-md:items-center max-md:py-1.5 dark:text-slate-400 dark:hover:text-cyan-400";
 
 const SMALL_LINK_CLASSES =
-  "text-[12.5px] text-slate-500 transition-colors hover:text-cyan-700 dark:text-slate-400 dark:hover:text-cyan-400";
+  "text-[12.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-400 dark:hover:text-cyan-400";
 
-const HEADING_CLASSES = "mb-4 text-[12.5px] font-semibold tracking-[-.01em] text-slate-900 dark:text-white";
+/** The legal pages under both footers. */
+const LEGAL_LINKS = [
+  { key: "termsOfService", href: "/legal/terms" },
+  { key: "linkImpressum", href: "/legal/impressum" },
+  { key: "linkPrivacy", href: "/legal/privacy" },
+] as const;
+
+const HEADING_CLASSES = "mb-4 max-md:mb-1.5 text-[12.5px] font-semibold tracking-[-.01em] text-slate-900 dark:text-white";
 
 export default function Footer() {
   const t = useTranslations("Footer");
@@ -80,6 +91,23 @@ export default function Footer() {
   // The admin panel is its own full-viewport app (app/[locale]/admin/layout):
   // a storefront footer under it also unpinned the sticky admin sidebar.
   if (pathname.startsWith("/admin")) return null;
+
+  if (pathname.startsWith("/checkout"))
+    return (
+      <footer data-footer="checkout" className="border-t border-slate-200 bg-slate-50/50 pb-[env(safe-area-inset-bottom)] dark:border-white/10 dark:bg-[#0a0a0c]/80">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-5 sm:px-8">
+          <span className="mr-auto text-[12.5px] text-slate-500 max-md:basis-full dark:text-slate-400">{t("copyright")}</span>
+          {[{ key: "linkShipping", href: "/shipping" } as const, ...LEGAL_LINKS].map(({ key, href }) => (
+            <Link key={href} href={href} target="_blank" rel="noopener" data-footer-link={href} className={SMALL_LINK_CLASSES}>
+              {t(key)}
+            </Link>
+          ))}
+          <button type="button" onClick={openConsentSettings} data-footer-cookies className={SMALL_LINK_CLASSES}>
+            {t("cookieSettings")}
+          </button>
+        </div>
+      </footer>
+    );
 
   return (
     <footer
@@ -98,7 +126,7 @@ export default function Footer() {
         data-footer-grid
       >
         <div className="col-span-2 md:col-span-3 lg:col-span-1" data-footer-brand>
-          <Link href="/" className="mb-4 inline-flex items-center gap-[9px]">
+          <Link href="/" className="mb-4 inline-flex min-h-10 items-center gap-[9px] md:min-h-0">
             <span className="block h-3.5 w-3.5 rounded-full border-[3.5px] border-slate-900 dark:border-slate-50" />
             <span className="text-[17px] font-semibold tracking-[-.035em] text-slate-900 dark:text-white">My Energy</span>
           </Link>
@@ -113,12 +141,12 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex flex-col items-start gap-1.5">
+          <div className="mt-4 flex flex-col items-start gap-1.5 max-md:gap-0">
             {CONTACT_EMAILS.map((email) => (
               <a
                 key={email}
                 href={`mailto:${email}`}
-                className="text-[13.5px] font-medium text-slate-700 transition-colors hover:text-cyan-700 dark:text-slate-200 dark:hover:text-cyan-400"
+                className="text-[13.5px] font-medium text-slate-700 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-200 dark:hover:text-cyan-400"
                 data-footer-email
               >
                 {email}
@@ -130,9 +158,10 @@ export default function Footer() {
         {COLUMNS.map((col) => (
           <div key={col.heading}>
             <div className={HEADING_CLASSES}>{t(col.heading)}</div>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2.5 max-md:gap-0">
               {col.links.map(({ key, href }) => (
-                <Link key={key} href={href} data-footer-link={href} className={LINK_CLASSES}>
+                // Order history redirects a guest to sign in: prefetching it on every page would only fetch that redirect.
+                <Link key={key} href={href} prefetch={href === "/profile/orders" ? false : undefined} data-footer-link={href} className={LINK_CLASSES}>
                   {t(key)}
                 </Link>
               ))}
@@ -144,19 +173,15 @@ export default function Footer() {
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="mt-12 flex flex-col items-start gap-3 border-t border-slate-200 pb-8 pt-[22px] md:mt-13 md:flex-row md:items-center md:justify-between dark:border-white/10">
           <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{t("copyright")}</span>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 max-md:gap-y-0">
             <Link href="/about" data-footer-link="/about" className={SMALL_LINK_CLASSES}>
               {t("linkAbout")}
             </Link>
-            <Link href="/legal/terms" data-footer-link="/legal/terms" className={SMALL_LINK_CLASSES}>
-              {t("termsOfService")}
-            </Link>
-            <Link href="/legal/impressum" data-footer-link="/legal/impressum" className={SMALL_LINK_CLASSES}>
-              {t("linkImpressum")}
-            </Link>
-            <Link href="/legal/privacy" data-footer-link="/legal/privacy" className={SMALL_LINK_CLASSES}>
-              {t("linkPrivacy")}
-            </Link>
+            {LEGAL_LINKS.map(({ key, href }) => (
+              <Link key={href} href={href} data-footer-link={href} className={SMALL_LINK_CLASSES}>
+                {t(key)}
+              </Link>
+            ))}
             {/* Withdrawing consent must be as easy as giving it: reopens the cookie banner. */}
             <button type="button" onClick={openConsentSettings} data-footer-cookies className={SMALL_LINK_CLASSES}>
               {t("cookieSettings")}
@@ -166,7 +191,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               // Understated by size and place, not by colour: slate-400 would fall to 2.5:1 on the light footer.
-              className="text-[12px] text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              className="text-[12px] text-slate-500 transition-colors hover:text-slate-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-400 dark:hover:text-slate-200"
               data-footer-dev
             >
               {t("devCredit", { name: DEVELOPER.name })}

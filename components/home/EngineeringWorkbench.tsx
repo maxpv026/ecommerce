@@ -84,16 +84,16 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
         {/* ── Left: P-T comparator ── */}
         <div className={`min-w-0 lg:col-span-8 ${SURFACE}`} data-pt-surface>
           <div className="border-b border-slate-900/[.06] px-5 py-5 dark:border-white/[.06]">
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-4 max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-2">
               <span className={ICON_TILE}>
                 <Gauge size={18} strokeWidth={1.9} />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-52px)]">
                 <h3 className="m-0 text-[17px] font-semibold tracking-[-.025em]">{t("ptTitle")}</h3>
                 <p className="m-0 mt-1 text-[12.5px] text-slate-500 dark:text-ink-muted">{t("ptSubtitle")}</p>
               </div>
-              <div className="flex-none text-right">
-                <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400 dark:text-ink-muted">{t("ptTemp")}</div>
+              <div className="flex-none text-right max-sm:flex max-sm:w-full max-sm:items-baseline max-sm:justify-between">
+                <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-slate-500 dark:text-ink-muted">{t("ptTemp")}</div>
                 <div className="text-[26px] font-semibold tabular-nums tracking-[-.04em]" data-pt-temp>
                   {temp > 0 ? "+" : ""}
                   {temp} °C
@@ -102,7 +102,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
             </div>
             <div className="mt-4 flex items-center gap-3">
               <Thermometer size={15} strokeWidth={2} className="flex-none text-slate-400" />
-              <span className="w-12 flex-none text-right text-[11.5px] tabular-nums text-slate-400">{PT_MIN_C} °C</span>
+              <span className="w-12 flex-none text-right text-[11.5px] tabular-nums text-slate-500 dark:text-ink-muted">{PT_MIN_C} °C</span>
               <input
                 type="range"
                 min={PT_MIN_C}
@@ -114,7 +114,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                 data-pt-slider
                 className="h-2 min-w-0 flex-1 cursor-pointer accent-blue-700"
               />
-              <span className="w-12 flex-none text-[11.5px] tabular-nums text-slate-400">+{PT_MAX_C} °C</span>
+              <span className="w-12 flex-none text-[11.5px] tabular-nums text-slate-500 dark:text-ink-muted">+{PT_MAX_C} °C</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2" data-pt-presets>
               {PRESETS.map((pr) => (
@@ -124,7 +124,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                   onClick={() => setTemp(pr.t)}
                   aria-pressed={temp === pr.t}
                   data-pt-preset={pr.t}
-                  className={`inline-flex h-8 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                  className={`inline-flex h-8 items-center rounded-full border px-3 text-[12px] max-sm:h-10 font-semibold transition-colors ${
                     temp === pr.t
                       ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900"
                       : "border-slate-900/[.1] bg-slate-50 text-slate-700 hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]"
@@ -137,7 +137,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
           </div>
 
           {/* Column heads */}
-          <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.25fr)_.75fr_.6fr_auto] gap-4 border-b max-sm:hidden border-slate-900/[.06] bg-slate-900/[.015] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[.08em] text-slate-400 dark:border-white/[.06] dark:bg-white/[.02] dark:text-ink-muted">
+          <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.25fr)_.75fr_.6fr_auto] gap-4 border-b max-sm:hidden border-slate-900/[.06] bg-slate-900/[.015] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[.08em] text-slate-500 dark:border-white/[.06] dark:bg-white/[.02] dark:text-ink-muted">
             <span>{t("colGas")}</span>
             <span>{t("colPressure")}</span>
             <span>{t("colBoiling")}</span>
@@ -189,7 +189,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                       </Link>
                     </>
                   ) : (
-                    <span className="text-[12px] text-slate-400 dark:text-ink-muted">—</span>
+                    <span className="text-[12px] text-slate-500 dark:text-ink-muted">—</span>
                   )}
                 </div>
               </div>
@@ -217,7 +217,7 @@ export default function EngineeringWorkbench({ showcase }: { showcase: ShowcaseI
                         aria-checked={on}
                         onClick={() => setEstMark(s.mark)}
                         data-est-gas={s.mark}
-                        className={`h-8 rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                        className={`h-8 rounded-full border px-3 text-[12px] max-sm:h-10 font-semibold transition-colors ${
                           on ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900" : "border-slate-900/[.1] text-slate-700 hover:bg-slate-900/[.04] dark:border-white/[.12] dark:text-slate-300 dark:hover:bg-white/[.06]"
                         }`}
                       >

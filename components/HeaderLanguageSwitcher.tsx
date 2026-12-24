@@ -78,10 +78,10 @@ export default function HeaderLanguageSwitcher({ triggerClassName }: { triggerCl
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Change language"
+        aria-label={t("title")}
         disabled={isPending}
         data-header-language
-        className={triggerClassName ?? "flex h-[38px] items-center gap-[7px] rounded-full border border-slate-900/[.12] bg-white px-3.5 text-[13px] font-medium text-slate-900 transition-[color,border-color,transform] active:scale-95 hover:border-slate-900/30 disabled:opacity-60 dark:border-white/[.12] dark:bg-white/5 dark:text-slate-50 dark:hover:border-white/30"}
+        className={triggerClassName ?? "flex h-10 items-center gap-[7px] rounded-full border border-slate-900/[.12] bg-white px-3.5 text-[13px] font-medium text-slate-900 transition-[color,border-color,transform] active:scale-95 hover:border-slate-900/30 disabled:opacity-60 dark:border-white/[.12] dark:bg-white/5 dark:text-slate-50 dark:hover:border-white/30"}
       >
         <Globe size={15} strokeWidth={2} />
         <span className="uppercase tracking-[.02em]">{activeLocale}</span>

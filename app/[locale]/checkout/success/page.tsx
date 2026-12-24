@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
@@ -12,13 +11,10 @@ import { isLinkToken } from "@/lib/orderFgas";
 import { isPricedPerKg } from "@/lib/pricing";
 import { sizeLabel } from "@/lib/productFamily";
 import { epcPayload, epcQrSvg } from "@/lib/epcQr";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Payment details — My Energy",
-  description: "Your order is reserved and awaiting payment by bank transfer.",
-  // Nothing here should be indexed: it is one customer's order.
-  robots: { index: false, follow: false },
-};
+// Nothing here should be indexed: it is one customer's order.
+export const generateMetadata = localizedMetadata("ProfileHub.orderDetails", { noindex: true });
 
 interface CheckoutSuccessRouteProps {
   params: Promise<{ locale: string }>;
@@ -146,7 +142,7 @@ export default async function CheckoutSuccessRoute({ params, searchParams }: Che
   const conversion = { orderId: order.id, valueNet: breakdown.subtotal };
 
   return (
-    <AppChrome>
+    <AppChrome checkout>
       <PurchaseTracker purchase={purchase} conversion={conversion} />
       <CheckoutSuccessPage
         order={summary}

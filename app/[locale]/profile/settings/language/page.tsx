@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
 import DesktopRedirect from "@/components/DesktopRedirect";
 import MobileLanguageSwitcherLayout from "@/components/MobileLanguageSwitcherLayout";
+import { localizedMetadata } from "@/lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Language — My Energy",
-  description: "Choose your preferred language for the My Energy app.",
-};
+export const generateMetadata = localizedMetadata("LanguageSwitcher.title");
 
 export default function LanguageSettingsPage() {
   return (

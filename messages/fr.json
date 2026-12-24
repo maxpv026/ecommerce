@@ -7,7 +7,8 @@
     "profile": "Profil",
     "search": "Rechercher",
     "ariaLabel": "Navigation principale",
-    "cartWithCount": "Panier, {count, plural, one {# article} many {# articles} other {# articles}}"
+    "cartWithCount": "Panier, {count, plural, one {# article} many {# articles} other {# articles}}",
+    "back": "Retour"
   },
   "Header": {
     "favoritesAria": "Favoris",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Continuer avec Google",
     "protectedCheckout": "Protégé par My Energy Secure Checkout.",
     "agreeTerms": "En continuant, vous acceptez nos Conditions et notre Politique de confidentialité."
-  },
-  "Home": {
-    "heroBadge": "Certifié F-Gas · Expédié en 24h",
-    "heroTitleLine1": "Réfrigérants haut de gamme.",
-    "heroTitleLine2": "Associés intelligemment.",
-    "heroSubtitle": "Bouteilles certifiées neuves et régénérées pour le CVC commercial. Indiquez-nous l'unité, nous déterminons la charge exacte.",
-    "heroSearchPlaceholder": "Demandez à l'IA — « 30 lb pour un rooftop Carrier 38MURA »",
-    "heroMatchButton": "Associer",
-    "filterClear": "Effacer",
-    "popularCylinders": "Bouteilles populaires",
-    "inStockShipsFrom": "En stock, expédié depuis Dallas et Newark",
-    "resultsFor": "{count, plural, one {# résultat} other {# résultats}} pour \"{query}\"",
-    "noResults": "Aucune bouteille ne correspond à \"{query}\".",
-    "addToCart": "Ajouter au panier"
-  },
-  "Trust": {
-    "eyebrow": "LOGISTIQUE & CONFIANCE UE",
-    "title": "Conçu pour les équipes de service européennes",
-    "deliveryTitle": "Livraison fluide dans toute l'UE. Ultra-rapide.",
-    "deliveryBody": "Nous livrons des réfrigérants haut de gamme dans tous les pays de l'Union européenne. Grâce à des centres logistiques stratégiquement situés, nous garantissons une expédition le jour même et une livraison en 1 à 3 jours vers la plupart des destinations.",
-    "statCountriesLabel": "Pays de l'UE desservis",
-    "statHubsLabel": "Centres logistiques",
-    "statTransitLabel": "Délai de transit habituel",
-    "safetyCardTitle": "100 % sûr et certifié",
-    "safetyCardBody": "Entièrement conforme à la réglementation ADR de l'UE pour le transport de gaz sous pression. Chaque expédition est entièrement assurée, suivie et manipulée avec un soin digne d'un laboratoire.",
-    "safetyCardTag": "TRANSPORTEURS ADR CLASSE 2",
-    "trustedCardTitle": "Adopté par les leaders du secteur",
-    "trustedCardBody": "Rejoignez des milliers de professionnels CVC certifiés à travers l'Europe qui font confiance à My Energy pour une pureté garantie et une conformité sans effort.",
-    "trustedCardTag": "9 400+ TECHNICIENS VÉRIFIÉS"
   },
   "Footer": {
     "tagline": "Réfrigérants haut de gamme, sourcés avec précision. Livrés intelligemment.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Commande en gros intelligente (BOM / CSV / PDF)",
     "bulkSubtitle": "Collez une liste ou déposez un fichier — chaque ligne est associée au stock en temps réel",
     "bulkOpen": "Ouvrir le terminal d'importation",
-    "sdsTitle": "Fiches de données de sécurité (FDS & CoA)",
+    "sdsTitle": "Fiches de données de sécurité (FDS)",
     "sdsPill": "FDS {gas}",
     "sdsAll": "Tous les documents",
     "hubEyebrow": "Indice de prix & statut F-Gas",
@@ -803,7 +775,6 @@
     "adrChip": "Fret ADR",
     "manageAddresses": "Gérer les adresses",
     "statSinceNote": "Depuis {year}",
-    "statPurityNote": "Vérifié AHRI-700",
     "adrHeading": "ADRESSES ENREGISTRÉES",
     "adrCount": "{count} enregistrées",
     "adrAddNew": "Ajouter une adresse",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Compatible — vérifié",
     "aiIncompatible": "Non compatible",
     "aiUnknown": "Précisions nécessaires",
-    "assurance1": "CoA traçable par lot",
     "assurance2": "Fret ADR",
     "assurance3": "Vérifié F-Gas",
     "specsTitle": "SPÉCIFICATIONS TECHNIQUES",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 Mo · valide jusqu'en 2027",
     "docCoa": "Certificat d'analyse",
     "docCoaMeta": "PDF · par lot",
-    "docAhri": "Conformité AHRI-700",
-    "docAhriMeta": "PDF · 0,9 Mo",
     "docOnRequest": "Disponible sur demande",
     "noteTitle": "Manipulation & transport",
     "noteLink": "Lire le guide de manipulation",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Quantité rapide",
     "trustVat": "Facture TVA UE",
     "trustAdr": "Livraison conforme ADR",
-    "trustDocs": "FDS et CoA inclus",
     "trustDocsOnRequest": "FDS et CoA sur demande",
     "specCas": "Numéro CAS",
     "specUn": "Numéro ONU",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Phrase de récupération : personnalisée"
   },
   "Theme": {
-    "saveFailed": "Impossible de sauvegarder votre thème. Il a été réinitialisé."
+    "saveFailed": "Impossible de sauvegarder votre thème. Il a été réinitialisé.",
+    "toDark": "Passer au thème sombre",
+    "toLight": "Passer au thème clair"
   },
   "OrderDetail": {
     "back": "Retour",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Tous les documents",
     "docsFilter_invoices": "Factures PDF",
     "docsFilter_fgas": "F-Gas & audit",
-    "docsFilter_sds": "FDS & CoA",
+    "docsFilter_sds": "FDS",
     "docsInvoices": "Factures & documents principaux",
     "docsInvoicesEmpty": "Aucune facture pour le moment — une est émise avec chaque commande.",
     "pay_PAID": "Payé",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year} : {kg} kg fournis · {t} t CO₂e",
     "exportPdf": "Exporter PDF",
     "exportCsv": "Exporter CSV",
-    "docsSds": "Fiches de données de sécurité (FDS) & certificats d'analyse",
+    "docsSds": "Fiches de données de sécurité (FDS)",
     "boughtByYou": "Acheté par vous",
     "inFavourites": "Dans les favoris",
     "openSds": "Ouvrir la FDS (PDF)",
@@ -3204,14 +3173,14 @@
     "colEu": "UE 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Documents d'expédition",
-    "docsMeta": "Émis par envoi ou par lot, ils accompagnent donc votre commande plutôt que d'être téléchargés par gaz.",
+    "docsMeta": "Émis par expédition ou par lot, et non en téléchargement par gaz.",
     "docAdrWritten": "Instructions ADR par écrit (5.4.3)",
     "docAdrWrittenBody": "Le formulaire de quatre pages de la CEE-ONU dans une langue que l'équipage comprend ; il voyage dans la cabine à chaque expédition.",
     "docAdrTransport": "Document de transport ADR (5.4.1)",
     "docAdrTransportBody": "Numéro UN, nom d'expédition approprié, classe, code de tunnel et quantité — établi à partir de votre commande.",
     "docAdrTransportLink": "Mes commandes",
-    "docCoa": "Certificat d'analyse (CoA) / AHRI-700",
-    "docCoaBody": "Émis par lot par le fournisseur et livré avec les bouteilles qu'il certifie.",
+    "docCoa": "Certificat d'analyse (CoA)",
+    "docCoaBody": "Certificat d’analyse du lot sur demande.",
     "docFgasLog": "Registre F-Gas et rapport annuel",
     "docFgasLogBody": "Kilogrammes et t CO₂e de chaque gaz fourni, exportable pour le rapport UE 2024/573.",
     "docFgasLogLink": "Ouvrir le registre",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Je l’envoie par WhatsApp / au responsable avant l’expédition",
     "whatsapp": "Envoyer à l’administrateur via WhatsApp",
     "whatsappHint": "Ouvre WhatsApp avec les détails de votre commande — joignez simplement la photo et appuyez sur Envoyer."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Fluides frigorigènes haut de gamme",
+    "homeDescription": "Bouteilles de fluide frigorigène pour les entreprises de climatisation et de réfrigération dans l’UE, avec fiches de données de sécurité et livraison conforme à l’ADR.",
+    "cartDescription": "Vérifiez vos bouteilles de fluide frigorigène et passez à la commande.",
+    "checkoutDescription": "Confirmez vos informations de livraison et commandez votre fluide frigorigène — paiement par virement sur facture.",
+    "termsDescription": "Les conditions auxquelles My Energy vend des fluides frigorigènes.",
+    "termsLanguageNote": "Ce document est disponible uniquement en anglais.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Cette page n’existe pas ou a été déplacée."
   }
 }

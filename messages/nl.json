@@ -7,7 +7,8 @@
     "profile": "Profiel",
     "search": "Zoeken",
     "ariaLabel": "Hoofdnavigatie",
-    "cartWithCount": "Winkelwagentje, {count, plural, one {# item} other {# items}}"
+    "cartWithCount": "Winkelwagentje, {count, plural, one {# item} other {# items}}",
+    "back": "Terug"
   },
   "Header": {
     "favoritesAria": "Favorieten",
@@ -210,35 +211,6 @@
     "continueWithGoogle": "Doorgaan met Google",
     "protectedCheckout": "Beveiligd door My Energy Secure Checkout.",
     "agreeTerms": "Door door te gaan ga je akkoord met onze Voorwaarden en Privacybeleid."
-  },
-  "Home": {
-    "heroBadge": "F-gas gecertificeerd · Verzending binnen 24u",
-    "heroTitleLine1": "Premium koudemiddelen.",
-    "heroTitleLine2": "Slim gematcht.",
-    "heroSubtitle": "Gecertificeerde nieuwe en gerecyclede cilinders voor commerciële HVAC. Vertel ons het toestel, wij bepalen de exacte vulling.",
-    "heroSearchPlaceholder": "Vraag AI — \"30 lb voor een Carrier 38MURA dakunit\"",
-    "heroMatchButton": "Zoeken",
-    "filterClear": "Wissen",
-    "popularCylinders": "Populaire cilinders",
-    "inStockShipsFrom": "Op voorraad, verzonden vanuit Dallas en Newark",
-    "resultsFor": "{count, plural, one {# resultaat} other {# resultaten}} voor \"{query}\"",
-    "noResults": "Geen cilinders komen overeen met \"{query}\".",
-    "addToCart": "Toevoegen aan winkelwagen"
-  },
-  "Trust": {
-    "eyebrow": "EU-LOGISTIEK & VERTROUWEN",
-    "title": "Gebouwd voor Europese serviceteams",
-    "deliveryTitle": "Naadloze levering in de hele EU. Bliksemsnel.",
-    "deliveryBody": "Wij leveren premium koudemiddelen aan alle landen van de Europese Unie. Dankzij strategisch gelegen fulfilmentcentra garanderen wij verzending dezelfde dag en levering binnen 1-3 dagen naar de meeste bestemmingen.",
-    "statCountriesLabel": "Beleverde EU-landen",
-    "statHubsLabel": "Fulfilmentcentra",
-    "statTransitLabel": "Gebruikelijke doorlooptijd",
-    "safetyCardTitle": "100% veilig & gecertificeerd",
-    "safetyCardBody": "Volledig in overeenstemming met de EU ADR-voorschriften voor het vervoer van gassen onder druk. Elke zending is volledig verzekerd, traceerbaar en wordt met laboratoriumzorg behandeld.",
-    "safetyCardTag": "ADR KLASSE 2-VERVOERDERS",
-    "trustedCardTitle": "Vertrouwd door marktleiders",
-    "trustedCardBody": "Sluit je aan bij duizenden gecertificeerde HVAC-professionals in heel Europa die vertrouwen op My Energy voor gegarandeerde zuiverheid en moeiteloze naleving.",
-    "trustedCardTag": "9.400+ GEVERIFIEERDE TECHNICI"
   },
   "Footer": {
     "tagline": "Premium koudemiddelen, precies ingekocht. Intelligent geleverd.",
@@ -535,7 +507,7 @@
     "bulkTitle": "Slimme bulkbestelling (BOM / CSV / PDF)",
     "bulkSubtitle": "Plak een lijst of sleep een bestand — elke regel wordt gematcht met actuele voorraad",
     "bulkOpen": "Open importterminal",
-    "sdsTitle": "Veiligheidsinformatiebladen (VIB & CoA)",
+    "sdsTitle": "Veiligheidsinformatiebladen (VIB)",
     "sdsPill": "{gas} VIB",
     "sdsAll": "Alle documenten",
     "hubEyebrow": "Prijsindex & F-gas-status",
@@ -803,7 +775,6 @@
     "adrChip": "ADR-vracht",
     "manageAddresses": "Adressen beheren",
     "statSinceNote": "Sinds {year}",
-    "statPurityNote": "AHRI-700-geverifieerd",
     "adrHeading": "OPGESLAGEN ADRESSEN",
     "adrCount": "{count} opgeslagen",
     "adrAddNew": "Nieuw adres toevoegen",
@@ -1044,7 +1015,6 @@
     "aiCompatible": "Compatibel — geverifieerd",
     "aiIncompatible": "Niet compatibel",
     "aiUnknown": "Meer details nodig",
-    "assurance1": "Batch-traceerbaar CoA",
     "assurance2": "ADR-vracht",
     "assurance3": "F-gassen geverifieerd",
     "specsTitle": "TECHNISCHE SPECIFICATIES",
@@ -1061,8 +1031,6 @@
     "docAdrMeta": "PDF · 0,6 MB · geldig t/m 2027",
     "docCoa": "Analysecertificaat",
     "docCoaMeta": "PDF · per partij",
-    "docAhri": "AHRI-700-conformiteit",
-    "docAhriMeta": "PDF · 0,9 MB",
     "docOnRequest": "Op aanvraag beschikbaar",
     "noteTitle": "Hantering & transport",
     "noteLink": "Lees de hanteringsgids",
@@ -1088,7 +1056,6 @@
     "qtyQuick": "Snel aantal kiezen",
     "trustVat": "EU-btw-factuur",
     "trustAdr": "ADR-conforme levering",
-    "trustDocs": "VIB en CoA inbegrepen",
     "trustDocsOnRequest": "VIB en CoA op aanvraag",
     "specCas": "CAS-nummer",
     "specUn": "UN-nummer",
@@ -1271,7 +1238,9 @@
     "phraseBadgeCustom": "Herstelzin: aangepast"
   },
   "Theme": {
-    "saveFailed": "Kon je thema niet opslaan. Het is teruggezet."
+    "saveFailed": "Kon je thema niet opslaan. Het is teruggezet.",
+    "toDark": "Overschakelen naar donker thema",
+    "toLight": "Overschakelen naar licht thema"
   },
   "OrderDetail": {
     "back": "Terug",
@@ -2762,7 +2731,7 @@
     "docsFilter_all": "Alle documenten",
     "docsFilter_invoices": "Facturen PDF",
     "docsFilter_fgas": "F-gas & audit",
-    "docsFilter_sds": "VIB's & CoA",
+    "docsFilter_sds": "VIB's",
     "docsInvoices": "Facturen & primaire documenten",
     "docsInvoicesEmpty": "Nog geen facturen — er wordt er één uitgegeven bij elke bestelling.",
     "pay_PAID": "Betaald",
@@ -2786,7 +2755,7 @@
     "auditLogTotals": "{year}: {kg} kg geleverd · {t} t CO₂e",
     "exportPdf": "Exporteer PDF",
     "exportCsv": "Exporteer CSV",
-    "docsSds": "Veiligheidsinformatiebladen (VIB) & certificaten van analyse",
+    "docsSds": "Veiligheidsinformatiebladen (VIB)",
     "boughtByYou": "Gekocht door jou",
     "inFavourites": "In favorieten",
     "openSds": "Open VIB (PDF)",
@@ -3200,14 +3169,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Verzenddocumenten",
-    "docsMeta": "Uitgegeven per zending of per partij, zodat ze met uw bestelling komen in plaats van als een download per gas.",
+    "docsMeta": "Worden per zending of per batch opgesteld, niet als download per gas.",
     "docAdrWritten": "ADR instructies schriftelijk (5.4.3)",
     "docAdrWrittenBody": "Het UNECE vier pagina formulier in een taal die de bemanning leest; het reist in de cabine bij elke zending.",
     "docAdrTransport": "ADR transportdocument (5.4.1)",
     "docAdrTransportBody": "UN-nummer, juiste verzendnaam, klasse, tunnelcode en hoeveelheid — opgesteld op basis van uw bestelling.",
     "docAdrTransportLink": "Mijn bestellingen",
-    "docCoa": "Certificaat van analyse (CoA) / AHRI-700",
-    "docCoaBody": "Uitgegeven per partij door de leverancier en geleverd met de cilinders die het certificeert.",
+    "docCoa": "Certificaat van analyse (CoA)",
+    "docCoaBody": "Analysecertificaat van de batch op aanvraag.",
     "docFgasLog": "F-gas logboek en jaarlijks rapport",
     "docFgasLogBody": "Kilogram en t CO₂e van elk gas dat aan u is geleverd, exporteerbaar voor EU 2024/573 rapportage.",
     "docFgasLogLink": "Open logboek",
@@ -3464,5 +3433,15 @@
     "methodWhatsapp": "Ik stuur het via WhatsApp / naar de manager vóór verzending",
     "whatsapp": "Naar beheerder sturen via WhatsApp",
     "whatsappHint": "Opent WhatsApp met uw bestelgegevens — voeg alleen de foto toe en tik op Verzenden."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Premium koudemiddelen",
+    "homeDescription": "Koudemiddelcilinders voor airco- en koeltechnische bedrijven in de EU — met veiligheidsinformatiebladen en ADR-conforme levering.",
+    "cartDescription": "Controleer uw koudemiddelcilinders en ga verder met bestellen.",
+    "checkoutDescription": "Bevestig uw leveringsgegevens en bestel koudemiddel — betaling per bankoverschrijving op factuur.",
+    "termsDescription": "De voorwaarden waaronder My Energy koudemiddelen verkoopt.",
+    "termsLanguageNote": "Dit document is alleen beschikbaar in het Engels.",
+    "notFoundTitle": "Pagina niet gevonden",
+    "notFoundBody": "Deze pagina bestaat niet of is verplaatst."
   }
 }

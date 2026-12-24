@@ -12,6 +12,7 @@ import { STAGE_SEQUENCE } from "@/lib/shipping/carriers";
 import { cartLineFromOrderItem, useCartStore } from "@/lib/store/cart";
 import { isPurchasable, isQuoteOnly, leadTimeOf } from "@/lib/waitlist";
 import { openQuoteRequest } from "@/lib/quoteRequest";
+import { usePackLabel } from "@/lib/hooks/usePackLabel";
 import { cylinderGasPrice } from "@/lib/pricing";
 import type { MarketAlertData, StoreProduct, UserOrder } from "@/lib/data";
 import type { ShowcaseItem } from "./HeroShowcase";
@@ -95,6 +96,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
     });
   };
 
+  const packLabel = usePackLabel();
   // ── Quick reorder: the last order's first line, else a featured cylinder.
   const bySku = new Map([...known, ...showcase.map((s) => s.product)].map((p) => [p.sku, p]));
   const lastItem = latestOrder?.items[0] ?? null;
@@ -187,7 +189,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                 type="submit"
                 disabled={!calcQuery.trim() || calcPending}
                 data-calc-submit
-                className="flex h-9 flex-none items-center gap-2 rounded-[11px] bg-blue-700 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
+                className="flex h-9 max-sm:h-10 flex-none items-center gap-2 rounded-[11px] bg-blue-700 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
               >
                 {calcPending && <Loader2 className="h-4 w-4 animate-spin" />}
                 {calcPending ? tc("calculating") : t("calculatorButton")}
@@ -203,7 +205,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                       setCalcQuery(c);
                       runCalc(c);
                     }}
-                    className="inline-flex h-8 items-center rounded-full border border-slate-900/[.1] bg-slate-50 px-3 max-sm:flex-none max-sm:whitespace-nowrap font-mono text-[11.5px] tracking-[-.01em] text-slate-700 transition-colors hover:border-blue-600/30 hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]"
+                    className="inline-flex h-8 max-sm:h-10 items-center rounded-full border border-slate-900/[.1] bg-slate-50 px-3 max-sm:flex-none max-sm:whitespace-nowrap font-mono text-[11.5px] tracking-[-.01em] text-slate-700 transition-colors hover:border-blue-600/30 hover:bg-white dark:border-white/[.12] dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]"
                   >
                     {c}
                   </button>
@@ -230,7 +232,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
               {reorderLine ? (
                 <>
                   <div className="mt-0.5 truncate text-[12px] text-slate-500 dark:text-ink-muted">
-                    {reorderLine.name} · {reorderLine.variant}
+                    {reorderLine.name} · {reorderProduct ? packLabel(reorderProduct.weightKg, reorderProduct.containerType, reorderProduct.pricedPerKg) : reorderLine.variant}
                     {latestOrder ? ` · ${t("reorderFrom", { number: latestOrder.orderNumber })}` : ` · ${t("reorderFeatured")}`}
                   </div>
                   {reorderProduct && (
@@ -317,7 +319,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
             </span>
             <div className="min-w-0">
               <div className="text-[14px] font-semibold tracking-[-.02em]">{t("bulkTitle")}</div>
-              <div className="mt-0.5 truncate text-[12px] text-slate-500 dark:text-ink-muted">{t("bulkSubtitle")}</div>
+              <div className="mt-0.5 text-[12px] leading-[1.45] text-slate-500 dark:text-ink-muted">{t("bulkSubtitle")}</div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {["CSV", "XLSX", "PDF"].map((f) => (
                   <MicroBadge key={f}>{f}</MicroBadge>
@@ -343,7 +345,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                     target="_blank"
                     rel="noopener noreferrer"
                     data-sds-quick={gas}
-                    className="inline-flex items-center gap-0.5 rounded-full border border-blue-600/20 bg-blue-600/[.06] px-2 py-px text-[10.5px] font-semibold text-blue-800 transition-colors hover:bg-blue-600/[.12] dark:border-blue-400/25 dark:bg-blue-500/[.1] dark:text-blue-200"
+                    className="inline-flex items-center gap-0.5 rounded-full border border-blue-600/20 bg-blue-600/[.06] px-2 py-px max-sm:min-h-10 max-sm:px-3 text-[10.5px] max-sm:text-[12px] font-semibold text-blue-800 transition-colors hover:bg-blue-600/[.12] dark:border-blue-400/25 dark:bg-blue-500/[.1] dark:text-blue-200"
                   >
                     {t("sdsPill", { gas })}
                     <ArrowUpRight size={11} strokeWidth={2.4} />
@@ -364,7 +366,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
             <h3 className={EYEBROW}>{t("hubEyebrow")}</h3>
 
             {/* Price index — catalog €/kg and stock, one row per gas */}
-            <div className="mt-3 flex items-baseline justify-between text-[11px] text-slate-400 dark:text-ink-muted">
+            <div className="mt-3 flex items-baseline justify-between text-[11px] text-slate-500 dark:text-ink-muted">
               <span>{t("indexCaption")}</span>
               <span>{t("perKgShort")}</span>
             </div>
@@ -376,7 +378,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
                     <Link
                       href={{ pathname: "/products", query: { gasType: mark } }}
                       data-price-row={mark}
-                      className="-mx-2 flex items-center justify-between gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-slate-900/[.03] dark:hover:bg-white/[.04]"
+                      className="-mx-2 flex items-center justify-between gap-3 rounded-[10px] px-2 py-2 transition-colors max-sm:min-h-10 hover:bg-slate-900/[.03] dark:hover:bg-white/[.04]"
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="text-[13.5px] font-semibold tracking-[-.015em]">{p.type}</span>
@@ -395,14 +397,14 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
             {/* Industry feed — the newest three */}
             {alerts.length > 0 && (
               <div className="mt-4 border-t border-slate-900/[.07] pt-3.5 dark:border-white/[.07]" data-ops-news>
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400 dark:text-ink-muted">{t("newsTitle")}</div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[.08em] text-slate-500 dark:text-ink-muted">{t("newsTitle")}</div>
                 <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                   {alerts.slice(0, 3).map((a) => (
                     <li key={a.id}>
                       <a href={a.link} target="_blank" rel="noopener noreferrer" className="group block" data-ops-news-item>
                         <span className="line-clamp-2 text-[12.5px] font-semibold leading-[1.4] tracking-[-.01em] group-hover:text-blue-700 dark:group-hover:text-blue-400">{a.title}</span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-slate-400 dark:text-ink-muted">
-                          <span className={a.tone === "warning" ? "font-semibold text-orange-600 dark:text-orange-400" : "font-semibold text-emerald-700 dark:text-emerald-400"}>{td(TAG_KEY[a.tag])}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-slate-500 dark:text-ink-muted">
+                          <span className={a.tone === "warning" ? "font-semibold text-orange-700 dark:text-orange-400" : "font-semibold text-emerald-700 dark:text-emerald-400"}>{td(TAG_KEY[a.tag])}</span>
                           <span aria-hidden>·</span>
                           <span className="truncate">{a.source}</span>
                           {a.publishedAt && (
@@ -425,7 +427,7 @@ export default function OperationsSection({ showcase, known, latestOrder, ownDat
               {t("openHub")}
               <ArrowRight size={17} strokeWidth={2} />
             </Link>
-            <Link href="/profile/settings" className={`mt-2 ${SECONDARY}`} data-ops-alerts>
+            <Link href="/profile/settings" prefetch={false} className={`mt-2 ${SECONDARY}`} data-ops-alerts>
               {t("managePriceAlerts")}
             </Link>
           </div>

@@ -7,7 +7,8 @@
     "profile": "Profile",
     "search": "Search",
     "ariaLabel": "Main navigation",
-    "cartWithCount": "Cart, {count, plural, one {# item} other {# items}}"
+    "cartWithCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "back": "Back"
   },
   "Header": {
     "favoritesAria": "Favorites",
@@ -211,35 +212,6 @@
   "LanguageSwitcher": {
     "title": "Language"
   },
-  "Home": {
-    "heroBadge": "F-Gas Certified · Ships in 24h",
-    "heroTitleLine1": "Premium Refrigerants.",
-    "heroTitleLine2": "Smartly Matched.",
-    "heroSubtitle": "Certified virgin and reclaimed cylinders for commercial HVAC. Tell us the unit, we surface the exact charge.",
-    "heroSearchPlaceholder": "Ask AI — \"30 lb for a Carrier 38MURA rooftop\"",
-    "heroMatchButton": "Match",
-    "filterClear": "Clear",
-    "popularCylinders": "Popular Cylinders",
-    "inStockShipsFrom": "In stock, ships from Dallas & Newark",
-    "resultsFor": "{count, plural, one {# match} other {# matches}} for \"{query}\"",
-    "noResults": "No cylinders match \"{query}\".",
-    "addToCart": "Add to Cart"
-  },
-  "Trust": {
-    "eyebrow": "EU LOGISTICS & TRUST",
-    "title": "Built for European service teams",
-    "deliveryTitle": "Seamless EU-Wide Delivery. Lightning Fast.",
-    "deliveryBody": "Delivering premium refrigerants to all European Union countries. With strategically located fulfillment hubs, we guarantee same-day dispatch and 1-3 day delivery to most destinations.",
-    "statCountriesLabel": "EU countries served",
-    "statHubsLabel": "Fulfillment hubs",
-    "statTransitLabel": "Typical transit",
-    "safetyCardTitle": "100% Safe & Certified",
-    "safetyCardBody": "Fully compliant with EU ADR regulations for the transport of pressurized gases. Every shipment is fully insured, tracked, and handled with laboratory-grade care.",
-    "safetyCardTag": "ADR CLASS 2 CARRIERS",
-    "trustedCardTitle": "Trusted by Industry Leaders",
-    "trustedCardBody": "Join thousands of certified HVAC professionals across Europe who rely on My Energy for guaranteed purity and zero-hassle compliance.",
-    "trustedCardTag": "9,400+ VERIFIED TECHNICIANS"
-  },
   "Footer": {
     "tagline": "Premium refrigerants, sourced precisely. Delivered intelligently.",
     "productsHeading": "Products",
@@ -393,14 +365,15 @@
     "lineStockLimit": "Only {count} in stock",
     "cartRemovedTitle": "No longer available",
     "cartRemovedBody": "{items}: no longer sold. Remove it to continue.",
-    "fgasAtCheckout": "F-Gas refrigerants: you’ll add your certificate at checkout — a photo, a PDF or via WhatsApp.",
+    "fgasAtCheckout": "F-Gas refrigerants: you can add your certificate at checkout or send it after placing the order.",
     "vatEuB2b": "0% VAT — EU B2B reverse charge",
     "vatNote": "0% VAT for EU companies with a valid VAT ID; local VAT applies only to domestic/non-VAT orders at checkout.",
     "checkoutReassure": "No payment required now — your order is reserved until the F-Gas check and invoice.",
     "deliverySeparate": "At carrier rates",
     "deliverySeparateNote": "ADR delivery is paid separately at carrier rates — not included in this total.",
     "vatZero": "VAT 0% — sold without VAT",
-    "vatNoteZero": "Sold without VAT (0%) to every buyer — no VAT is added, with or without a VAT ID."
+    "vatNoteZero": "Sold without VAT (0%) to every buyer — no VAT is added, with or without a VAT ID.",
+    "viewProduct": "View {name}"
   },
   "FgasModal": {
     "poweredBy": "EU 2024/573 COMPLIANCE CHECK",
@@ -544,7 +517,7 @@
     "bulkTitle": "Smart bulk order (BOM / CSV / PDF)",
     "bulkSubtitle": "Paste a list or drop a file — every line is matched to live stock",
     "bulkOpen": "Open import terminal",
-    "sdsTitle": "Safety data sheets (SDS & CoA)",
+    "sdsTitle": "Safety data sheets (SDS)",
     "sdsPill": "{gas} SDS",
     "sdsAll": "All documents",
     "hubEyebrow": "Price index & F-Gas status",
@@ -776,7 +749,7 @@
     "guest_country": "Country",
     "declaration": "I confirm that my company is an F-Gas certified undertaking (or an authorised B2B reseller) under Regulation (EU) 2024/573, and I understand that the order is dispatched only after the F-Gas certificate has been verified.",
     "errorDeclaration": "Please tick the F-Gas confirmation.",
-    "errorDocument": "Please add a photo or PDF of the certificate — or choose to send it via WhatsApp.",
+    "errorDocument": "Please add a photo or PDF of the certificate — or choose to send it after placing the order.",
     "errorAccountExists": "This email already has an account — please sign in to place the order (your basket stays).",
     "errorDetails": "Please fill in the highlighted fields.",
     "errorRateLimited": "Too many attempts — please wait a few minutes and try again.",
@@ -812,7 +785,11 @@
     "reassureGuest": "No account needed",
     "reassureVat": "0% VAT",
     "reassureDeposit": "{deposit} deposit refundable, no rental",
-    "reassureAdr": "ADR at carrier rates"
+    "reassureAdr": "ADR at carrier rates",
+    "stripPay": "No payment required now — invoice / proforma sent by email",
+    "stripFgas": "F-Gas certificate: can be sent after you order",
+    "stripSeller": "Seller: {name} · warehouse in Brno (CZ)",
+    "opensNewTab": "opens in a new tab"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -858,7 +835,6 @@
     "adrChip": "ADR freight",
     "manageAddresses": "Manage addresses",
     "statSinceNote": "Since {year}",
-    "statPurityNote": "AHRI-700 verified",
     "adrHeading": "SAVED ADDRESSES",
     "adrCount": "{count} saved",
     "adrAddNew": "Add New Address",
@@ -1101,7 +1077,6 @@
     "aiCompatible": "Compatible — verified",
     "aiIncompatible": "Not compatible",
     "aiUnknown": "Needs more detail",
-    "assurance1": "Lot-traceable CoA",
     "assurance2": "ADR freight",
     "assurance3": "F-Gas verified",
     "specsTitle": "TECHNICAL SPECIFICATIONS",
@@ -1118,8 +1093,6 @@
     "docAdrMeta": "PDF · 0.6 MB · valid to 2027",
     "docCoa": "Certificate of Analysis",
     "docCoaMeta": "PDF · per lot",
-    "docAhri": "AHRI-700 Conformance",
-    "docAhriMeta": "PDF · 0.9 MB",
     "docOnRequest": "Available on request",
     "noteTitle": "Handling & transport",
     "noteLink": "Read the handling guide",
@@ -1145,7 +1118,6 @@
     "qtyQuick": "Quick quantity",
     "trustVat": "EU VAT invoice",
     "trustAdr": "ADR-compliant delivery",
-    "trustDocs": "SDS & CoA included",
     "trustDocsOnRequest": "SDS & CoA on request",
     "waOrder": "Ask or order via WhatsApp",
     "waMessage": "Hello, I'm interested in {name} ({size}, {price} without VAT). What would ADR delivery to … cost?",
@@ -1283,7 +1255,15 @@
     "trackingArrivesFleet": "Own ADR vehicle · arrives {date}",
     "trackingReadyForPickup": "Ready for pickup at the warehouse",
     "trackingPreparingPickup": "Being prepared for pickup",
-    "trackingCollected": "Collected"
+    "trackingCollected": "Collected",
+    "ordersActive": "Active ({count})",
+    "ordersCompleted": "Completed",
+    "ordersPast": "Past orders",
+    "ordersNoActive": "No active shipments right now.",
+    "ordersNoCompleted": "No completed orders yet.",
+    "orderRecipient": "Recipient: {name}",
+    "orderInTransit": "In transit",
+    "orderProcessing": "Processing"
   },
   "OrderHistory": {
     "eyebrow": "ORDER HISTORY",
@@ -1379,7 +1359,9 @@
     "phraseBadgeCustom": "Recovery phrase: custom"
   },
   "Theme": {
-    "saveFailed": "Couldn't save your theme. It has been switched back."
+    "saveFailed": "Couldn't save your theme. It has been switched back.",
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   },
   "OrderDetail": {
     "back": "Back",
@@ -2954,7 +2936,7 @@
     "docsFilter_all": "All documents",
     "docsFilter_invoices": "Invoices PDF",
     "docsFilter_fgas": "F-Gas & audit",
-    "docsFilter_sds": "SDS & CoA",
+    "docsFilter_sds": "SDS",
     "docsInvoices": "Invoices & primary documents",
     "docsInvoicesEmpty": "No invoices yet — one is issued with every order.",
     "pay_PAID": "Paid",
@@ -2978,7 +2960,7 @@
     "auditLogTotals": "{year}: {kg} kg supplied · {t} t CO₂e",
     "exportPdf": "Export PDF",
     "exportCsv": "Export CSV",
-    "docsSds": "Safety data sheets (SDS) & certificates of analysis",
+    "docsSds": "Safety data sheets (SDS)",
     "boughtByYou": "Bought by you",
     "inFavourites": "In favourites",
     "openSds": "Open SDS (PDF)",
@@ -2997,7 +2979,10 @@
     "faqA_address": "Ask in the support chat with your order number. Our logistics team can change the delivery site until the order is dispatched.",
     "faqQ_cylinders": "How do I return empty cylinders?",
     "faqA_cylinders": "Profile → Cylinders & deposits → Request a return. Choose collection from one of your addresses or drop-off at our warehouse; the deposit is refunded once the cylinders arrive.",
-    "lead": "Orders, cylinders, documents and F-Gas in one place."
+    "lead": "Orders, cylinders, documents and F-Gas in one place.",
+    "restockKicker": "Suggested restock",
+    "restockAdd": "Add {count} to cart",
+    "restockFailed": "Could not dismiss that suggestion. Please try again."
   },
   "MarketHub": {
     "title": "Market Hub",
@@ -3396,14 +3381,14 @@
     "colEu": "EU 2024/573",
     "colCo2e": "t CO₂e / 10 kg",
     "docsTitle": "Shipment documents",
-    "docsMeta": "Issued per consignment or per lot, so they come with your order rather than as a download per gas.",
+    "docsMeta": "Issued per consignment or per batch, not as a download per gas.",
     "docAdrWritten": "ADR instructions in writing (5.4.3)",
     "docAdrWrittenBody": "The UNECE four-page form in a language the crew reads; it travels in the cab on every shipment.",
     "docAdrTransport": "ADR transport document (5.4.1)",
     "docAdrTransportBody": "UN number, proper shipping name, class, tunnel code and quantity — drawn up from your order.",
     "docAdrTransportLink": "My orders",
-    "docCoa": "Certificate of analysis (CoA) / AHRI-700",
-    "docCoaBody": "Issued per lot by the supplier and delivered with the cylinders it certifies.",
+    "docCoa": "Certificate of analysis (CoA)",
+    "docCoaBody": "Batch certificate of analysis on request.",
     "docFgasLog": "F-Gas logbook and annual report",
     "docFgasLogBody": "Kilograms and t CO₂e of every gas supplied to you, exportable for EU 2024/573 reporting.",
     "docFgasLogLink": "Open logbook",
@@ -3651,11 +3636,11 @@
   },
   "FgasProof": {
     "title": "F-Gas certificate (EU 2024/573)",
-    "lead": "F-Gas refrigerants are sold only to certified companies. Add your certificate now, or send it to our manager — we check it before dispatch.",
+    "lead": "F-Gas refrigerants go only to certified companies, so we check your certificate before dispatch — not before you order. Place the order now and send the certificate afterwards, or add it here.",
     "methodUpload": "Upload a photo or PDF now",
     "methodUploadHint": "Fastest — we usually check it the same working day.",
-    "methodWhatsapp": "I’ll send it via WhatsApp / to the manager before dispatch",
-    "methodWhatsappHint": "Your order is reserved now; we dispatch once we’ve seen the certificate.",
+    "methodWhatsapp": "Send it after placing the order",
+    "methodWhatsappHint": "Nothing to upload now: your order is reserved, and the next page has a WhatsApp button and an upload link. We dispatch once the certificate is checked.",
     "pick": "Take photo or upload F-Gas document (JPG, PNG, PDF)",
     "pickHint": "Photos are reduced automatically · PDF up to 4 MB",
     "replace": "Replace",
@@ -3674,7 +3659,8 @@
     "managerNote": "Our manager will contact you to receive the certificate before dispatch.",
     "waCartMessage": "Hello! Here is my F-Gas certificate for my order.\n{items}\nCompany: {company}\nEmail: {email}\nPhone: {phone}",
     "waOrderMessage": "Hello! Here is my F-Gas certificate for order {order}.\nCompany: {company}\nEmail: {email}\nPhone: {phone}",
-    "waProfileMessage": "Hello! Here is my F-Gas certificate for my account.\nCompany: {company}\nEmail: {email}"
+    "waProfileMessage": "Hello! Here is my F-Gas certificate for my account.\nCompany: {company}\nEmail: {email}",
+    "laterBadge": "Not needed to place the order"
   },
   "FgasUploadPage": {
     "title": "F-Gas certificate for order {order}",
@@ -3849,5 +3835,15 @@
     "rightsAfter": "To exercise your rights, write to {email}. You also have the right to lodge a complaint with a supervisory authority — in Bulgaria the Commission for Personal Data Protection (КЗЛД, Sofia, www.cpdp.bg) — or with the authority in your country of residence or work.",
     "requiredTitle": "Do you have to provide data?",
     "requiredBody": "You need to provide the data marked as required to place an order or open an account; without it we cannot conclude or perform the contract. For refrigerants that require certification, we cannot deliver without a valid F-Gas document. Consent to analytics and marketing is voluntary and has no effect on what you can buy."
+  },
+  "Meta": {
+    "homeTitle": "My Energy — Premium Refrigerants",
+    "homeDescription": "Refrigerant cylinders for air-conditioning and refrigeration companies in the EU — with safety data sheets and ADR-compliant delivery.",
+    "cartDescription": "Review your refrigerant cylinders and continue to checkout.",
+    "checkoutDescription": "Confirm your delivery details and place your refrigerant order — payment by bank transfer against invoice.",
+    "termsDescription": "The terms on which My Energy sells refrigerants.",
+    "termsLanguageNote": "This document is available in English only.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page doesn’t exist or has moved."
   }
 }
