@@ -678,11 +678,11 @@
     "bankPill": "Banki átutalás az IBAN-ra (EUR) · {bank} · számla PDF azonnal kiállítva",
     "sectionItems": "Rendelési tételek (fenntartva számodra)",
     "bankTransferShort": "Banki átutalás (IBAN)",
-    "confirmCta": "Megerősítés és a fizetési adatok megkapása",
     "payTitle": "Fizetési adatok a rendelésedhez",
     "statusReserved": "Palackok fenntartva",
     "statusPaid": "Kifizetve",
     "payMeta": "Rendelés #{number} · a szállítás a kifizetés megérkezése után történik (várt szállítási idő: {date})",
+    "payMetaProforma": "Rendelés #{number} · feladás a fizetés után 1 munkanapon belül",
     "actionInvoice": "Számla letöltése (PDF)",
     "actionCopyAll": "Fizetési adatok másolása",
     "copiedAll": "Részletek másolva!",
@@ -729,7 +729,7 @@
     "signInLink": "Jelentkezzen be az adatok automatikus kitöltéséhez",
     "fgasPendingTitle": "Rendelés lefoglalva — F-gáz ellenőrzésre vár",
     "fgasNoPaymentYet": "Kérjük, még ne fizessen — a számla a tanúsítvány ellenőrzése után érkezik.",
-    "reserveCta": "Rendelés lefoglalása"
+    "proformaCta": "Proforma számla kérése"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "Biztonsági adatlap és CoA kérésre",
     "specCas": "CAS-szám",
     "specUn": "UN-szám",
-    "specRegulation": "Uniós F-gáz rendelet"
+    "specRegulation": "Uniós F-gáz rendelet",
+    "onRequestShort": "Kérésre"
   },
   "HomeMobile": {
     "notificationsAria": "Értesítések",
@@ -3283,7 +3284,6 @@
     "digitalBody": "PDF számla minden rendeléshez, SEPA banki átutalás, aktuális készlet minden terméknél, valamint piaci központ árindexekkel és gázösszehasonlításokkal.",
     "companyTitle": "Cégadatok",
     "companyLegal": "Jogi személy",
-    "companyVat": "Közösségi adószám: {vat}",
     "companyContact": "Rendelések és kérdések",
     "ctaTitle": "Kezdje a katalógussal",
     "ctaBody": "Böngésszen a hűtőközegek között gáz és kiszerelés szerint, vagy hasonlítsa össze a gázokat és árakat a piaci központban.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-gáz tanúsítvány (EU 2024/573)",
     "pick": "Fényképezze le vagy töltse fel az F-gáz dokumentumot (JPG, PNG, PDF)",
-    "methodUpload": "Fotó vagy PDF feltöltése most",
     "methodWhatsapp": "WhatsAppon / a menedzsernek küldöm el a kiszállítás előtt",
     "whatsapp": "Küldés az adminisztrátornak WhatsAppon",
     "whatsappHint": "Megnyitja a WhatsAppot a rendelés adataival — csak csatolja a fotót, és koppintson a Küldésre."

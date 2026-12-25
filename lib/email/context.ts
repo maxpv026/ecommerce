@@ -2,6 +2,7 @@ import "server-only";
 
 import { emailTranslator } from "@/lib/emailTranslator";
 import { sellerDetails } from "@/lib/seller";
+import { UIC_LINE, VAT_LINE } from "@/lib/companyEntity";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { renderEmail, type EmailDoc, type RichSegment } from "@/lib/email/design";
 
@@ -37,7 +38,7 @@ export async function emailContext(locale: string | null | undefined, namespace?
       { label: s("linkSds"), href: url("/compliance/sds") },
       { label: s("linkPreferences"), href: url("/profile/settings") },
     ],
-    sender: [seller.name, ...seller.addressLines, seller.vatId ? `VAT ${seller.vatId}` : ""].filter(Boolean).join(" · "),
+    sender: [seller.name, ...seller.addressLines, UIC_LINE, VAT_LINE].join(" · "),
   };
 
   const moneyFormat = new Intl.NumberFormat(loc, { style: "currency", currency: "EUR" });

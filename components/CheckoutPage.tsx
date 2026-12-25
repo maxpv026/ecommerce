@@ -6,7 +6,7 @@ import { AnimatePresence } from "framer-motion";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, MessageCircle, Package, Pencil, Phone, Plus, ReceiptText, ShieldCheck, Store, Truck, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, FlaskConical, Landmark, Loader2, Lock, LogIn, MapPin, MessageCircle, Package, Pencil, Phone, Plus, ShieldCheck, Store, Truck, Upload } from "lucide-react";
 import CheckoutAddressForm from "./CheckoutAddressForm";
 import QuoteCartBanner from "./QuoteCartBanner";
 import { FgasVerifiedLine } from "./FgasGateAlert";
@@ -23,10 +23,14 @@ import type { FgasSummary } from "@/lib/fgas";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import FgasDocumentPicker, { type PickedDocument } from "./fgas/FgasDocumentPicker";
 import WhatsAppAdminButton from "./fgas/WhatsAppAdminButton";
+import ShippingQuoteButton from "./ShippingQuoteButton";
+import { linesText, type ShippingQuoteLine } from "@/lib/shippingQuote";
+import { useVisitorCountry } from "@/lib/hooks/useVisitorCountry";
 import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
 import { adPriceOptions } from "@/lib/pdpContent";
 import { DELIVERY_COUNTRIES, countryCodeOf, countryName } from "@/lib/countries";
 import { vatTreatmentFor, type VatTreatment } from "@/lib/vat";
+import Select from "./ui/Select";
 
 /**
  * /checkout — step 2 of 3, in the cart's language: the single-row header
@@ -92,7 +96,6 @@ interface CheckoutDraft {
   guest: Record<GuestKey, string>;
   note: string;
   certNumber: string;
-  proofMethod: ProofMethod;
 }
 
 /**
@@ -112,11 +115,11 @@ const GUEST_FIELDS = [
   { key: "email", type: "email", autoComplete: "email", span: true },
   { key: "name", type: "text", autoComplete: "name" },
   { key: "phone", type: "tel", autoComplete: "tel" },
-  { key: "companyName", type: "text", autoComplete: "organization", optional: true },
-  { key: "vatNumber", type: "text", autoComplete: "off", optional: true },
+  { key: "companyName", type: "text", autoComplete: "organization", optional: true, half: true },
+  { key: "vatNumber", type: "text", autoComplete: "off", optional: true, half: true },
   { key: "street", type: "text", autoComplete: "address-line1", span: true },
-  { key: "postalCode", type: "text", autoComplete: "postal-code" },
-  { key: "city", type: "text", autoComplete: "address-level2" },
+  { key: "postalCode", type: "text", autoComplete: "postal-code", half: true },
+  { key: "city", type: "text", autoComplete: "address-level2", half: true },
   { key: "country", type: "text", autoComplete: "country-name", span: true },
 ] as const;
 type GuestKey = (typeof GUEST_FIELDS)[number]["key"];
@@ -140,6 +143,7 @@ function SectionHead({ n, title, action }: { n: number; title: string; action?: 
 export default function CheckoutPage({ guest = false, addresses: savedAddresses, products, fgas, payer: initialPayer, bankName, sellerName }: CheckoutPageProps) {
   const t = useTranslations("Checkout");
   const tProof = useTranslations("FgasProof");
+  const tShip = useTranslations("ShippingQuote");
   const locale = useLocale();
   const tCart = useTranslations("Cart");
   const tFooter = useTranslations("Footer");
@@ -169,11 +173,12 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const [accountExists, setAccountExists] = useState(false);
 
   // ── F-Gas proof for THIS order (lib/orderFgas) ──
-  // Starts on "send it after placing the order" (WHATSAPP to the API: the
-  // order is reserved without a document): a certificate that isn't at hand
-  // must not stop the order. Uploading now is one tap away.
-  const [proofMethod, setProofMethod] = useState<ProofMethod>(() => checkoutDraft?.proofMethod ?? "WHATSAPP");
+  // "Send it after ordering" (WHATSAPP to the API: the order is reserved
+  // without a document) unless a document has been added: a certificate that
+  // isn't at hand must never stop the request. The upload is a closed panel.
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [proofDoc, setProofDoc] = useState<PickedDocument | null>(null);
+  const proofMethod: ProofMethod = proofDoc ? "UPLOAD" : "WHATSAPP";
   const [certNumber, setCertNumber] = useState(() => checkoutDraft?.certNumber ?? "");
   const [declared, setDeclared] = useState(false);
   const [fgasError, setFgasError] = useState<string | null>(null);
@@ -190,7 +195,9 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const [addingAddress, setAddingAddress] = useState(savedAddresses.length === 0);
   const hasAddresses = addresses.length > 0;
   const [note, setNote] = useState(() => checkoutDraft?.note ?? "");
-  useEffect(() => keepDraft({ guest: guestForm, note, certNumber, proofMethod }), [guestForm, note, certNumber, proofMethod]);
+  // Starts open when a note was typed before (a language switch); then it is the buyer's to open and close.
+  const [noteOpen] = useState(() => Boolean(checkoutDraft?.note));
+  useEffect(() => keepDraft({ guest: guestForm, note, certNumber }), [guestForm, note, certNumber]);
 
   const handleAddressSaved = (address: SavedAddress) => {
     setCreatedAddresses((current) => [...current, address]);
@@ -272,7 +279,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const canPlace = shownItems.length > 0 && addressSelected && !placing && !editingPayer;
 
   // "Invoice issued instantly" only holds when no certificate check comes first.
-  const bankLine = needsProof ? `${t("bankTransferShort")} · ${bankName}` : t("bankPill", { bank: bankName });
+  const bankLine = needsProof || deliverySeparate ? `${t("bankTransferShort")} · ${bankName}` : t("bankPill", { bank: bankName });
 
   // The WhatsApp message: the basket and how to reach them, typed in for the buyer.
   const contact = guest
@@ -281,12 +288,22 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
   const waItems = shownItems.map((i) => `• ${i.name} ${packLabel(bySku.get(i.sku)?.weightKg ?? 0, bySku.get(i.sku)?.containerType, true)} × ${i.qty}`).join("\n");
   const waMessage = tProof("waCartMessage", { items: waItems, ...contact });
 
-  // The B2B help strip: a question before ordering (ADR, F-Gas, bulk), with
-  // the basket already typed. A plain wa.me link inside
+  // The help strip: "what does ADR shipping cost?" with the basket and the
+  // delivery country already typed. A plain wa.me link inside
   // [data-contact-location="checkout_help"], so B2BClickTracker reports it
   // once (GA4 b2b_contact_click, Ads contactClick value 0, Meta Contact).
   // No contact details in it — the buyer hasn't asked to share them yet.
-  const helpHref = hasAdminWhatsApp() && shownItems.length > 0 ? adminWhatsAppLink(t("helpMessage", { items: waItems })) : null;
+  const visitorCountry = useVisitorCountry();
+  const helpCountry = vatCountry ?? visitorCountry;
+  const quoteLines: ShippingQuoteLine[] = shownItems.map((i) => {
+    const p = bySku.get(i.sku);
+    return { sku: i.sku, qty: i.qty, label: p?.pricedPerKg ? `${i.name} ${format.number(p.weightKg, { maximumFractionDigits: 2 })} kg` : i.name };
+  });
+  const helpItems = linesText(quoteLines);
+  const helpHref =
+    hasAdminWhatsApp() && shownItems.length > 0
+      ? adminWhatsAppLink(helpCountry ? tShip("waMessage", { items: helpItems, country: countryName(helpCountry, locale) }) : tShip("waMessageNoCountry", { items: helpItems }))
+      : null;
 
   // One line under the order button, each part only where it holds for this
   // basket: no account (guests), 0% VAT (all lines sold without VAT), the
@@ -311,11 +328,6 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
     }
     if (shownItems.length === 0) return;
     setFgasError(null);
-    if (needsProof && proofMethod === "UPLOAD" && !proofDoc) {
-      setFgasError(t("errorDocument"));
-      document.querySelector("[data-fgas-block]")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     if (needsFgas && !declared) {
       setFgasError(t("errorDeclaration"));
       document.querySelector("[data-fgas-declaration]")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -333,7 +345,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
         ...(needsFgas ? { fgas: { method: needsProof ? proofMethod : "UPLOAD", declaration: true, ...(certNumber.trim() ? { certificateNumber: certNumber.trim() } : {}) } } : {}),
         locale,
       };
-      const withFile = needsProof && proofMethod === "UPLOAD" && proofDoc;
+      const withFile = needsProof && proofDoc;
       let body: BodyInit;
       if (withFile) {
         const form = new FormData();
@@ -428,41 +440,44 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
           </div>
         </div>
 
-        {/* What a first-time buyer asks before typing anything: do I pay now,
-            what about the certificate, who am I buying from. The links open in
-            a new tab, so the form stays. */}
+        {/* What a first-time buyer fears before typing anything: paying now, and a
+            freight cost nobody named. Three steps, then who is selling. The
+            links open in a new tab, so the form stays. */}
         {(!hydrated || shownItems.length > 0) && (
-          <ul className={`m-0 mb-6 grid list-none gap-x-6 gap-y-3 p-0 px-5 py-4 md:grid-cols-3 ${SURFACE}`} data-checkout-strip>
-            <li className="flex items-start gap-2.5 text-[13.5px] font-semibold leading-[1.45] text-emerald-900 dark:text-emerald-200" data-strip="pay">
-              <ReceiptText size={17} strokeWidth={2} className="mt-0.5 flex-none text-emerald-700 dark:text-emerald-400" aria-hidden />
-              {t("stripPay")}
-            </li>
-            <li className={`flex items-start gap-2.5 text-[13.5px] font-semibold leading-[1.45] text-slate-800 dark:text-slate-100 ${hydrated && !needsProof ? "hidden" : ""}`} data-strip="fgas">
-              <ShieldCheck size={17} strokeWidth={2} className="mt-0.5 flex-none text-blue-700 dark:text-blue-400" aria-hidden />
-              {t("stripFgas")}
-            </li>
-            <li className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-slate-700 dark:text-slate-200" data-strip="seller">
-              <Store size={17} strokeWidth={2} className="mt-0.5 flex-none text-slate-500 dark:text-ink-muted" aria-hidden />
-              <span className="min-w-0">
+          <section aria-label={t("flowLabel")} className={`mb-6 px-5 py-4 max-sm:px-4 max-sm:py-3.5 ${SURFACE}`} data-checkout-strip>
+            <ol className="m-0 grid list-none gap-x-6 gap-y-3 p-0 md:grid-cols-3" data-checkout-flow>
+              {([1, 2, 3] as const).map((n) => (
+                <li key={n} className="flex items-start gap-3" data-flow-step={n}>
+                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-emerald-600/[.12] text-[13px] font-semibold tabular-nums text-emerald-800 dark:bg-emerald-400/[.14] dark:text-emerald-300" aria-hidden>
+                    {n}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[14.5px] font-semibold leading-[1.35] tracking-[-.015em] text-slate-900 dark:text-white">{t(`flow${n}Title`)}</span>
+                    <span className="mt-0.5 block text-[13px] leading-[1.45] text-slate-600 dark:text-slate-300">{t(`flow${n}Body`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-0.5 border-t border-slate-900/[.07] pt-2.5 text-[12.5px] text-slate-600 dark:border-white/[.08] dark:text-ink-muted" data-strip="seller">
+              <span className="inline-flex items-center gap-1.5">
+                <Store size={14} strokeWidth={2} className="flex-none text-slate-500 dark:text-ink-muted" aria-hidden />
                 {t("stripSeller", { name: sellerName })}
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px]">
-                  {(["linkImpressum", "linkShipping"] as const).map((key) => (
-                    <Link
-                      key={key}
-                      href={key === "linkImpressum" ? "/legal/impressum" : "/shipping"}
-                      target="_blank"
-                      rel="noopener"
-                      title={t("opensNewTab")}
-                      className="font-medium text-slate-600 underline underline-offset-2 hover:text-blue-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-ink-muted dark:hover:text-blue-300"
-                      data-strip-link={key}
-                    >
-                      {tFooter(key)}
-                    </Link>
-                  ))}
-                </span>
               </span>
-            </li>
-          </ul>
+              {(["linkImpressum", "linkShipping"] as const).map((key) => (
+                <Link
+                  key={key}
+                  href={key === "linkImpressum" ? "/legal/impressum" : "/shipping"}
+                  target="_blank"
+                  rel="noopener"
+                  title={t("opensNewTab")}
+                  className="font-medium text-slate-600 underline underline-offset-2 hover:text-blue-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-ink-muted dark:hover:text-blue-300"
+                  data-strip-link={key}
+                >
+                  {tFooter(key)}
+                </Link>
+              ))}
+            </p>
+          </section>
         )}
 
         {!hydrated ? (
@@ -494,15 +509,15 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                       </Link>
                     </p>
                   )}
-                  <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div className="mt-4 grid grid-cols-2 items-end gap-x-2.5 gap-y-3.5 sm:gap-x-3.5">
                     {GUEST_FIELDS.map((f) => (
-                      <label key={f.key} className={`block ${"span" in f && f.span ? "sm:col-span-2" : ""}`}>
+                      <label key={f.key} className={`block min-w-0 ${"span" in f && f.span ? "col-span-2" : "half" in f && f.half ? "" : "max-sm:col-span-2"}`}>
                         <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">
                           {t(`guest_${f.key}`)}
-                          {"optional" in f && f.optional && <span className="ml-1 font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>}
+                          {"optional" in f && f.optional && <span className="ml-1 inline-block font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>}
                         </span>
                         {f.key === "country" ? (
-                          <select
+                          <Select
                             value={guestForm.country}
                             onChange={(e) => setGuestField("country", e.target.value)}
                             autoComplete="country"
@@ -519,7 +534,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                                   {c.name}
                                 </option>
                               ))}
-                          </select>
+                          </Select>
                         ) : (
                         <input
                           value={guestForm[f.key]}
@@ -535,14 +550,14 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                       </label>
                     ))}
                   </div>
-                  <label className="mt-4 block">
-                    <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">{t("noteLabel")}</span>
-                    <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 280))} maxLength={280} placeholder={t("notePlaceholder")} className={BIG_INPUT} data-checkout-note />
-                  </label>
-                  <div className="mt-4 flex items-center gap-2.5 rounded-[14px] border border-slate-900/[.08] bg-slate-50/80 px-3.5 py-2.5 text-[13px] dark:border-white/[.08] dark:bg-white/[.03]" data-bank-pill>
-                    <Landmark size={15} strokeWidth={2} className="flex-none text-blue-700 dark:text-blue-400" />
-                    <span className="min-w-0">{bankLine}</span>
-                  </div>
+                  {/* Rarely needed, so folded; open when something is typed. How the order is paid is in the steps above and in the summary. */}
+                  <details className="group mt-3.5" open={noteOpen} data-checkout-optional>
+                    <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold text-blue-700 dark:text-blue-400 [&::-webkit-details-marker]:hidden">
+                      <Plus size={15} strokeWidth={2.4} className="transition-transform group-open:rotate-45" aria-hidden />
+                      {t("optionalGroup")}
+                    </summary>
+                    <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 280))} maxLength={280} aria-label={t("noteLabel")} placeholder={t("notePlaceholder")} className={`${BIG_INPUT} mt-1.5`} data-checkout-note />
+                  </details>
                 </section>
               )}
 
@@ -693,45 +708,32 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   />
                   {needsProof ? (
                     <>
-                      <p className="m-0 mt-3 text-[14.5px] leading-[1.55] text-slate-600 dark:text-slate-300">{tProof("lead")}</p>
-                      <div role="radiogroup" aria-label={tProof("title")} className="mt-4 flex flex-col gap-3">
-                        {(["WHATSAPP", "UPLOAD"] as const).map((m) => {
-                          const on = proofMethod === m;
-                          return (
-                            <div key={m} className={`rounded-[16px] border-2 p-3.5 transition-colors ${on ? "border-blue-700 bg-blue-600/[.04] dark:border-blue-400 dark:bg-blue-400/[.06]" : "border-slate-900/[.1] dark:border-white/[.12]"}`} data-fgas-method={m} data-selected={on ? "true" : undefined}>
-                              <button type="button" role="radio" aria-checked={on} onClick={() => { setProofMethod(m); setFgasError(null); }} className="flex w-full items-start gap-3 text-left" data-fgas-method-choose={m}>
-                                <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 ${on ? "border-blue-700 bg-blue-700 text-white dark:border-blue-400 dark:bg-blue-400 dark:text-slate-900" : "border-slate-300 text-transparent dark:border-white/25"}`}>
-                                  <Check size={13} strokeWidth={3} />
-                                </span>
-                                <span className="min-w-0">
-                                  <span className="flex items-center gap-2 text-[16px] font-semibold leading-snug">
-                                    {m === "UPLOAD" ? <Upload size={16} strokeWidth={2.2} className="flex-none" /> : null}
-                                    {tProof(m === "UPLOAD" ? "methodUpload" : "methodWhatsapp")}
-                                  </span>
-                                  <span className="mt-0.5 block text-[13.5px] text-slate-600 dark:text-ink-muted">{tProof(m === "UPLOAD" ? "methodUploadHint" : "methodWhatsappHint")}</span>
-                                </span>
-                              </button>
-                              {on && m === "UPLOAD" && (
-                                <div className="mt-3.5">
-                                  <FgasDocumentPicker value={proofDoc} onChange={(d) => { setProofDoc(d); setFgasError(null); }} disabled={placing} />
-                                </div>
-                              )}
-                              {on && m === "WHATSAPP" && (
-                                <div className="mt-3.5">
-                                  <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" quiet />
-                                  {!hasAdminWhatsApp() && <p className="m-0 text-[13.5px] text-slate-600 dark:text-ink-muted">{tProof("managerNote")}</p>}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <label className="mt-4 block">
-                        <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">
-                          {tProof("numberLabel")} <span className="font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>
+                      <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-emerald-500/[.07] px-3.5 py-3 dark:bg-emerald-400/[.07]" data-fgas-later>
+                        <Check size={18} strokeWidth={2.6} className="mt-0.5 flex-none text-emerald-700 dark:text-emerald-400" aria-hidden />
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-semibold leading-snug">{tProof("methodWhatsapp")}</span>
+                          <span className="mt-0.5 block text-[13.5px] leading-[1.5] text-slate-600 dark:text-slate-300">{tProof("laterHint")}</span>
                         </span>
-                        <input value={certNumber} onChange={(e) => setCertNumber(e.target.value.slice(0, 80))} placeholder={tProof("numberPlaceholder")} className={`${BIG_INPUT} font-mono`} data-fgas-number />
-                      </label>
+                      </div>
+                      <div className="mt-2.5 rounded-[14px] border border-slate-900/[.1] dark:border-white/[.12]" data-fgas-upload={uploadOpen ? "open" : "closed"}>
+                        <button type="button" onClick={() => setUploadOpen((v) => !v)} aria-expanded={uploadOpen} aria-controls="fgas-upload-panel" className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left text-[14px] font-semibold leading-[1.4]" data-fgas-upload-toggle>
+                          <Upload size={16} strokeWidth={2.2} className="flex-none text-blue-700 dark:text-blue-400" aria-hidden />
+                          <span className="min-w-0 flex-1">{tProof("uploadToggle")}</span>
+                          <ChevronDown size={16} strokeWidth={2.2} className={`flex-none text-slate-500 transition-transform ${uploadOpen ? "rotate-180" : ""}`} aria-hidden />
+                        </button>
+                        {uploadOpen && (
+                          <div id="fgas-upload-panel" className="grid gap-3.5 border-t border-slate-900/[.08] p-3.5 dark:border-white/[.1]">
+                            <FgasDocumentPicker value={proofDoc} onChange={(d) => { setProofDoc(d); setFgasError(null); }} disabled={placing} />
+                            <label className="block">
+                              <span className="mb-1.5 block text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+                                {tProof("numberLabel")} <span className="font-normal text-slate-500 dark:text-ink-muted">({t("optional")})</span>
+                              </span>
+                              <input value={certNumber} onChange={(e) => setCertNumber(e.target.value.slice(0, 80))} placeholder={tProof("numberPlaceholder")} className={`${BIG_INPUT} font-mono`} data-fgas-number />
+                            </label>
+                            <WhatsAppAdminButton message={waMessage} location="checkout_fgas_whatsapp" quiet />
+                          </div>
+                        )}
+                      </div>
                     </>
                   ) : (
                     <div className="mt-4">
@@ -748,12 +750,6 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   {fgasError && (
                     <p role="alert" className="m-0 mt-2.5 text-[14px] font-semibold text-red-700 dark:text-red-400" data-fgas-error>
                       {fgasError}
-                      {/* No document at hand after all: one tap back to sending it after the order. */}
-                      {needsProof && proofMethod === "UPLOAD" && !proofDoc && (
-                        <button type="button" onClick={() => { setProofMethod("WHATSAPP"); setFgasError(null); }} className="ml-2 inline-flex min-h-10 items-center font-semibold text-blue-700 underline underline-offset-2 dark:text-blue-400" data-fgas-send-later>
-                          {tProof("methodWhatsapp")}
-                        </button>
-                      )}
                     </p>
                   )}
                 </section>
@@ -851,9 +847,9 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   </div>
                 )}
 
-                <button type="button" disabled={!canPlace} onClick={submitOrder} className={`${PRIMARY} mt-4 whitespace-nowrap px-4`} data-pay-cta data-pay-locked={addressSelected ? undefined : "true"} title={addressSelected ? undefined : t("adrFormRequiredHint")}>
+                <button type="button" disabled={!canPlace} onClick={submitOrder} className={`${PRIMARY} mt-4 text-balance px-4 leading-[1.2]`} data-pay-cta data-pay-locked={addressSelected ? undefined : "true"} title={addressSelected ? undefined : t("adrFormRequiredHint")}>
                   {placing ? <Loader2 size={17} strokeWidth={2.2} className="animate-spin" /> : !addressSelected ? <Lock size={15} strokeWidth={2.2} /> : null}
-                  {placing ? t("placing") : needsProof ? t("reserveCta") : t("confirmCta")}
+                  {placing ? t("placing") : t("proformaCta")}
                   {!placing && addressSelected && <ArrowRight size={17} strokeWidth={2.2} />}
                 </button>
                 {!addressSelected && (
@@ -868,7 +864,7 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   </p>
                 )}
                 <p className="m-0 mt-3 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-bank-transfer-note>
-                  {needsProof ? t("reserveNote") : t("bankTransferNote")}
+                  {needsProof || deliverySeparate ? t("reserveNote") : t("bankTransferNote")}
                 </p>
                 <p className="m-0 mt-2 text-center text-[11.5px] leading-[1.5] text-slate-500 dark:text-ink-muted" data-legal-note>
                   {t("legalNote")}{" "}
@@ -891,6 +887,17 @@ export default function CheckoutPage({ guest = false, addresses: savedAddresses,
                   ))}
                 </div>
               </div>
+
+              {/* Not ready to send the form: the freight alone, in three fields. */}
+              {deliverySeparate && (
+                <p className="m-0 mt-3 flex flex-wrap items-center justify-center gap-x-1.5 px-2 text-center text-[13px] leading-[1.45] text-slate-600 dark:text-ink-muted" data-checkout-quote-alt>
+                  {tShip("altPrompt")}
+                  <ShippingQuoteButton lines={quoteLines} source="checkout" country={vatCountry} className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800 dark:text-blue-400">
+                    <Truck size={14} strokeWidth={2.2} className="flex-none" aria-hidden />
+                    {tShip("cta")}
+                  </ShippingQuoteButton>
+                </p>
+              )}
 
               {helpHref && (
                 <div

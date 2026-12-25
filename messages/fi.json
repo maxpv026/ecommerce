@@ -678,11 +678,11 @@
     "bankPill": "Pankkisiirto IBAN:lle (EUR) · {bank} · lasku PDF-muodossa annetaan heti",
     "sectionItems": "Tilauksen rivit (varattu sinulle)",
     "bankTransferShort": "Pankkisiirto (IBAN)",
-    "confirmCta": "Vahvista ja saa maksutiedot",
     "payTitle": "Maksutiedot tilauksellesi",
     "statusReserved": "Pullot varattu",
     "statusPaid": "Maksettu",
     "payMeta": "Tilauksen #{number} · lähetetään, kun maksu saapuu (odotettu toimitus: {date})",
+    "payMetaProforma": "Tilaus #{number} · lähetetään 1 arkipäivän kuluessa maksusta",
     "actionInvoice": "Lataa lasku (PDF)",
     "actionCopyAll": "Kopioi kaikki maksutiedot",
     "copiedAll": "Tiedot kopioitu!",
@@ -729,7 +729,7 @@
     "signInLink": "Kirjaudu sisään, niin tiedot täytetään automaattisesti",
     "fgasPendingTitle": "Tilaus varattu — odottaa F-kaasutarkistusta",
     "fgasNoPaymentYet": "Älä maksa vielä — lasku tulee sertifikaatin tarkistuksen jälkeen.",
-    "reserveCta": "Varaa tilaus"
+    "proformaCta": "Pyydä proformalasku"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "Käyttöturvallisuustiedote ja CoA pyynnöstä",
     "specCas": "CAS-numero",
     "specUn": "UN-numero",
-    "specRegulation": "EU:n F-kaasuasetus"
+    "specRegulation": "EU:n F-kaasuasetus",
+    "onRequestShort": "Pyynnöstä"
   },
   "HomeMobile": {
     "notificationsAria": "Ilmoitukset",
@@ -3283,7 +3284,6 @@
     "digitalBody": "PDF-lasku jokaisesta tilauksesta, SEPA-tilisiirto, ajantasainen varastosaldo jokaisessa tuotteessa sekä markkinakeskus hintaindekseineen ja kaasuvertailuineen.",
     "companyTitle": "Yrityksen tiedot",
     "companyLegal": "Oikeushenkilö",
-    "companyVat": "ALV-nro {vat}",
     "companyContact": "Tilaukset ja kysymykset",
     "ctaTitle": "Aloita tuoteluettelosta",
     "ctaBody": "Selaa kylmäaineita kaasun ja pakkauskoon mukaan tai vertaa kaasuja ja hintoja markkinakeskuksessa.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-kaasusertifikaatti (EU 2024/573)",
     "pick": "Ota kuva tai lataa F-kaasuasiakirja (JPG, PNG, PDF)",
-    "methodUpload": "Lataa kuva tai PDF nyt",
     "methodWhatsapp": "Lähetän sen WhatsAppilla / myyjälle ennen lähetystä",
     "whatsapp": "Lähetä ylläpitäjälle WhatsAppilla",
     "whatsappHint": "Avaa WhatsAppin tilauksen tiedoilla — liitä vain kuva ja napauta Lähetä."

@@ -8,6 +8,9 @@ import { ADR_SHIPPING_EUR } from "@/lib/cart";
 import { CYLINDER_DEPOSIT_EUR } from "@/lib/pricing";
 import { CONTACT_EMAILS } from "@/lib/brand";
 import { keepUnits } from "@/lib/keepUnits";
+import { countryName } from "@/lib/countries";
+import { LOCALE_COUNTRY } from "@/lib/quoteRequest";
+import { TRANSIT, transitRange } from "@/lib/transit";
 import { adPriceOptions } from "@/lib/pdpContent";
 import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
 
@@ -61,13 +64,16 @@ const LINK = "font-medium text-cyan-700 hover:underline dark:text-cyan-400";
  * /shipping — ADR delivery & cylinder return terms. Linked from the footer,
  * the product page and checkout. Every sentence restates a rule the shop
  * already applies (lib/cart, lib/vat, lib/actions/cylinderReturn, the F-Gas
- * flow); no dispatch time is promised because none is defined.
+ * flow); the transit times are the estimates of lib/transit.
  */
 export default async function ShippingPage({ params }: ShippingProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("ShippingPage");
   const { deposit, inclusiveNames, adrFee } = await terms(locale);
+  // The reader's own country first (static page: by language).
+  const own = LOCALE_COUNTRY[locale];
+  const transit = [...TRANSIT].sort((a, b) => Number(b.country === own) - Number(a.country === own));
   const waHref = hasAdminWhatsApp() ? adminWhatsAppLink(t("waMessage")) : null;
 
   return (
@@ -88,6 +94,28 @@ export default async function ShippingPage({ params }: ShippingProps) {
               <div className="min-w-0">
                 <h2 id="ship-dispatch" className={H2}>{t("dispatchTitle")}</h2>
                 <p className={P}>{t("dispatchBody")}</p>
+                <h3 className="m-0 mt-5 text-[15px] font-semibold tracking-[-.02em] text-slate-900 dark:text-white">{t("transitTitle")}</h3>
+                <table className="mt-3 w-full max-w-[520px] border-collapse text-left text-[14.5px]" data-shipping-transit>
+                  <thead>
+                    <tr className="border-b border-slate-900/[.12] text-[12px] font-semibold text-slate-500 dark:border-white/[.14] dark:text-slate-400">
+                      <th scope="col" className="py-2 pr-4 font-semibold">{t("transitCountry")}</th>
+                      <th scope="col" className="py-2 font-semibold">{t("transitDays")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transit.map((row) => (
+                      <tr key={row.country} className="border-b border-slate-900/[.07] dark:border-white/[.08]" data-transit={row.country}>
+                        <th scope="row" className="py-2.5 pr-4 font-medium text-slate-900 dark:text-white">{countryName(row.country, locale)}</th>
+                        <td className="py-2.5 font-semibold tabular-nums text-slate-900 dark:text-white">{transitRange(row)}</td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <th scope="row" className="py-2.5 pr-4 font-medium text-slate-900 dark:text-white">{t("transitOther")}</th>
+                      <td className="py-2.5 text-slate-600 dark:text-slate-300">{t("transitOtherDays")}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="m-0 mt-3 text-pretty text-[13.5px] leading-[1.6] text-slate-500 dark:text-slate-400" data-shipping-transit-note>{t("transitNote")}</p>
                 {inclusiveNames && <p className={P} data-shipping-carrier-rates>{t("dispatchCarrierRates", { products: inclusiveNames })}</p>}
                 <p className={P}>{t("dispatchOther", { fee: adrFee })}</p>
               </div>

@@ -122,6 +122,17 @@ export function trackContactClick(contactMethod: ContactMethod, location: string
   metaTrack("Contact", { contact_method: contactMethod, location });
 }
 
+/**
+ * A shipping quote request that reached us (components/ShippingQuoteButton):
+ * GA4 `b2b_quote_request` and the Ads contact action, always value 0. What
+ * leaves the browser is up to Consent Mode, like every other event here. No
+ * contact detail or postal code is sent.
+ */
+export function trackShippingQuote({ location, country, quantity, skus }: { location: string; country: string; quantity: number; skus: string[] }): void {
+  sendGa4Event("b2b_quote_request", { location, country, quantity, item_id: skus.join(",") });
+  if (ADS_MICRO_SEND_TO.contactClick) sendAdsConversion(ADS_MICRO_SEND_TO.contactClick, { value: 0 });
+}
+
 export type ComplianceDocumentType = "sds" | "coa";
 
 /** GA4 `sds_download` for a Safety Data Sheet or Certificate of Analysis (+ the Ads action once set). */

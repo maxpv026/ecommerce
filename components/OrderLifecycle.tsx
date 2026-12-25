@@ -44,7 +44,8 @@ export default function OrderLifecycle({
   bankTransfer: boolean;
   createdAt: string;
   paidAt: string | null;
-  estimatedDelivery: string;
+  /** Null while no date can be named (proforma not paid yet). */
+  estimatedDelivery: string | null;
   tracking: OrderTrackingView;
 }) {
   const t = useTranslations("OrderDetail");
@@ -94,7 +95,7 @@ export default function OrderLifecycle({
       ? { key: "delivery", title: pickup ? t("stepCollected") : t("stepDelivered"), detail: delivered?.timestamp ? day(delivered.timestamp) : null, state: "done" }
       : pickup
         ? { key: "delivery", title: t("stepCollection"), detail: isDispatched ? t("pickupAwaiting") : null, state: isDispatched ? "current" : "upcoming" }
-        : { key: "delivery", title: t("stepEstimatedDelivery"), detail: day(estimatedDelivery), state: isDispatched ? "current" : "upcoming" },
+        : { key: "delivery", title: t("stepEstimatedDelivery"), detail: estimatedDelivery ? day(estimatedDelivery) : "—", state: isDispatched ? "current" : "upcoming" },
   ];
 
   return (

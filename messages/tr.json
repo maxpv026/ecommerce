@@ -678,11 +678,11 @@
     "bankPill": "IBAN'a (EUR) banka havalesi · {bank} · fatura PDF'si anında düzenlenir",
     "sectionItems": "Sipariş kalemleri (sizin için ayrılmıştır)",
     "bankTransferShort": "Banka havalesi (IBAN)",
-    "confirmCta": "Onayla ve ödeme bilgilerini al",
     "payTitle": "Siparişiniz için ödeme bilgileri",
     "statusReserved": "Tüpler ayrıldı",
     "statusPaid": "Ödendi",
     "payMeta": "Sipariş #{number} · ödeme geldiğinde sevk edilir (beklenen teslimat: {date})",
+    "payMetaProforma": "Sipariş #{number} · ödemeden sonra 1 iş günü içinde gönderilir",
     "actionInvoice": "Faturayı indir (PDF)",
     "actionCopyAll": "Tüm ödeme bilgilerini kopyala",
     "copiedAll": "Bilgiler kopyalandı!",
@@ -729,7 +729,7 @@
     "signInLink": "Bilgilerinizi otomatik doldurmak için giriş yapın",
     "fgasPendingTitle": "Sipariş ayrıldı — F-Gaz kontrolü bekleniyor",
     "fgasNoPaymentYet": "Lütfen henüz ödeme yapmayın — fatura sertifika kontrolünden sonra gelir.",
-    "reserveCta": "Siparişi ayır"
+    "proformaCta": "Proforma fatura isteyin"
   },
   "Admin": {
     "eyebrow": "YÖNETİCİ",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "GBF ve CoA talep üzerine",
     "specCas": "CAS numarası",
     "specUn": "UN numarası",
-    "specRegulation": "AB F-Gaz Yönetmeliği"
+    "specRegulation": "AB F-Gaz Yönetmeliği",
+    "onRequestShort": "Talep üzerine"
   },
   "HomeMobile": {
     "notificationsAria": "Bildirimler",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Her siparişle birlikte PDF fatura, SEPA banka havalesi, her üründe güncel stok bilgisi ve fiyat endeksleri ile gaz karşılaştırmaları sunan bir piyasa merkezi.",
     "companyTitle": "Şirket bilgileri",
     "companyLegal": "Tüzel kişi",
-    "companyVat": "KDV No {vat}",
     "companyContact": "Siparişler ve sorular",
     "ctaTitle": "Katalogla başlayın",
     "ctaBody": "Soğutucu akışkanlara gaza ve ambalaj boyutuna göre göz atın ya da gazları ve fiyatları piyasa merkezinde karşılaştırın.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-Gaz sertifikası (AB 2024/573)",
     "pick": "F-Gaz belgesinin fotoğrafını çekin veya yükleyin (JPG, PNG, PDF)",
-    "methodUpload": "Şimdi fotoğraf veya PDF yükle",
     "methodWhatsapp": "Göndermeden önce WhatsApp’tan / yöneticiye göndereceğim",
     "whatsapp": "Yöneticiye WhatsApp ile gönder",
     "whatsappHint": "WhatsApp’ı sipariş bilgilerinizle açar — yalnızca fotoğrafı ekleyip Gönder’e dokunun."

@@ -44,7 +44,7 @@ export interface ComplianceReportData {
   generatedAt: string;
   periodLabel: string;
 
-  seller: { name: string; addressLines: string[]; vatId?: string; email?: string };
+  seller: { name: string; addressLines: string[]; uic?: string; vatId?: string; email?: string };
   buyer: {
     name: string | null;
     company: string | null;
@@ -194,7 +194,8 @@ export default function ComplianceReportPdf({
                 {l}
               </Text>
             ))}
-            {data.seller.vatId ? <Text style={s.sellerLine}>VAT {data.seller.vatId}</Text> : null}
+            {data.seller.uic ? <Text style={s.sellerLine}>UIC / EIK: {data.seller.uic}</Text> : null}
+            {data.seller.vatId ? <Text style={s.sellerLine}>VAT ID: {data.seller.vatId}</Text> : null}
             {data.seller.email ? <Text style={s.sellerLine}>{data.seller.email}</Text> : null}
           </View>
           <View>

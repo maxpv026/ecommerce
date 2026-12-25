@@ -678,11 +678,11 @@
     "bankPill": "银行转账至 IBAN (EUR) · {bank} · 发票 PDF 即时生成",
     "sectionItems": "订单行（为您保留）",
     "bankTransferShort": "银行转账（IBAN）",
-    "confirmCta": "确认并获取付款详情",
     "payTitle": "您的订单付款详情",
     "statusReserved": "钢瓶已保留",
     "statusPaid": "已付款",
     "payMeta": "订单 #{number} · 一旦付款到账即发货（预计交货：{date}）",
+    "payMetaProforma": "订单 #{number} · 付款后 1 个工作日内发货",
     "actionInvoice": "下载发票（PDF）",
     "actionCopyAll": "复制所有付款详情",
     "copiedAll": "详情已复制！",
@@ -729,7 +729,7 @@
     "signInLink": "登录以自动填写您的信息",
     "fgasPendingTitle": "订单已预留 — 等待 F-Gas 核查",
     "fgasNoPaymentYet": "请暂勿付款 — 证书核查后我们将发送发票。",
-    "reserveCta": "预留订单"
+    "proformaCta": "申请形式发票"
   },
   "Admin": {
     "eyebrow": "管理员",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "SDS 和 CoA 可按需提供",
     "specCas": "CAS 号",
     "specUn": "UN 编号",
-    "specRegulation": "欧盟含氟气体法规"
+    "specRegulation": "欧盟含氟气体法规",
+    "onRequestShort": "询价"
   },
   "HomeMobile": {
     "notificationsAria": "通知",
@@ -3283,7 +3284,6 @@
     "digitalBody": "每笔订单附 PDF 发票，支持 SEPA 银行转账，每件商品显示当前库存，另有提供价格指数和气体对比的市场中心。",
     "companyTitle": "公司信息",
     "companyLegal": "法律实体",
-    "companyVat": "增值税号 {vat}",
     "companyContact": "订单与咨询",
     "ctaTitle": "从产品目录开始",
     "ctaBody": "按气体和包装规格浏览制冷剂，或在市场中心比较气体和价格。",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-Gas 证书（欧盟 2024/573）",
     "pick": "拍照或上传 F-Gas 文件（JPG、PNG、PDF）",
-    "methodUpload": "立即上传照片或 PDF",
     "methodWhatsapp": "我将在发货前通过 WhatsApp / 发送给经理",
     "whatsapp": "通过 WhatsApp 发送给管理员",
     "whatsappHint": "将打开带有订单信息的 WhatsApp — 只需附上照片并点击发送。"

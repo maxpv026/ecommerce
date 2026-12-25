@@ -167,6 +167,36 @@ export async function quoteRequestCard(id: string): Promise<{ text: string; keyb
   return { text: lines.join("\n"), keyboard: kb };
 }
 
+// ── "Get exact ADR shipping quote" (3 fields) ──
+
+export interface ShippingQuoteLead {
+  reference: string;
+  goods: { sku: string; name: string; variant: string; qty: number }[];
+  country: string;
+  postalCode: string;
+  /** Exactly one of the two is filled. */
+  email: string;
+  phone: string;
+  locale: string | null;
+  source: string;
+  registered: boolean;
+}
+
+export function shippingQuoteCard(lead: ShippingQuoteLead): { text: string; keyboard: InlineKeyboard } {
+  const lines = [
+    `<b>[ADR SHIPPING QUOTE]</b> 🚚 Запит вартості доставки <b>${esc(lead.reference)}</b>`,
+    "Порахуйте доставку ADR і надішліть відповідь клієнту (на сайті обіцяно 1–2 робочі години).",
+    "",
+    ...lead.goods.map((g) => ` • ${esc(g.name)} — ${esc(g.variant)} (<code>${esc(g.sku)}</code>) × <b>${g.qty}</b>`),
+    "",
+    `${flagEmoji(lead.country)} Доставка: ${esc(lead.country)}, індекс <code>${esc(lead.postalCode)}</code>`,
+    lead.email ? `✉️ ${esc(lead.email)}` : `📞 ${esc(lead.phone)}`,
+    `👤 ${lead.registered ? "зареєстрований клієнт" : "гість"}${lead.locale ? ` · мова ${esc(lead.locale)}` : ""} · ${esc(lead.source)}`,
+  ];
+  const digits = lead.phone.replace(/\D/g, "");
+  return { text: lines.join("\n"), keyboard: digits.length >= 8 ? [[{ text: "💬 WhatsApp", url: `https://wa.me/${digits}` }]] : [] };
+}
+
 /** Ship with this carrier: the preset's method decides the next stage. */
 export function shipTarget(code: ShipCode) {
   const carrier = SHIP_CODES[code];

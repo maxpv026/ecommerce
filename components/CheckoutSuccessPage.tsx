@@ -116,7 +116,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
     `${t("payBank")}: ${bank.bank}, ${bank.bankAddress}`,
     `${t("payAmount")}: ${amountPlain} EUR`,
     `${t("payReference")}: ${order.orderNumber}`,
-    `${t("payVatNumber")}: ${bank.registrationNumber}`,
+    `UIC / EIK: ${bank.registrationNumber}`,
   ].join("\n");
 
   const report = () =>
@@ -151,7 +151,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 {order.paid ? t("statusPaid") : t("statusReserved")}
               </span>
-              <span data-order-number>{t("payMeta", { number: order.orderNumber, date: day(order.estimatedDelivery) })}</span>
+              <span data-order-number>{b.deliverySeparate ? t("payMetaProforma", { number: order.orderNumber }) : t("payMeta", { number: order.orderNumber, date: day(order.estimatedDelivery) })}</span>
             </p>
             {/* Some of it wasn't on the shelf: the estimate above assumes stock, so say who confirms the real date. */}
             {order.items.some((i) => i.backorderQty > 0) && (
@@ -295,7 +295,7 @@ export default function CheckoutSuccessPage({ order, bank, qr, guest = false, bu
                   </dd>
                 </div>
                 <div className="py-3" data-bank-row="registration">
-                  <dt className={LABEL}>{t("payVatNumber")}</dt>
+                  <dt className={LABEL}>UIC / EIK</dt>
                   <dd className="m-0 mt-1 text-[13.5px]">
                     <span className={`font-semibold ${MONO}`}>{bank.registrationNumber}</span>
                     <span className="block text-[12.5px] text-slate-500 dark:text-ink-muted">{bank.beneficiaryAddress}</span>

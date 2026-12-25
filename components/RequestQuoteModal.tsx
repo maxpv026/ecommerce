@@ -12,6 +12,7 @@ import { keepUnits } from "@/lib/keepUnits";
 import { ADS_SEND_TO, sendAdsConversion } from "@/lib/adsConversions";
 import { trackEvent } from "@/lib/analytics";
 import { sizeLabel } from "@/lib/productFamily";
+import Select from "./ui/Select";
 
 /**
  * The B2B quote request for a product that isn't on the shelf ("Available
@@ -237,6 +238,8 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${ids}-title`}
+        // Contact details are typed and echoed here: Clarity must never record them.
+        data-clarity-mask="true"
         data-quote-modal={product.sku}
         onClick={(e) => e.stopPropagation()}
         className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-white px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-5 shadow-[0_-20px_60px_-30px_rgba(2,4,10,.6)] focus:outline-none md:max-h-[calc(100dvh-32px)] md:w-[540px] md:rounded-[24px] md:p-7 md:shadow-[0_40px_120px_-30px_rgba(4,10,25,.75)] dark:bg-[#141518]"
@@ -349,7 +352,7 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
                 <label htmlFor={`${ids}-country`} className={label}>
                   {t("country")}
                 </label>
-                <select id={`${ids}-country`} name="country" autoComplete="country" required value={contact.country} onChange={set("country")} aria-invalid={invalid.includes("country")} className={`${field} ${fieldTone("country")} pr-8`} data-quote-field="country">
+                <Select id={`${ids}-country`} name="country" autoComplete="country" required value={contact.country} onChange={set("country")} aria-invalid={invalid.includes("country")} className={`${field} ${fieldTone("country")}`} data-quote-field="country">
                   <option value="" disabled>
                     {t("countryPlaceholder")}
                   </option>
@@ -358,7 +361,7 @@ function QuoteDialog({ product, initialQty, onClose }: { product: QuoteRequestPr
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label htmlFor={`${ids}-vat`} className={label}>

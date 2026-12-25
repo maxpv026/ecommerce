@@ -1,9 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isMobileNavVisible } from "./MobileAppShell";
 import { CONTACT_EMAILS, DEVELOPER } from "@/lib/brand";
+import { COMPANY, UIC_LINE, VAT_LINE, registeredOffice } from "@/lib/companyEntity";
 import { openConsentSettings } from "@/lib/consent";
 
 /**
@@ -70,10 +71,10 @@ const BADGES = ["badgeFgas", "badgeAdr", "badgePurity"] as const;
  * the 4.5:1 AA floor for text this size.
  */
 const LINK_CLASSES =
-  "text-[13.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:flex max-md:min-h-10 max-md:items-center max-md:py-1.5 dark:text-slate-400 dark:hover:text-cyan-400";
+  "text-[13.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:flex max-md:min-h-11 max-md:items-center max-md:py-1.5 dark:text-slate-400 dark:hover:text-cyan-400";
 
 const SMALL_LINK_CLASSES =
-  "text-[12.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-400 dark:hover:text-cyan-400";
+  "text-[12.5px] text-slate-500 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-11 max-md:items-center dark:text-slate-400 dark:hover:text-cyan-400";
 
 /** The legal pages under both footers. */
 const LEGAL_LINKS = [
@@ -83,6 +84,17 @@ const LEGAL_LINKS = [
 ] as const;
 
 const HEADING_CLASSES = "mb-4 max-md:mb-1.5 text-[12.5px] font-semibold tracking-[-.01em] text-slate-900 dark:text-white";
+
+/** Who runs the shop — register data (lib/companyEntity), under both footers. */
+function CompanyLine({ className }: { className: string }) {
+  const locale = useLocale();
+  return (
+    <p className={`m-0 text-pretty text-[12px] leading-[1.6] text-slate-500 dark:text-slate-400 ${className}`} data-footer-company>
+      <span className="font-medium text-slate-600 dark:text-slate-300">{COMPANY.name}</span> · {registeredOffice(locale)} ·{" "}
+      <span className="whitespace-nowrap">{UIC_LINE}</span> · <span className="whitespace-nowrap">{VAT_LINE}</span>
+    </p>
+  );
+}
 
 export default function Footer() {
   const t = useTranslations("Footer");
@@ -105,6 +117,7 @@ export default function Footer() {
           <button type="button" onClick={openConsentSettings} data-footer-cookies className={SMALL_LINK_CLASSES}>
             {t("cookieSettings")}
           </button>
+          <CompanyLine className="basis-full" />
         </div>
       </footer>
     );
@@ -126,7 +139,7 @@ export default function Footer() {
         data-footer-grid
       >
         <div className="col-span-2 md:col-span-3 lg:col-span-1" data-footer-brand>
-          <Link href="/" className="mb-4 inline-flex min-h-10 items-center gap-[9px] md:min-h-0">
+          <Link href="/" className="mb-4 inline-flex min-h-11 items-center gap-[9px] md:min-h-0">
             <span className="block h-3.5 w-3.5 rounded-full border-[3.5px] border-slate-900 dark:border-slate-50" />
             <span className="text-[17px] font-semibold tracking-[-.035em] text-slate-900 dark:text-white">My Energy</span>
           </Link>
@@ -146,7 +159,7 @@ export default function Footer() {
               <a
                 key={email}
                 href={`mailto:${email}`}
-                className="text-[13.5px] font-medium text-slate-700 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-200 dark:hover:text-cyan-400"
+                className="text-[13.5px] font-medium text-slate-700 transition-colors hover:text-cyan-700 max-md:inline-flex max-md:min-h-11 max-md:items-center dark:text-slate-200 dark:hover:text-cyan-400"
                 data-footer-email
               >
                 {email}
@@ -171,7 +184,8 @@ export default function Footer() {
       </div>
 
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="mt-12 flex flex-col items-start gap-3 border-t border-slate-200 pb-8 pt-[22px] md:mt-13 md:flex-row md:items-center md:justify-between dark:border-white/10">
+        <CompanyLine className="mt-12 border-t border-slate-200 pt-[22px] md:mt-13 dark:border-white/10" />
+        <div className="mt-3 flex flex-col items-start gap-3 pb-8 md:flex-row md:items-center md:justify-between">
           <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{t("copyright")}</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 max-md:gap-y-0">
             <Link href="/about" data-footer-link="/about" className={SMALL_LINK_CLASSES}>
@@ -191,7 +205,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               // Understated by size and place, not by colour: slate-400 would fall to 2.5:1 on the light footer.
-              className="text-[12px] text-slate-500 transition-colors hover:text-slate-700 max-md:inline-flex max-md:min-h-10 max-md:items-center dark:text-slate-400 dark:hover:text-slate-200"
+              className="text-[12px] text-slate-500 transition-colors hover:text-slate-700 max-md:inline-flex max-md:min-h-11 max-md:items-center dark:text-slate-400 dark:hover:text-slate-200"
               data-footer-dev
             >
               {t("devCredit", { name: DEVELOPER.name })}

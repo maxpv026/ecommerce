@@ -4,6 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import AppChrome from "@/components/AppChrome";
 import { legalEntity } from "@/lib/legalEntity";
+import { UIC_LINE, VAT_LINE } from "@/lib/companyEntity";
 import { GA4_ID } from "@/lib/analytics";
 import { ADS_TAG_ID } from "@/lib/adsConversions";
 import { CLARITY_ID } from "@/lib/consentTags";
@@ -69,7 +70,7 @@ export default async function PrivacyPage({ params }: PrivacyProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("PrivacyPage");
-  const entity = legalEntity();
+  const entity = legalEntity(locale);
   const email = entity.emails[0];
   const tagIds = [
     GA4_ID ? `Google Analytics 4: ${GA4_ID}` : null,
@@ -118,8 +119,7 @@ export default async function PrivacyPage({ params }: PrivacyProps) {
             <strong className="font-semibold">{entity.name}</strong>
             <span className="block">{entity.registeredAddress}</span>
             <span className="block tabular-nums">
-              {t("registrationLabel")}: {entity.registrationNumber}
-              {entity.vatId ? ` · ${t("vatLabel")}: ${entity.vatId}` : ""}
+              {UIC_LINE} · {VAT_LINE}
             </span>
             <span className="block">
               {entity.emails.map((e, i) => (

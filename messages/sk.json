@@ -678,11 +678,11 @@
     "bankPill": "Bankový prevod na IBAN (EUR) · {bank} · faktúra PDF vydaná okamžite",
     "sectionItems": "Položky objednávky (rezervované pre vás)",
     "bankTransferShort": "Bankový prevod (IBAN)",
-    "confirmCta": "Potvrdiť a získať platobné údaje",
     "payTitle": "Platobné údaje pre vašu objednávku",
     "statusReserved": "Fľaše rezervované",
     "statusPaid": "Zaplatené",
     "payMeta": "Objednávka #{number} · odosiela sa po prijatí platby (očakávané doručenie: {date})",
+    "payMetaProforma": "Objednávka #{number} · odošleme do 1 pracovného dňa po prijatí platby",
     "actionInvoice": "Stiahnuť faktúru (PDF)",
     "actionCopyAll": "Kopírovať všetky platobné údaje",
     "copiedAll": "Údaje skopírované!",
@@ -729,7 +729,7 @@
     "signInLink": "Prihláste sa a údaje sa vyplnia automaticky",
     "fgasPendingTitle": "Objednávka zarezervovaná — čaká na overenie F-Gas",
     "fgasNoPaymentYet": "Zatiaľ prosím neplaťte — faktúra príde po overení certifikátu.",
-    "reserveCta": "Rezervovať objednávku"
+    "proformaCta": "Vyžiadať proforma faktúru"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "Karta bezpečnostných údajov a CoA na vyžiadanie",
     "specCas": "Číslo CAS",
     "specUn": "Číslo UN",
-    "specRegulation": "Nariadenie EÚ o F-plynoch"
+    "specRegulation": "Nariadenie EÚ o F-plynoch",
+    "onRequestShort": "Na vyžiadanie"
   },
   "HomeMobile": {
     "notificationsAria": "Oznámenia",
@@ -3365,7 +3366,6 @@
     "digitalBody": "Faktúra vo formáte PDF ku každej objednávke, bankový prevod SEPA, aktuálny stav zásob pri každom produkte a trhový hub s cenovými indexmi a porovnaním plynov.",
     "companyTitle": "Údaje o spoločnosti",
     "companyLegal": "Právnická osoba",
-    "companyVat": "IČ DPH {vat}",
     "companyContact": "Objednávky a otázky",
     "ctaTitle": "Začnite katalógom",
     "ctaBody": "Prezerajte chladivá podľa plynu a veľkosti balenia alebo porovnajte plyny a ceny v trhovom hube.",
@@ -3511,7 +3511,6 @@
   "FgasProof": {
     "title": "Certifikát F-Gas (EÚ 2024/573)",
     "pick": "Odfotiť alebo nahrať dokument F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Nahrať fotku alebo PDF teraz",
     "methodWhatsapp": "Pošlem ho cez WhatsApp / manažérovi pred odoslaním",
     "whatsapp": "Odoslať administrátorovi cez WhatsApp",
     "whatsappHint": "Otvorí WhatsApp s údajmi objednávky — stačí priložiť fotku a ťuknúť na Odoslať."

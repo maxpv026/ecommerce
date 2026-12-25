@@ -11,7 +11,7 @@ import type { GasMark } from "./gasMarks";
  * it is supplied:
  *
  *   - Supplier identity (REACH Annex II §1.3). Taken from the same
- *     INVOICE_SELLER_* environment the invoices use, so the legal entity on
+ *     lib/seller block the invoices use, so the legal entity on
  *     the SDS can never disagree with the one on the invoice.
  *   - Emergency telephone (§1.4). SDS_EMERGENCY_PHONE. An emergency number
  *     on a flammable-gas SDS that nobody answers is worse than none.
@@ -86,6 +86,7 @@ export interface SdsProductInput {
 export interface SdsSupplierInput {
   name: string;
   addressLines: string[];
+  uic?: string;
   vatId?: string;
   email?: string;
   emergencyPhone: string | null;
@@ -538,7 +539,8 @@ export function buildSheet(
               kind: "fields",
               rows: [
                 { label: "Company", value: supplier.name },
-                need("Address", address, "Supplier registered address (INVOICE_SELLER_ADDRESS)"),
+                need("Address", address, "Supplier registered address (lib/companyEntity)"),
+                ...(supplier.uic ? [{ label: "UIC / EIK", value: supplier.uic }] : []),
                 ...(supplier.vatId ? [{ label: "VAT ID", value: supplier.vatId }] : []),
                 ...(supplier.email ? [{ label: "E-mail (competent person)", value: supplier.email }] : []),
               ],

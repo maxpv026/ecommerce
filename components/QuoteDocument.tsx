@@ -13,6 +13,7 @@ import type { QuoteView } from "@/lib/quotes";
 export interface QuoteSeller {
   name: string;
   addressLines: string[];
+  uic?: string;
   vatId?: string;
   email?: string;
 }
@@ -146,7 +147,8 @@ export default function QuoteDocument({ quote, seller }: { quote: QuoteView; sel
                 {seller.addressLines.map((line) => (
                   <div key={line}>{line}</div>
                 ))}
-                {seller.vatId && <div>{t("vatId", { id: seller.vatId })}</div>}
+                {seller.uic && <div>UIC / EIK: {seller.uic}</div>}
+                {seller.vatId && <div>VAT ID: {seller.vatId}</div>}
                 {seller.email && <div>{seller.email}</div>}
               </div>
             </div>

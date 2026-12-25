@@ -1,3 +1,5 @@
+import { COMPANY, registeredOffice } from "@/lib/companyEntity";
+
 /**
  * Where a B2B wire transfer is sent, and who it is sent to.
  *
@@ -5,8 +7,8 @@
  * the repo rather than in the environment, and the page resolves it on the
  * server and passes it down as props.
  *
- * Each field can still be overridden per deployment. If the account ever
- * changes, prefer setting the environment variable over editing this file:
+ * The beneficiary is the company itself (lib/companyEntity, register data).
+ * The account can still be overridden per deployment. If it ever changes, prefer setting the environment variable over editing this file:
  * a payment destination is exactly the kind of value worth being able to
  * change (and review) without a code deploy.
  */
@@ -14,7 +16,7 @@
 export interface BankTransferDetails {
   /** Legal entity receiving the funds. */
   beneficiary: string;
-  /** Company registration / VAT number. */
+  /** Commercial Register number (UIC / EIK), without the VAT prefix. */
   registrationNumber: string;
   /** Registered address of the beneficiary. */
   beneficiaryAddress: string;
@@ -31,10 +33,9 @@ export interface BankTransferDetails {
 
 export function bankTransferDetails(): BankTransferDetails {
   return {
-    beneficiary: process.env.BANK_BENEFICIARY?.trim() || "My Energy House LTD",
-    registrationNumber: process.env.BANK_REGISTRATION_NUMBER?.trim() || "202561920",
-    beneficiaryAddress:
-      process.env.BANK_BENEFICIARY_ADDRESS?.trim() || "Sofia, G. S. Rakovski St. 18, Bulgaria",
+    beneficiary: COMPANY.name,
+    registrationNumber: COMPANY.uic,
+    beneficiaryAddress: registeredOffice(),
     contactEmail: process.env.BANK_CONTACT_EMAIL?.trim() || "business@energyhouse.cc",
 
     bank: process.env.BANK_NAME?.trim() || "UniCredit Bulbank",

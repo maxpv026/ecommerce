@@ -678,11 +678,11 @@
     "bankPill": "Virement bancaire vers IBAN (EUR) · {bank} · PDF de facture émis instantanément",
     "sectionItems": "Lignes de commande (réservées pour vous)",
     "bankTransferShort": "Virement bancaire (IBAN)",
-    "confirmCta": "Confirmer et obtenir les détails de paiement",
     "payTitle": "Détails de paiement pour votre commande",
     "statusReserved": "Bouteilles réservées",
     "statusPaid": "Payé",
     "payMeta": "Commande #{number} · expédie une fois le paiement reçu (livraison prévue : {date})",
+    "payMetaProforma": "Commande #{number} · expédiée sous 1 jour ouvré après le paiement",
     "actionInvoice": "Télécharger la facture (PDF)",
     "actionCopyAll": "Copier tous les détails de paiement",
     "copiedAll": "Détails copiés !",
@@ -729,7 +729,7 @@
     "signInLink": "Connectez-vous pour remplir vos informations automatiquement",
     "fgasPendingTitle": "Commande réservée — vérification F-Gas en attente",
     "fgasNoPaymentYet": "Merci de ne pas payer pour l’instant — la facture suit la vérification du certificat.",
-    "reserveCta": "Réserver la commande"
+    "proformaCta": "Demander une facture proforma"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "FDS et CoA sur demande",
     "specCas": "Numéro CAS",
     "specUn": "Numéro ONU",
-    "specRegulation": "Règlement UE sur les gaz fluorés"
+    "specRegulation": "Règlement UE sur les gaz fluorés",
+    "onRequestShort": "Sur demande"
   },
   "HomeMobile": {
     "notificationsAria": "Notifications",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Une facture PDF avec chaque commande, le virement bancaire SEPA, le stock à jour sur chaque produit et un hub marché avec indices de prix et comparatifs de gaz.",
     "companyTitle": "Informations sur la société",
     "companyLegal": "Entité juridique",
-    "companyVat": "TVA {vat}",
     "companyContact": "Commandes et questions",
     "ctaTitle": "Commencez par le catalogue",
     "ctaBody": "Parcourez les fluides frigorigènes par gaz et par conditionnement, ou comparez gaz et prix dans le hub marché.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "Certificat F-Gas (UE 2024/573)",
     "pick": "Photographier ou téléverser le document F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Téléverser une photo ou un PDF maintenant",
     "methodWhatsapp": "Je l’envoie par WhatsApp / au responsable avant l’expédition",
     "whatsapp": "Envoyer à l’administrateur via WhatsApp",
     "whatsappHint": "Ouvre WhatsApp avec les détails de votre commande — joignez simplement la photo et appuyez sur Envoyer."

@@ -678,11 +678,11 @@
     "bankPill": "Transfer bancar la IBAN (EUR) · {bank} · factură PDF emisă instantaneu",
     "sectionItems": "Linii de comandă (rezervate pentru dvs.)",
     "bankTransferShort": "Transfer bancar (IBAN)",
-    "confirmCta": "Confirmați și obțineți detalii de plată",
     "payTitle": "Detalii de plată pentru comanda dvs.",
     "statusReserved": "Butelii rezervate",
     "statusPaid": "Plătit",
     "payMeta": "Comanda #{number} · se expediază odată ce plata ajunge (livrare estimată: {date})",
+    "payMetaProforma": "Comanda #{number} · expediată în 1 zi lucrătoare de la plată",
     "actionInvoice": "Descărcați factura (PDF)",
     "actionCopyAll": "Copiați toate detaliile de plată",
     "copiedAll": "Detalii copiate!",
@@ -729,7 +729,7 @@
     "signInLink": "Autentificați-vă pentru completarea automată a datelor",
     "fgasPendingTitle": "Comandă rezervată — în așteptarea verificării F-Gas",
     "fgasNoPaymentYet": "Vă rugăm să nu plătiți încă — factura urmează după verificarea certificatului.",
-    "reserveCta": "Rezervă comanda"
+    "proformaCta": "Solicită factura proformă"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "FDS și CoA la cerere",
     "specCas": "Număr CAS",
     "specUn": "Număr ONU",
-    "specRegulation": "Regulamentul UE privind gazele fluorurate"
+    "specRegulation": "Regulamentul UE privind gazele fluorurate",
+    "onRequestShort": "La cerere"
   },
   "HomeMobile": {
     "notificationsAria": "Notificări",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Factură PDF la fiecare comandă, transfer bancar SEPA, stocul actual pentru fiecare produs și un hub de piață cu indici de preț și comparații între gaze.",
     "companyTitle": "Datele companiei",
     "companyLegal": "Entitate juridică",
-    "companyVat": "Cod TVA {vat}",
     "companyContact": "Comenzi și întrebări",
     "ctaTitle": "Începeți cu catalogul",
     "ctaBody": "Răsfoiți agenții frigorifici după gaz și mărimea ambalajului sau comparați gazele și prețurile în hubul de piață.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "Certificat F-Gas (UE 2024/573)",
     "pick": "Fotografiați sau încărcați documentul F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Încărcați acum o fotografie sau un PDF",
     "methodWhatsapp": "Îl trimit pe WhatsApp / managerului înainte de expediere",
     "whatsapp": "Trimite administratorului pe WhatsApp",
     "whatsappHint": "Deschide WhatsApp cu datele comenzii — atașați doar fotografia și apăsați Trimite."

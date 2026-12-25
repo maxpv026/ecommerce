@@ -43,6 +43,7 @@ export const SERVER_ONLY_NAMESPACES = [
   "AboutPage", // app/[locale]/about is a server component
   "LegalNotice", // app/[locale]/legal/impressum (server)
   "ShippingPage", // app/[locale]/shipping (server)
+  "TermsPage", // app/[locale]/legal/terms (server)
   "PrivacyPage", // app/[locale]/legal/privacy (server)
 ] as const;
 
@@ -64,6 +65,7 @@ export const ROUTE_SCOPED_NAMESPACES = [
   "Compliance", //      profile/compliance
   "ProductDetail", //   products/[id]
   "Pdp", //             products/[id]
+  "ShippingQuote", //   products/[id], cart, checkout
   "MarketHub", //       hub, categories, compliance/sds (oil / EU labels)
   "CategoryExplorer", // categories
   "Admin", //           admin

@@ -678,11 +678,11 @@
     "bankPill": "Pangaülekanne IBAN (EUR) · {bank} · arve PDF vormingus väljastatakse kohe",
     "sectionItems": "Tellimuse read (reserveeritud teile)",
     "bankTransferShort": "Pangaülekanne (IBAN)",
-    "confirmCta": "Kinnitage ja saage makseandmed",
     "payTitle": "Makseandmed teie tellimuse jaoks",
     "statusReserved": "Balloonid reserveeritud",
     "statusPaid": "Makstud",
     "payMeta": "Tellimus #{number} · saadetakse, kui makse laekub (oodatav kohaletoimetamine: {date})",
+    "payMetaProforma": "Tellimus #{number} · saadame 1 tööpäeva jooksul pärast makset",
     "actionInvoice": "Laadige alla arve (PDF)",
     "actionCopyAll": "Kopeeri kõik makseandmed",
     "copiedAll": "Andmed kopeeritud!",
@@ -729,7 +729,7 @@
     "signInLink": "Logi sisse, et andmed täidetaks automaatselt",
     "fgasPendingTitle": "Tellimus broneeritud — ootab F-gaasi kontrolli",
     "fgasNoPaymentYet": "Palun ära veel maksa — arve tuleb pärast sertifikaadi kontrolli.",
-    "reserveCta": "Broneeri tellimus"
+    "proformaCta": "Küsi proforma-arvet"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "Ohutuskaart ja CoA nõudmisel",
     "specCas": "CAS-number",
     "specUn": "ÜRO number",
-    "specRegulation": "EL-i F-gaaside määrus"
+    "specRegulation": "EL-i F-gaaside määrus",
+    "onRequestShort": "Päringul"
   },
   "HomeMobile": {
     "notificationsAria": "Teavitused",
@@ -3283,7 +3284,6 @@
     "digitalBody": "PDF-arve iga tellimusega, SEPA pangaülekanne, ajakohane laoseis iga toote juures ning turukeskus hinnaindeksite ja gaaside võrdlustega.",
     "companyTitle": "Ettevõtte andmed",
     "companyLegal": "Juriidiline isik",
-    "companyVat": "KMKR {vat}",
     "companyContact": "Tellimused ja küsimused",
     "ctaTitle": "Alustage kataloogist",
     "ctaBody": "Sirvige külmaaineid gaasi ja pakendi suuruse järgi või võrrelge gaase ja hindu turukeskuses.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-gaasi sertifikaat (EL 2024/573)",
     "pick": "Pildista või laadi üles F-gaasi dokument (JPG, PNG, PDF)",
-    "methodUpload": "Laadi foto või PDF kohe üles",
     "methodWhatsapp": "Saadan selle WhatsAppis / juhile enne saatmist",
     "whatsapp": "Saada administraatorile WhatsAppis",
     "whatsappHint": "Avab WhatsAppi tellimuse andmetega — lisa lihtsalt foto ja vajuta Saada."

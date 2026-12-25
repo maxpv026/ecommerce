@@ -678,11 +678,11 @@
     "bankPill": "Bankoverschrijving naar IBAN (EUR) · {bank} · factuur PDF direct uitgegeven",
     "sectionItems": "Bestellijnen (gereserveerd voor jou)",
     "bankTransferShort": "Bankoverschrijving (IBAN)",
-    "confirmCta": "Bevestig en ontvang betalingsgegevens",
     "payTitle": "Betalingsgegevens voor uw bestelling",
     "statusReserved": "Cilinders gereserveerd",
     "statusPaid": "Betaald",
     "payMeta": "Bestelling #{number} · verzendt zodra de betaling binnenkomt (verwachte levering: {date})",
+    "payMetaProforma": "Bestelling #{number} · verzending binnen 1 werkdag na betaling",
     "actionInvoice": "Download factuur (PDF)",
     "actionCopyAll": "Kopieer alle betalingsgegevens",
     "copiedAll": "Gegevens gekopieerd!",
@@ -729,7 +729,7 @@
     "signInLink": "Log in om uw gegevens automatisch in te vullen",
     "fgasPendingTitle": "Bestelling gereserveerd — F-Gas-controle in behandeling",
     "fgasNoPaymentYet": "Betaal nog niet — de factuur volgt na de controle van het certificaat.",
-    "reserveCta": "Bestelling reserveren"
+    "proformaCta": "Proformafactuur aanvragen"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "VIB en CoA op aanvraag",
     "specCas": "CAS-nummer",
     "specUn": "UN-nummer",
-    "specRegulation": "EU F-gassenverordening"
+    "specRegulation": "EU F-gassenverordening",
+    "onRequestShort": "Op aanvraag"
   },
   "HomeMobile": {
     "notificationsAria": "Meldingen",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Een PDF-factuur bij elke bestelling, SEPA-overboeking, actuele voorraad bij elk product en een markthub met prijsindexen en gasvergelijkingen.",
     "companyTitle": "Bedrijfsgegevens",
     "companyLegal": "Rechtspersoon",
-    "companyVat": "btw {vat}",
     "companyContact": "Bestellingen en vragen",
     "ctaTitle": "Begin met de catalogus",
     "ctaBody": "Bekijk koudemiddelen per gas en verpakkingsgrootte, of vergelijk gassen en prijzen in de markthub.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-Gas-certificaat (EU 2024/573)",
     "pick": "Maak een foto of upload het F-Gas-document (JPG, PNG, PDF)",
-    "methodUpload": "Nu een foto of pdf uploaden",
     "methodWhatsapp": "Ik stuur het via WhatsApp / naar de manager vóór verzending",
     "whatsapp": "Naar beheerder sturen via WhatsApp",
     "whatsappHint": "Opent WhatsApp met uw bestelgegevens — voeg alleen de foto toe en tik op Verzenden."

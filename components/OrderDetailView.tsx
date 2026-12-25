@@ -165,6 +165,8 @@ export default function OrderDetailView({ order, bank }: OrderDetailViewProps) {
   const available = order.items.filter((item) => item.purchasable);
   const skipped = order.items.length - available.length;
   const awaitingPayment = order.paymentStatus === "PENDING";
+  // The freight comes on the proforma: no delivery date can be named before it is approved and paid.
+  const noDateYet = awaitingPayment && breakdown.deliverySeparate;
   // Desktop: the lifecycle bar covers progress, so the tracking card shows
   // only when it adds something — a live DHL log, our checkpoints, or the
   // carrier / vehicle / pickup details.
@@ -345,7 +347,7 @@ export default function OrderDetailView({ order, bank }: OrderDetailViewProps) {
             bankTransfer={bankTransfer}
             createdAt={order.createdAt}
             paidAt={order.paidAt}
-            estimatedDelivery={order.estimatedDelivery}
+            estimatedDelivery={noDateYet ? null : order.estimatedDelivery}
             tracking={order.tracking}
           />
         </div>
@@ -377,7 +379,7 @@ export default function OrderDetailView({ order, bank }: OrderDetailViewProps) {
               </div>
               <div>
                 <dt className="text-[10.5px] font-medium tracking-[.07em] text-slate-400 uppercase dark:text-slate-500">{tCheckout("etaLabel")}</dt>
-                <dd className="mt-1 text-[13.5px] font-semibold tracking-[-.015em]">{day(order.estimatedDelivery)}</dd>
+                <dd className="mt-1 text-[13.5px] font-semibold tracking-[-.015em]">{noDateYet ? "—" : day(order.estimatedDelivery)}</dd>
               </div>
             </dl>
           </div>
@@ -613,7 +615,7 @@ export default function OrderDetailView({ order, bank }: OrderDetailViewProps) {
           <div className="font-semibold">{bank.beneficiary}</div>
           <div>{bank.beneficiaryAddress}</div>
           <div>
-            {bank.registrationNumber} · {bank.contactEmail}
+            UIC / EIK: {bank.registrationNumber} · {bank.contactEmail}
           </div>
           <div className="mt-2 italic">{t("printNote")}</div>
         </div>

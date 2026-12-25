@@ -10,7 +10,7 @@
  *
  * Every answer is a fact the shop backs, chosen per product:
  *  • the deposit question only for sizes that carry one;
- *  • VAT: "sold without VAT" for tax-inclusive sizes (lib/cart), the
+ *  • VAT: 0% (reverse charge, valid EU VAT ID) for tax-inclusive sizes (lib/cart), the
  *    per-buyer treatment (lib/vat) for the rest;
  *  • F-Gas only for gases that need a certificate (lib/fgasSubstances);
  *  • dispatch: in stock vs on order (lib/waitlist);
@@ -18,7 +18,7 @@
  *    the batch CoA is always "on request" — no CoA file exists.
  *  • ADR delivery: at carrier rates and paid separately only for tax-inclusive
  *    sizes; other cart lines carry the flat ADR freight (lib/cart).
- * No dispatch time is promised: none is defined anywhere in the shop.
+ * Transit times are the estimates of lib/transit, for sizes on the shelf.
  */
 
 import { cylinderGasPrice } from "@/lib/pricing";
@@ -27,6 +27,7 @@ import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import { productDocument } from "@/lib/productDocuments";
 import { keepUnits } from "@/lib/keepUnits";
 import { ADR_SHIPPING_EUR } from "@/lib/cart";
+import { transitValues } from "@/lib/transit";
 import type { StoreProduct } from "@/lib/data";
 import type { NumberFormatOptions } from "next-intl";
 
@@ -125,7 +126,7 @@ export function pdpFaq(t: PdpTranslator, f: PdpFacts): PdpFaqItem[] {
     {
       id: "dispatch",
       q: t("faqDispatchQ"),
-      a: f.inStock ? t("faqDispatchAStock") : f.onOrder ? t("faqDispatchAOrder", { days: f.leadDays }) : t("faqDispatchA"),
+      a: f.inStock ? t("faqDispatchAStock", transitValues()) : f.onOrder ? t("faqDispatchAOrder", { days: f.leadDays }) : t("faqDispatchA", transitValues()),
     },
     { id: "docs", q: t("faqDocsQ"), a: f.sds ? t("faqDocsA", { name: f.name }) : t("faqDocsANoSds") },
   ];

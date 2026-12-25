@@ -677,11 +677,11 @@
     "bankPill": "Trasferiment bankarju għal IBAN (EUR) · {bank} · fattura PDF maħruġa immedjatament",
     "sectionItems": "Linji tal-ordni (riżervati għalik)",
     "bankTransferShort": "Trasferiment bankarju (IBAN)",
-    "confirmCta": "Ikkonferma u ġib id-dettalji tal-ħlas",
     "payTitle": "Id-dettalji tal-ħlas għall-ordni tiegħek",
     "statusReserved": "Ċilindri riżervati",
     "statusPaid": "Ħlas",
     "payMeta": "Ordni #{number} · jitwassal ladarba l-ħlas jasal (kunsinna mistenni: {date})",
+    "payMetaProforma": "Ordni #{number} · tintbagħat fi żmien ġurnata tax-xogħol wara l-ħlas",
     "actionInvoice": "Niżżel il-fattura (PDF)",
     "actionCopyAll": "Kopja kollha tad-dettalji tal-ħlas",
     "copiedAll": "Dettalji kopjati!",
@@ -724,7 +724,8 @@
     "qrHide": "Iċċekkja QR code",
     "backorderNote": "Fuq ordni: {items}. Dawn ma kinux fil-ħażna meta ordnajt — il-maniġer tiegħek se jikkonferma d-data tal-kunsinna.",
     "signInPrompt": "Diġà għandek kont?",
-    "signInLink": "Idħol biex jimtlew id-dettalji tiegħek awtomatikament"
+    "signInLink": "Idħol biex jimtlew id-dettalji tiegħek awtomatikament",
+    "proformaCta": "Itlob fattura proforma"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1054,7 +1055,8 @@
     "trustDocsOnRequest": "SDS u CoA fuq talba",
     "specCas": "Numru CAS",
     "specUn": "Numru UN",
-    "specRegulation": "Regolament tal-UE dwar il-gassijiet F"
+    "specRegulation": "Regolament tal-UE dwar il-gassijiet F",
+    "onRequestShort": "Fuq talba"
   },
   "HomeMobile": {
     "notificationsAria": "Notifiki",
@@ -3278,7 +3280,6 @@
     "digitalBody": "Fattura PDF ma' kull ordni, trasferiment bankarju SEPA, stokk kurrenti fuq kull prodott, u ċentru tas-suq b'indiċijiet tal-prezzijiet u paraguni bejn il-gassijiet.",
     "companyTitle": "Dettalji tal-kumpanija",
     "companyLegal": "Entità legali",
-    "companyVat": "VAT {vat}",
     "companyContact": "Ordnijiet u mistoqsijiet",
     "ctaTitle": "Ibda mill-katalgu",
     "ctaBody": "Ibbrawżja r-refriġeranti skont il-gass u d-daqs tal-pakkett, jew qabbel il-gassijiet u l-prezzijiet fiċ-ċentru tas-suq.",
@@ -3424,7 +3425,6 @@
   "FgasProof": {
     "title": "Ċertifikat F-Gas (UE 2024/573)",
     "pick": "Ħu ritratt jew tella’ d-dokument F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Tella’ ritratt jew PDF issa",
     "methodWhatsapp": "Nibagħtu permezz ta’ WhatsApp / lill-maniġer qabel il-kunsinna",
     "whatsapp": "Ibgħat lill-amministratur permezz ta’ WhatsApp"
   },

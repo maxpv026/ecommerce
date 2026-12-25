@@ -678,11 +678,11 @@
     "bankPill": "Transferência bancária para IBAN (EUR) · {bank} · fatura PDF emitida instantaneamente",
     "sectionItems": "Linhas de encomenda (reservadas para si)",
     "bankTransferShort": "Transferência bancária (IBAN)",
-    "confirmCta": "Confirmar e obter detalhes de pagamento",
     "payTitle": "Detalhes de pagamento para a sua encomenda",
     "statusReserved": "Cilindros reservados",
     "statusPaid": "Pago",
     "payMeta": "Encomenda #{number} · envia assim que o pagamento chegar (entrega prevista: {date})",
+    "payMetaProforma": "Encomenda #{number} · expedida no prazo de 1 dia útil após o pagamento",
     "actionInvoice": "Baixar fatura (PDF)",
     "actionCopyAll": "Copiar todos os detalhes de pagamento",
     "copiedAll": "Detalhes copiados!",
@@ -729,7 +729,7 @@
     "signInLink": "Inicie sessão para preencher os dados automaticamente",
     "fgasPendingTitle": "Encomenda reservada — a aguardar verificação F-Gas",
     "fgasNoPaymentYet": "Por favor, não pague ainda — a fatura segue após a verificação do certificado.",
-    "reserveCta": "Reservar encomenda"
+    "proformaCta": "Pedir fatura proforma"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "FDS e CoA a pedido",
     "specCas": "Número CAS",
     "specUn": "Número ONU",
-    "specRegulation": "Regulamento UE dos gases fluorados"
+    "specRegulation": "Regulamento UE dos gases fluorados",
+    "onRequestShort": "Sob consulta"
   },
   "HomeMobile": {
     "notificationsAria": "Notificações",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Uma fatura em PDF com cada encomenda, transferência bancária SEPA, stock atual em cada produto e um hub de mercado com índices de preços e comparações de gases.",
     "companyTitle": "Dados da empresa",
     "companyLegal": "Entidade jurídica",
-    "companyVat": "IVA {vat}",
     "companyContact": "Encomendas e questões",
     "ctaTitle": "Comece pelo catálogo",
     "ctaBody": "Explore os refrigerantes por gás e tamanho de embalagem, ou compare gases e preços no hub de mercado.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "Certificado F-Gas (UE 2024/573)",
     "pick": "Fotografe ou carregue o documento F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Carregar foto ou PDF agora",
     "methodWhatsapp": "Envio por WhatsApp / ao gestor antes do envio",
     "whatsapp": "Enviar ao administrador por WhatsApp",
     "whatsappHint": "Abre o WhatsApp com os dados da encomenda — basta anexar a foto e tocar em Enviar."

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -28,9 +28,15 @@ import {
   Truck,
   Wrench,
   X,
+  MessageCircle,
 } from "lucide-react";
 import Header from "./Header";
 import AuthModal from "./AuthModal";
+import ShippingQuoteButton from "./ShippingQuoteButton";
+import { linesText } from "@/lib/shippingQuote";
+import { adminWhatsAppLink, hasAdminWhatsApp } from "@/lib/whatsapp";
+import { countryName } from "@/lib/countries";
+import { useVisitorCountry } from "@/lib/hooks/useVisitorCountry";
 import MobileTopBar from "./MobileTopBar";
 import SmartOrderButton from "./smartOrder/SmartOrderButton";
 import { FgasVerifiedLine } from "./FgasGateAlert";
@@ -171,6 +177,20 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
   };
 
   const eur = (value: number) => format.number(value, { style: "currency", currency: "EUR" });
+
+  // "What does ADR shipping cost?" — by form (3 fields) or on WhatsApp, with
+  // the basket already filled in. Only lines still in the catalogue.
+  const tShip = useTranslations("ShippingQuote");
+  const locale = useLocale();
+  const visitorCountry = useVisitorCountry();
+  const freightLines = shownItems.flatMap((i) => {
+    const p = bySku.get(i.sku);
+    return p ? [{ sku: i.sku, qty: i.qty, label: p.pricedPerKg ? `${i.name} ${format.number(p.weightKg, { maximumFractionDigits: 2 })} kg` : i.name }] : [];
+  });
+  const waHref =
+    hasAdminWhatsApp() && freightLines.length > 0
+      ? adminWhatsAppLink(visitorCountry ? tShip("waMessage", { items: linesText(freightLines), country: countryName(visitorCountry, locale) }) : tShip("waMessageNoCountry", { items: linesText(freightLines) }))
+      : null;
 
   // ─── 1-click reorder ───
   // The replenishment email links to /cart?reorder=<sku>&qty=<n>. The line is
@@ -898,6 +918,33 @@ export default function CartPage({ products, fgas = null }: CartPageProps) {
                       <p className="m-0 mt-2 text-center text-[12px] leading-[1.45] text-emerald-800 dark:text-emerald-300" data-checkout-reassure>
                         {t("checkoutReassure")}
                       </p>
+                    )}
+
+                    {/* The freight before the order: three fields, or a chat. Inside
+                        [data-contact-location], so B2BClickTracker reports the wa.me click once. */}
+                    {deliverySeparate && (
+                      <ShippingQuoteButton
+                        lines={freightLines}
+                        source="cart"
+                        className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-blue-700/35 px-3 py-1.5 text-[13.5px] font-semibold leading-[1.25] text-blue-800 transition-colors hover:border-blue-700/60 hover:bg-blue-700/[.06] dark:border-blue-400/35 dark:text-blue-300 dark:hover:bg-blue-400/[.08]"
+                      >
+                        <Truck size={16} strokeWidth={2.2} className="flex-none" aria-hidden />
+                        {tShip("cta")}
+                      </ShippingQuoteButton>
+                    )}
+                    {waHref && (
+                      <div data-contact-location="cart" className="mt-2">
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-[#128C4B]/35 px-3 py-1.5 text-[13.5px] font-semibold leading-[1.25] text-[#0d7a3e] transition-colors hover:border-[#128C4B]/60 hover:bg-[#128C4B]/[.06] dark:border-emerald-400/30 dark:text-emerald-300 dark:hover:bg-emerald-400/[.08]"
+                          data-cart-whatsapp
+                        >
+                          <MessageCircle size={16} strokeWidth={2.2} className="flex-none" aria-hidden />
+                          {tShip("orWhatsapp")}
+                        </a>
+                      </div>
                     )}
 
                     {/* Secondary: the same basket as a formal 48-hour quote. A

@@ -678,11 +678,11 @@
     "bankPill": "Banko pervedimas į IBAN (EUR) · {bank} · sąskaita faktūra PDF formatu išduodama iškart",
     "sectionItems": "Užsakymo eilutės (rezervuota jums)",
     "bankTransferShort": "Banko pervedimas (IBAN)",
-    "confirmCta": "Patvirtinti ir gauti mokėjimo duomenis",
     "payTitle": "Mokėjimo duomenys jūsų užsakymui",
     "statusReserved": "Balionai rezervuoti",
     "statusPaid": "Apmokėta",
     "payMeta": "Užsakymas #{number} · išsiunčiamas, kai mokėjimas gaunamas (numatoma pristatymo data: {date})",
+    "payMetaProforma": "Užsakymas #{number} · išsiunčiame per 1 darbo dieną po apmokėjimo",
     "actionInvoice": "Atsisiųsti sąskaitą faktūrą (PDF)",
     "actionCopyAll": "Kopijuoti visus mokėjimo duomenis",
     "copiedAll": "Duomenys nukopijuoti!",
@@ -729,7 +729,7 @@
     "signInLink": "Prisijunkite, kad duomenys būtų užpildyti automatiškai",
     "fgasPendingTitle": "Užsakymas rezervuotas — laukia F dujų patikros",
     "fgasNoPaymentYet": "Prašome dar nemokėti — sąskaita bus atsiųsta patikrinus sertifikatą.",
-    "reserveCta": "Rezervuoti užsakymą"
+    "proformaCta": "Prašyti išankstinės sąskaitos"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "SDL ir CoA pagal užklausą",
     "specCas": "CAS numeris",
     "specUn": "JT numeris",
-    "specRegulation": "ES F dujų reglamentas"
+    "specRegulation": "ES F dujų reglamentas",
+    "onRequestShort": "Pagal užklausą"
   },
   "HomeMobile": {
     "notificationsAria": "Pranešimai",
@@ -3283,7 +3284,6 @@
     "digitalBody": "PDF sąskaita faktūra prie kiekvieno užsakymo, SEPA banko pavedimas, aktualūs likučiai prie kiekvieno produkto ir rinkos centras su kainų indeksais bei dujų palyginimais.",
     "companyTitle": "Įmonės rekvizitai",
     "companyLegal": "Juridinis asmuo",
-    "companyVat": "PVM kodas {vat}",
     "companyContact": "Užsakymai ir klausimai",
     "ctaTitle": "Pradėkite nuo katalogo",
     "ctaBody": "Naršykite šaltnešius pagal dujas ir pakuotės dydį arba palyginkite dujas ir kainas rinkos centre.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F dujų sertifikatas (ES 2024/573)",
     "pick": "Nufotografuokite arba įkelkite F dujų dokumentą (JPG, PNG, PDF)",
-    "methodUpload": "Įkelti nuotrauką ar PDF dabar",
     "methodWhatsapp": "Išsiųsiu per WhatsApp / vadybininkui prieš išsiuntimą",
     "whatsapp": "Siųsti administratoriui per WhatsApp",
     "whatsappHint": "Atidaro WhatsApp su užsakymo duomenimis — tik pridėkite nuotrauką ir bakstelėkite Siųsti."

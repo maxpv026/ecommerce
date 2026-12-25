@@ -13,7 +13,9 @@ import { LISTED } from "@/lib/productFamily";
 import { QUOTE_LEAD_TIME_DAYS, isPurchasable, isValidEmail, normalizeEmail } from "@/lib/waitlist";
 import { MAX_QUOTE_QTY, QUOTE_DELIVERY_COUNTRIES, type RequestQuoteResult } from "@/lib/quoteRequest";
 import { withinActionLimit } from "@/lib/actionRateLimit";
-import { alertQuoteRequest } from "@/lib/telegram/alerts";
+import { alertQuoteRequest, alertShippingQuote } from "@/lib/telegram/alerts";
+import { SHIPPING_QUOTE_SOURCES, isPostalCode, parseContact } from "@/lib/shippingQuote";
+import { emailShippingQuote } from "@/lib/shippingQuoteEmail";
 import { QUOTES_PER_HOUR, QUOTE_VALIDITY_HOURS, generateQuoteNumber } from "@/lib/quotes";
 import { requiresFgasCertificate } from "@/lib/fgasSubstances";
 import { getEffectiveFgasStatus } from "@/lib/fgas";
@@ -269,6 +271,104 @@ export async function requestQuote(input: unknown): Promise<RequestQuoteResult> 
     } catch (error) {
       if (isUniqueViolation(error) && attempt < 4) continue;
       console.error("[quotes] requestQuote failed:", error);
+      return { ok: false, code: "FAILED" };
+    }
+  }
+  return { ok: false, code: "FAILED" };
+}
+
+// ─── "Get exact ADR shipping quote": country + postal code, quantity, contact ───
+
+const ShippingQuoteInput = z.object({
+  items: z
+    .array(z.object({ sku: z.string().trim().min(1).max(64), qty: z.number().int().min(1).max(MAX_QUOTE_QTY) }))
+    .min(1)
+    .max(20),
+  country: z.enum(QUOTE_DELIVERY_COUNTRIES),
+  postalCode: z.string().trim().refine(isPostalCode),
+  contact: z.string().refine((v) => parseContact(v) !== null),
+  source: z.enum(SHIPPING_QUOTE_SOURCES),
+  locale: z.string().trim().max(8).optional(),
+  /** Honeypot, as in QuoteRequestInput. */
+  website: z.string().max(200).optional(),
+});
+
+/**
+ * A buyer asks what ADR shipping to their address costs, before ordering.
+ * No price is calculated or promised: the row and the alerts (Telegram and
+ * the owner's inbox) let the team answer with the carrier's figure.
+ *
+ * Stored as a QuoteRequest without a schema change: the first line is the
+ * row's product, and the postal code, the source and every line go into
+ * `comment`; the contact fills email or phone, the other stays empty.
+ */
+export async function requestShippingQuote(input: unknown): Promise<RequestQuoteResult> {
+  const parsed = ShippingQuoteInput.safeParse(input);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? "")))].filter(Boolean);
+    return { ok: false, code: "INVALID_INPUT", fields };
+  }
+  const data = parsed.data;
+  if (data.website) return { ok: true, reference: "RFQ-RECEIVED" };
+
+  if (!(await withinActionLimit("quote-request", QUOTE_REQUEST_RULE))) return { ok: false, code: "RATE_LIMITED" };
+
+  const { email, phone } = parseContact(data.contact)!;
+  const qtyBySku = new Map<string, number>();
+  for (const { sku, qty } of data.items) qtyBySku.set(sku, Math.min(MAX_QUOTE_QTY, (qtyBySku.get(sku) ?? 0) + qty));
+  const [session, products, recent] = await Promise.all([
+    auth(),
+    prisma.product.findMany({
+      where: { ...LISTED, sku: { in: [...qtyBySku.keys()] } },
+      select: { id: true, sku: true, name: true, weight: true, pricePerKg: true, weightKg: true, priceEstimated: true, leadTimeDays: true },
+    }),
+    prisma.quoteRequest.count({ where: { ...(email ? { email } : { phone }), createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } }),
+  ]);
+  // In the buyer's order; a size no longer sold is left out.
+  const lines = [...qtyBySku].flatMap(([sku, qty]) => {
+    const product = products.find((p) => p.sku === sku);
+    return product ? [{ product, qty }] : [];
+  });
+  const first = lines[0];
+  if (!first) return { ok: false, code: "PRODUCT_NOT_FOUND" };
+  if (recent >= QUOTE_REQUESTS_PER_EMAIL_HOUR) return { ok: false, code: "RATE_LIMITED" };
+
+  const postalCode = data.postalCode.toUpperCase();
+  const goods = lines.map((l) => ({ sku: l.product.sku, name: l.product.name, variant: l.product.weight, qty: l.qty }));
+  const priced = lines.every((l) => l.product.pricePerKg > 0);
+  const now = new Date();
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const row = await prisma.quoteRequest.create({
+        data: {
+          reference: generateQuoteNumber(now, "RFQ"),
+          userId: session?.user?.id ?? null,
+          productId: first.product.id,
+          sku: first.product.sku,
+          productName: first.product.name,
+          variant: first.product.weight,
+          quantity: first.qty,
+          pricePerKg: first.product.pricePerKg,
+          weightKg: first.product.weightKg,
+          priceEstimated: first.product.pricePerKg > 0 && first.product.priceEstimated,
+          estimatedTotal: priced ? roundMoney(lines.reduce((sum, l) => sum + cylinderGasPrice(l.product.pricePerKg, l.product.weightKg) * l.qty, 0)) : null,
+          leadTimeDays: first.product.leadTimeDays ?? QUOTE_LEAD_TIME_DAYS,
+          companyName: "—",
+          email,
+          phone,
+          country: data.country,
+          comment: `[ADR SHIPPING QUOTE] postal code ${postalCode} · from ${data.source} · ${goods.map((g) => `${g.qty}× ${g.name} ${g.variant} (${g.sku})`).join("; ")}`.slice(0, 1000),
+          locale: data.locale ?? null,
+        },
+        select: { reference: true },
+      });
+      const lead = { reference: row.reference, goods, country: data.country, postalCode, email, phone, locale: data.locale ?? null, source: data.source, registered: Boolean(session?.user?.id) };
+      after(() => Promise.allSettled([alertShippingQuote(lead), emailShippingQuote(lead)]).then(() => undefined));
+      return { ok: true, reference: row.reference };
+    } catch (error) {
+      if (isUniqueViolation(error) && attempt < 4) continue;
+      console.error("[quotes] requestShippingQuote failed:", error);
       return { ok: false, code: "FAILED" };
     }
   }

@@ -678,11 +678,11 @@
     "bankPill": "Banköverföring till IBAN (EUR) · {bank} · faktura PDF utfärdas omedelbart",
     "sectionItems": "Orderrader (reserverade för dig)",
     "bankTransferShort": "Banköverföring (IBAN)",
-    "confirmCta": "Bekräfta och få betalningsinformation",
     "payTitle": "Betalningsinformation för din beställning",
     "statusReserved": "Cylindrar reserverade",
     "statusPaid": "Betald",
     "payMeta": "Beställning #{number} · skickas när betalningen anländer (förväntad leverans: {date})",
+    "payMetaProforma": "Order #{number} · skickas inom 1 arbetsdag efter betalning",
     "actionInvoice": "Ladda ner faktura (PDF)",
     "actionCopyAll": "Kopiera alla betalningsuppgifter",
     "copiedAll": "Uppgifter kopierade!",
@@ -729,7 +729,7 @@
     "signInLink": "Logga in för att fylla i dina uppgifter automatiskt",
     "fgasPendingTitle": "Order reserverad — väntar på F-gaskontroll",
     "fgasNoPaymentYet": "Betala inte ännu — fakturan kommer efter certifikatkontrollen.",
-    "reserveCta": "Reservera order"
+    "proformaCta": "Begär proformafaktura"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "SDB och CoA på begäran",
     "specCas": "CAS-nummer",
     "specUn": "UN-nummer",
-    "specRegulation": "EU:s F-gasförordning"
+    "specRegulation": "EU:s F-gasförordning",
+    "onRequestShort": "På förfrågan"
   },
   "HomeMobile": {
     "notificationsAria": "Aviseringar",
@@ -3283,7 +3284,6 @@
     "digitalBody": "En PDF-faktura med varje order, SEPA-banköverföring, aktuellt lagersaldo på varje produkt och en marknadshubb med prisindex och gasjämförelser.",
     "companyTitle": "Företagsuppgifter",
     "companyLegal": "Juridisk person",
-    "companyVat": "Momsreg.nr {vat}",
     "companyContact": "Beställningar och frågor",
     "ctaTitle": "Börja med katalogen",
     "ctaBody": "Bläddra bland köldmedier efter gas och förpackningsstorlek, eller jämför gaser och priser i marknadshubben.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-gascertifikat (EU 2024/573)",
     "pick": "Fota eller ladda upp F-gasdokumentet (JPG, PNG, PDF)",
-    "methodUpload": "Ladda upp foto eller PDF nu",
     "methodWhatsapp": "Jag skickar det via WhatsApp / till chefen före leverans",
     "whatsapp": "Skicka till administratören via WhatsApp",
     "whatsappHint": "Öppnar WhatsApp med orderuppgifterna — bifoga bara fotot och tryck Skicka."

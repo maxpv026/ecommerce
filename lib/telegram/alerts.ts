@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { can, effectiveRole, type Permission } from "@/lib/rbac";
 import { botToken, esc, sendMessage, type InlineKeyboard } from "@/lib/telegram/api";
 import { allowlistedChats } from "@/lib/telegram/access";
-import { adminLink, fgasCard, orderCard, quoteRequestCard, returnCard } from "@/lib/telegram/cards";
+import { adminLink, fgasCard, orderCard, quoteRequestCard, returnCard, shippingQuoteCard, type ShippingQuoteLead } from "@/lib/telegram/cards";
 import type { NotifyEvent } from "@/lib/telegram/linking";
 
 /**
@@ -60,6 +60,9 @@ export const alertNewOrder = async (orderId: string) => broadcast("order", await
  * it is a sale waiting for a price.
  */
 export const alertQuoteRequest = async (requestId: string) => broadcast("order", await quoteRequestCard(requestId), `quote request ${requestId}`);
+
+/** 🚚 Someone asks what ADR shipping to their address costs (lib/actions/quotes requestShippingQuote). */
+export const alertShippingQuote = async (lead: ShippingQuoteLead) => broadcast("order", shippingQuoteCard(lead), `shipping quote ${lead.reference}`);
 
 /** 💶 The buyer says the transfer is on its way (/checkout/success). */
 export const alertPaymentReported = async (orderId: string) => broadcast("payment", await orderCard(orderId, "💶 Клієнт повідомив про оплату SEPA"), `payment ${orderId}`);

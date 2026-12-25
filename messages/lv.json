@@ -678,11 +678,11 @@
     "bankPill": "Bankas pārskaitījums uz IBAN (EUR) · {bank} · rēķins PDF formātā izsniegts nekavējoties",
     "sectionItems": "Pasūtījuma līnijas (rezervētas jums)",
     "bankTransferShort": "Bankas pārskaitījums (IBAN)",
-    "confirmCta": "Apstipriniet un saņemiet maksājuma informāciju",
     "payTitle": "Maksājuma informācija par jūsu pasūtījumu",
     "statusReserved": "Baloni rezervēti",
     "statusPaid": "Samaksāts",
     "payMeta": "Pasūtījums #{number} · tiks nosūtīts, kad maksājums ieradīsies (paredzamā piegāde: {date})",
+    "payMetaProforma": "Pasūtījums #{number} · nosūtām 1 darba dienas laikā pēc apmaksas",
     "actionInvoice": "Lejupielādēt rēķinu (PDF)",
     "actionCopyAll": "Kopēt visas maksājuma detaļas",
     "copiedAll": "Detaļas kopētas!",
@@ -729,7 +729,7 @@
     "signInLink": "Piesakieties, lai dati tiktu aizpildīti automātiski",
     "fgasPendingTitle": "Pasūtījums rezervēts — gaida F-gāzu pārbaudi",
     "fgasNoPaymentYet": "Lūdzu, vēl nemaksājiet — rēķins pienāks pēc sertifikāta pārbaudes.",
-    "reserveCta": "Rezervēt pasūtījumu"
+    "proformaCta": "Pieprasīt proforma rēķinu"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "DDL un CoA pēc pieprasījuma",
     "specCas": "CAS numurs",
     "specUn": "ANO numurs",
-    "specRegulation": "ES F-gāzu regula"
+    "specRegulation": "ES F-gāzu regula",
+    "onRequestShort": "Pēc pieprasījuma"
   },
   "HomeMobile": {
     "notificationsAria": "Paziņojumi",
@@ -3283,7 +3284,6 @@
     "digitalBody": "PDF rēķins katram pasūtījumam, SEPA bankas pārskaitījums, aktuālie krājumi katram produktam un tirgus centrs ar cenu indeksiem un gāzu salīdzinājumiem.",
     "companyTitle": "Uzņēmuma rekvizīti",
     "companyLegal": "Juridiskā persona",
-    "companyVat": "PVN {vat}",
     "companyContact": "Pasūtījumi un jautājumi",
     "ctaTitle": "Sāciet ar katalogu",
     "ctaBody": "Pārlūkojiet aukstumaģentus pēc gāzes un iepakojuma lieluma vai salīdziniet gāzes un cenas tirgus centrā.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-gāzu sertifikāts (ES 2024/573)",
     "pick": "Nofotografējiet vai augšupielādējiet F-gāzu dokumentu (JPG, PNG, PDF)",
-    "methodUpload": "Augšupielādēt foto vai PDF tagad",
     "methodWhatsapp": "Nosūtīšu to WhatsApp / menedžerim pirms nosūtīšanas",
     "whatsapp": "Sūtīt administratoram WhatsApp",
     "whatsappHint": "Atver WhatsApp ar pasūtījuma datiem — tikai pievienojiet foto un pieskarieties Sūtīt."

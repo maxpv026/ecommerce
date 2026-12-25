@@ -10,7 +10,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { sellerDetails } from "@/lib/seller";
+import { COMPANY, UIC_LINE, VAT_LINE, registeredOffice } from "@/lib/companyEntity";
 import { CONTACT_EMAILS, DEVELOPER } from "@/lib/brand";
 import { countryName, flagEmoji } from "@/lib/country";
 import AppChrome from "@/components/AppChrome";
@@ -37,8 +37,8 @@ export async function generateMetadata({
  * and batch traceability are NOT claimed: no lot or certificate-of-analysis
  * data exists to back them — add it before adding the words.
  *
- * Company details are the invoice letterhead (lib/seller), so the page and
- * the documents can't disagree. Static per locale.
+ * Company details are lib/companyEntity, the same source as the invoice
+ * letterhead, so the page and the documents can't disagree. Static per locale.
  */
 const PILLARS = [
   { key: "purity", Icon: FlaskConical },
@@ -57,7 +57,6 @@ export default async function AboutPage({ params }: AboutProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("AboutPage");
-  const seller = sellerDetails();
 
   return (
     <AppChrome mobileTopBar>
@@ -163,20 +162,12 @@ export default async function AboutPage({ params }: AboutProps) {
                   {t("companyLegal")}
                 </dt>
                 <dd className="m-0 mt-1 text-slate-900 dark:text-slate-100">
-                  {seller.name}
-                  {seller.addressLines.map((line) => (
-                    <span
-                      key={line}
-                      className="block text-slate-600 dark:text-slate-300"
-                    >
+                  {COMPANY.name}
+                  {[registeredOffice(locale), UIC_LINE, VAT_LINE].map((line) => (
+                    <span key={line} className="block text-slate-600 dark:text-slate-300">
                       {line}
                     </span>
                   ))}
-                  {seller.vatId && (
-                    <span className="block text-slate-600 dark:text-slate-300">
-                      {t("companyVat", { vat: seller.vatId })}
-                    </span>
-                  )}
                 </dd>
               </div>
               <div>

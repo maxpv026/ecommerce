@@ -96,7 +96,7 @@ function ledger(c: EmailContext, b: ReturnType<typeof breakdownOf>): Block {
       { label: c.s("ledgerVat", { rate: b.vatRatePercent }), value: c.money(b.vat) },
     ],
     total: { label: c.s("ledgerTotal"), value: c.money(b.total) },
-    note: [b.deposit > 0 ? c.s("ledgerDepositNote") : "", b.deliverySeparate ? c.s("ledgerDeliveryNote") : ""].filter(Boolean).join(" ") || undefined,
+    note: [b.deposit > 0 ? c.s("ledgerDepositNote") : "", b.deliverySeparate && b.vat === 0 ? c.s("ledgerVatNote") : "", b.deliverySeparate ? c.s("ledgerDeliveryNote") : ""].filter(Boolean).join(" ") || undefined,
   };
 }
 
@@ -149,7 +149,7 @@ async function confirmation(orderId: string, invoicePdf: Buffer | null): Promise
           { label: c.t("fieldOrder"), value: order.orderNumber, mono: true },
           { label: c.t("fieldInvoice"), value: invoice, mono: true, note: invoicePdf ? c.t("invoiceAttached") : undefined },
           { label: c.t("fieldPayment"), value: isBankTransfer(order.paymentMethod) ? c.t("paymentBank") : (order.paymentMethod ?? "—") },
-          { label: c.t("fieldShipping"), value: c.t("shippingMethodPending"), note: c.t("etaNote", { date: c.date(order.estimatedDelivery) }) },
+          { label: c.t("fieldShipping"), value: c.t("shippingMethodPending"), note: b.deliverySeparate ? undefined : c.t("etaNote", { date: c.date(order.estimatedDelivery) }) },
           ...(order.authorizingCertificateNumber
             ? [
                 {
@@ -166,6 +166,8 @@ async function confirmation(orderId: string, invoicePdf: Buffer | null): Promise
       },
       ...(unpaid
         ? ([
+            // The freight isn't on this invoice: the buyer approves the full total on the proforma first (terms § 3).
+            ...(b.deliverySeparate ? [{ kind: "callout" as const, tone: "brand" as const, title: c.t("payAfterApprovalTitle"), text: c.t("payAfterApproval") }] : []),
             {
               kind: "facts",
               title: c.t("bankTitle"),

@@ -678,11 +678,11 @@
     "bankPill": "Bančno nakazilo na IBAN (EUR) · {bank} · PDF račun izdan takoj",
     "sectionItems": "Postavke naročila (rezervirane za vas)",
     "bankTransferShort": "Bančno nakazilo (IBAN)",
-    "confirmCta": "Potrdite in pridobite podatke za plačilo",
     "payTitle": "Podatki o plačilu za vaše naročilo",
     "statusReserved": "Jeklenke rezervirane",
     "statusPaid": "Plačano",
     "payMeta": "Naročilo #{number} · pošlje se, ko plačilo prispe (predviden datum dostave: {date})",
+    "payMetaProforma": "Naročilo #{number} · pošljemo v 1 delovnem dnevu po plačilu",
     "actionInvoice": "Prenesite račun (PDF)",
     "actionCopyAll": "Kopiraj vse podatke o plačilu",
     "copiedAll": "Podatki so kopirani!",
@@ -729,7 +729,7 @@
     "signInLink": "Prijavite se za samodejno izpolnitev podatkov",
     "fgasPendingTitle": "Naročilo rezervirano — čaka na preverjanje F-Gas",
     "fgasNoPaymentYet": "Prosimo, še ne plačajte — račun sledi po preverjanju certifikata.",
-    "reserveCta": "Rezerviraj naročilo"
+    "proformaCta": "Zahtevaj predračun"
   },
   "Admin": {
     "eyebrow": "ADMIN",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "VL in CoA na zahtevo",
     "specCas": "Številka CAS",
     "specUn": "Številka UN",
-    "specRegulation": "Uredba EU o F-plinih"
+    "specRegulation": "Uredba EU o F-plinih",
+    "onRequestShort": "Na zahtevo"
   },
   "HomeMobile": {
     "notificationsAria": "Obvestila",
@@ -3283,7 +3284,6 @@
     "digitalBody": "Račun v PDF k vsakemu naročilu, bančno nakazilo SEPA, trenutna zaloga pri vsakem izdelku ter tržno središče s cenovnimi indeksi in primerjavami plinov.",
     "companyTitle": "Podatki o podjetju",
     "companyLegal": "Pravna oseba",
-    "companyVat": "ID za DDV {vat}",
     "companyContact": "Naročila in vprašanja",
     "ctaTitle": "Začnite s katalogom",
     "ctaBody": "Brskajte po hladivih glede na plin in velikost embalaže ali primerjajte pline in cene v tržnem središču.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "Certifikat F-Gas (EU 2024/573)",
     "pick": "Fotografirajte ali naložite dokument F-Gas (JPG, PNG, PDF)",
-    "methodUpload": "Naloži fotografijo ali PDF zdaj",
     "methodWhatsapp": "Poslal ga bom prek WhatsAppa / upravitelju pred odpremo",
     "whatsapp": "Pošlji skrbniku prek WhatsAppa",
     "whatsappHint": "Odpre WhatsApp s podatki naročila — le priložite fotografijo in tapnite Pošlji."

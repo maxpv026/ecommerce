@@ -678,11 +678,11 @@
     "bankPill": "IBAN(EUR)으로 은행 송금 · {bank} · 인보이스 PDF 즉시 발행",
     "sectionItems": "주문 항목 (예약됨)",
     "bankTransferShort": "은행 송금 (IBAN)",
-    "confirmCta": "확인하고 결제 세부정보 받기",
     "payTitle": "주문에 대한 결제 세부정보",
     "statusReserved": "실린더 예약됨",
     "statusPaid": "결제 완료",
     "payMeta": "주문 #{number} · 결제가 도착하면 배송됨 (예상 배송: {date})",
+    "payMetaProforma": "주문 #{number} · 결제 확인 후 영업일 1일 이내 발송",
     "actionInvoice": "인보이스 다운로드 (PDF)",
     "actionCopyAll": "모든 결제 세부정보 복사",
     "copiedAll": "세부정보가 복사되었습니다!",
@@ -729,7 +729,7 @@
     "signInLink": "로그인하여 정보를 자동으로 입력하세요",
     "fgasPendingTitle": "주문 예약됨 — F-Gas 확인 대기 중",
     "fgasNoPaymentYet": "아직 결제하지 마세요 — 인증서 확인 후 청구서가 발송됩니다.",
-    "reserveCta": "주문 예약"
+    "proformaCta": "견적송장 요청"
   },
   "Admin": {
     "eyebrow": "관리자",
@@ -1059,7 +1059,8 @@
     "trustDocsOnRequest": "SDS 및 CoA 요청 시 제공",
     "specCas": "CAS 번호",
     "specUn": "UN 번호",
-    "specRegulation": "EU F-가스 규정"
+    "specRegulation": "EU F-가스 규정",
+    "onRequestShort": "문의"
   },
   "HomeMobile": {
     "notificationsAria": "알림",
@@ -3283,7 +3284,6 @@
     "digitalBody": "모든 주문에 PDF 인보이스 제공, SEPA 계좌이체, 모든 제품의 현재 재고 표시, 그리고 가격 지수와 가스 비교를 제공하는 시장 허브.",
     "companyTitle": "회사 정보",
     "companyLegal": "법인",
-    "companyVat": "부가세 번호 {vat}",
     "companyContact": "주문 및 문의",
     "ctaTitle": "카탈로그부터 시작하세요",
     "ctaBody": "가스 종류와 용기 크기별로 냉매를 살펴보거나, 시장 허브에서 가스와 가격을 비교하세요.",
@@ -3429,7 +3429,6 @@
   "FgasProof": {
     "title": "F-Gas 인증서 (EU 2024/573)",
     "pick": "F-Gas 문서를 촬영하거나 업로드하세요 (JPG, PNG, PDF)",
-    "methodUpload": "지금 사진 또는 PDF 업로드",
     "methodWhatsapp": "발송 전에 WhatsApp / 담당자에게 보내겠습니다",
     "whatsapp": "WhatsApp으로 관리자에게 보내기",
     "whatsappHint": "주문 정보가 입력된 WhatsApp이 열립니다 — 사진만 첨부하고 보내기를 누르세요."

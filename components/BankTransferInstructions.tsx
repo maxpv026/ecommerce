@@ -243,7 +243,7 @@ export default function BankTransferInstructions({
               <dd className={`m-0 ${VALUE}`}>{details.beneficiary}</dd>
             </div>
             <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4" data-bank-row="registrationNumber">
-              <dt className={`${LABEL} flex-none`}>{t("payVatNumber")}</dt>
+              <dt className={`${LABEL} flex-none`}>UIC / EIK</dt>
               <dd className="m-0 text-left text-[12.5px] font-medium text-slate-700 tabular-nums sm:text-right dark:text-slate-300">
                 {details.registrationNumber}
               </dd>

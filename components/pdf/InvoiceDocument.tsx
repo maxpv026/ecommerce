@@ -36,7 +36,7 @@ export interface InvoiceDocumentData {
   orderNumber: string;
   status: "PENDING" | "PAID" | "CANCELLED";
 
-  seller: { name: string; addressLines: string[]; vatId?: string; email?: string };
+  seller: { name: string; addressLines: string[]; uic?: string; vatId?: string; email?: string };
   buyer: {
     name: string | null;
     company: string | null;
@@ -274,7 +274,8 @@ export default function InvoiceDocument({
             {seller.addressLines.map((line, i) => (
               <Text key={i} style={styles.sellerLine}>{line}</Text>
             ))}
-            {seller.vatId ? <Text style={styles.sellerLine}>VAT {seller.vatId}</Text> : null}
+            {seller.uic ? <Text style={styles.sellerLine}>UIC / EIK: {seller.uic}</Text> : null}
+            {seller.vatId ? <Text style={styles.sellerLine}>VAT ID: {seller.vatId}</Text> : null}
             {seller.email ? <Text style={styles.sellerLine}>{seller.email}</Text> : null}
           </View>
 
@@ -296,7 +297,7 @@ export default function InvoiceDocument({
               <Text key={i} style={styles.partyLine}>{line}</Text>
             ))}
             {buyer.email ? <Text style={styles.partyLine}>{buyer.email}</Text> : null}
-            {buyer.vatId ? <Text style={styles.partyLine}>VAT {buyer.vatId}</Text> : null}
+            {buyer.vatId ? <Text style={styles.partyLine}>VAT ID: {buyer.vatId}</Text> : null}
           </View>
         </View>
 
@@ -351,7 +352,7 @@ export default function InvoiceDocument({
             ) : null}
             {deliverySeparate ? null : <TotalRow label="Shipping (ADR)" value={shipping} currency={currency} styles={styles} />}
             <TotalRow
-              label={vatTreatment === "EU_B2B" ? "VAT 0% (intra-Community supply)" : vatTreatment === "EXPORT" ? "VAT 0% (export)" : taxInclusive ? "VAT 0% (sold without VAT)" : `VAT ${vatRatePercent}%`}
+              label={vatTreatment === "EU_B2B" ? "VAT 0% (intra-Community supply)" : vatTreatment === "EXPORT" ? "VAT 0% (export)" : taxInclusive ? "VAT 0% (intra-EU / reverse charge)" : `VAT ${vatRatePercent}%`}
               value={vat}
               currency={currency}
               styles={styles}
@@ -384,14 +385,14 @@ export default function InvoiceDocument({
             </Text>
           ) : taxInclusive ? (
             <Text style={{ marginBottom: 5 }}>
-              <Text style={styles.noteStrong}>VAT.</Text> Sold without VAT (0%).
+              <Text style={styles.noteStrong}>VAT.</Text> 0% VAT (intra-Community supply / reverse charge), subject to a
+              valid EU VAT ID of the customer{buyer.vatId ? ` (${buyer.vatId})` : ""}.
             </Text>
           ) : null}
           {deposit > 0 ? (
           <Text>
-            <Text style={styles.noteStrong}>Cylinder deposit.</Text> Cylinders remain the property of{" "}
-            {seller.name}. The deposit shown above is refundable in full when the cylinders are
-            returned undamaged; it is not consideration for a supply of goods and carries no VAT.
+            <Text style={styles.noteStrong}>Cylinder deposit.</Text> The cylinders remain the property of the
+            seller. The deposit shown above is refundable in full when the cylinders are returned undamaged; it is not consideration for a supply of goods and carries no VAT.
           </Text>
           ) : null}
           {deliverySeparate ? (
