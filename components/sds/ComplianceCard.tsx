@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Phone, TriangleAlert } from "lucide-react";
+import { Phone, TriangleAlert } from "lucide-react";
 import { EYEBROW, SUMMARY_CARD } from "@/components/home/ui";
 import { flagEmoji } from "@/lib/country";
 import { emergencyFor, telHref, type EmergencyLines, type EmergencySource } from "@/lib/emergencyContacts";
+import Select from "../ui/Select";
 
 /**
  * The right card: emergency contacts for the visitor's country — switchable,
@@ -49,16 +50,17 @@ export default function ComplianceCard({ lines, detected, countryNames }: Props)
           <TriangleAlert size={13} strokeWidth={2.4} className="text-red-600 dark:text-red-400" />
           {t("emergencyEyebrow")}
         </h2>
-        <label className="relative inline-flex">
+        <label className="inline-flex">
           <span className="sr-only">{t("countryLabel")}</span>
-          <select
+          <Select
+            wrapperClassName="inline-block"
             value={country}
             onChange={(e) => {
               setCountry(e.target.value);
               setChosen(true);
             }}
             data-emg-country
-            className="h-8 max-w-[190px] max-sm:h-10 cursor-pointer appearance-none truncate rounded-full border border-slate-900/[.12] bg-white/70 py-0 pl-3 pr-7 text-[12.5px] font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-[#141518] dark:[&>option]:text-slate-100"
+            className="h-9 max-w-[210px] rounded-full border border-slate-900/[.12] bg-white/70 py-0 pl-3.5 text-[12.5px] font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-100 [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-[#141518] dark:[&>option]:text-slate-100"
           >
             {!detected && <option value="EU">🇪🇺 {t("countryEu")}</option>}
             {options.map((o) => (
@@ -66,8 +68,7 @@ export default function ComplianceCard({ lines, detected, countryNames }: Props)
                 {flagEmoji(o.code)} {o.name}
               </option>
             ))}
-          </select>
-          <ChevronDown size={13} strokeWidth={2.4} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+          </Select>
         </label>
       </div>
       <p className="m-0 mt-1.5 text-[11.5px] text-slate-500 dark:text-ink-muted" data-emg-source={chosen ? "manual" : (detected?.source ?? "none")}>

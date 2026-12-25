@@ -19,10 +19,10 @@ import { initialsFrom } from "@/lib/initials";
  */
 
 const ICON_BTN =
-  "flex h-10 w-10 flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/80 text-slate-600 transition-colors active:scale-95 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-300";
+  "flex h-11 w-11 flex-none items-center justify-center rounded-full border border-slate-900/[.1] bg-white/80 text-slate-600 transition-colors active:scale-95 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-300";
 
 const LANG_BTN =
-  "flex h-10 flex-none items-center gap-1.5 rounded-full border border-slate-900/[.1] bg-white/80 px-2.5 text-[12.5px] font-semibold text-slate-700 transition-colors active:scale-95 disabled:opacity-60 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-200";
+  "flex h-11 flex-none items-center gap-1.5 rounded-full border border-slate-900/[.1] bg-white/80 px-2.5 text-[12.5px] max-[399px]:px-2 font-semibold text-slate-700 transition-colors active:scale-95 disabled:opacity-60 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-200";
 
 /** `minimal` (checkout): brand, language and theme — nothing that leads away from the order. */
 export default function MobileTopBar({ minimal = false }: { minimal?: boolean }) {
@@ -33,13 +33,13 @@ export default function MobileTopBar({ minimal = false }: { minimal?: boolean })
 
   return (
     <header
-      className="sticky top-0 z-[80] border-b border-slate-200/70 bg-white/85 px-4 pb-2.5 pt-[calc(10px+env(safe-area-inset-top))] backdrop-blur-xl backdrop-saturate-150 md:hidden dark:border-slate-800/70 dark:bg-slate-950/85"
+      className="sticky top-0 z-[80] border-b border-slate-200/70 bg-white/85 px-4 pb-2 pt-[calc(8px+env(safe-area-inset-top))] backdrop-blur-xl backdrop-saturate-150 md:hidden dark:border-slate-800/70 dark:bg-slate-950/85"
       data-mobile-topbar
     >
-      <div className="flex items-center gap-1.5">
-        <Link href="/" className="flex h-10 min-w-0 flex-1 items-center gap-1.5" data-topbar-logo>
+      <div className="flex items-center gap-1">
+        <Link href="/" className="flex h-11 min-w-0 flex-1 items-center gap-1.5" data-topbar-logo>
           <span aria-hidden className="block h-[13px] w-[13px] flex-none rounded-full border-[3px] border-slate-900 dark:border-slate-50" />
-          <span className="truncate text-[17px] font-semibold tracking-[-.035em] max-[374px]:text-[15px]">My Energy</span>
+          <span className="truncate text-[17px] font-semibold tracking-[-.035em] max-[399px]:text-[16px] max-[379px]:text-[14.5px]">My Energy</span>
         </Link>
         {!minimal && (
           <Link href="/search" aria-label={t("search")} title={t("search")} className={ICON_BTN} data-topbar-search>
@@ -58,19 +58,19 @@ export default function MobileTopBar({ minimal = false }: { minimal?: boolean })
             <Avatar
               avatarUrl={user.image ?? null}
               initials={initialsFrom(user.name ?? user.email ?? "") || "•"}
-              size={40}
+              size={44}
               tone={user.avatarTone}
               fallbackClassName="bg-blue-600 text-white"
               className="text-[12.5px]"
             />
           </Link>
         ) : status === "unauthenticated" ? (
-          <Link href="/auth" className="flex h-10 flex-none items-center rounded-full bg-blue-600 px-3 text-[12.5px] font-semibold text-white" data-topbar-signin>
+          <Link href="/auth" className="flex h-11 flex-none items-center rounded-full bg-blue-600 px-3 max-[399px]:px-2.5 text-[12.5px] max-[399px]:text-[12px] font-semibold text-white" data-topbar-signin>
             {tm("signIn")}
           </Link>
         ) : (
           // Session still loading: hold the avatar's place so nothing shifts.
-          <span aria-hidden className="h-10 w-10 flex-none rounded-full bg-slate-900/[.06] dark:bg-white/[.08]" />
+          <span aria-hidden className="h-11 w-11 flex-none rounded-full bg-slate-900/[.06] dark:bg-white/[.08]" />
         )}
       </div>
     </header>

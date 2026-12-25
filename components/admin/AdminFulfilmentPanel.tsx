@@ -21,6 +21,7 @@ import {
   type FulfilmentMethod,
   type ShipmentStage,
 } from "@/lib/shipping/carriers";
+import Select from "../ui/Select";
 
 /**
  * Admin → Orders → one order's fulfilment: who carries it (DHL, a freight
@@ -151,13 +152,13 @@ export default function AdminFulfilmentPanel({ order, pickupAddress }: { order: 
               <>
                 <label>
                   <span className={LABEL}>{t("carrier")}</span>
-                  <select value={carrier} onChange={(e) => { setCarrier(e.target.value as CarrierCode); setUrlTouched(false); }} className={INPUT} data-carrier-select>
+                  <Select value={carrier} onChange={(e) => { setCarrier(e.target.value as CarrierCode); setUrlTouched(false); }} className={INPUT} data-carrier-select>
                     {FREIGHT_CARRIERS.map((c) => (
                       <option key={c} value={c}>
                         {c === "OTHER" ? t("carrierOther") : CARRIERS[c].name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   <span className={LABEL}>{carrier === "OTHER" ? t("carrierNameRequired") : t("carrierName")}</span>
@@ -355,14 +356,14 @@ export function AdvanceDialog({ order, onClose }: { order: AdminOrderRow; onClos
         <div className="mt-4 grid gap-3">
           <label>
             <span className={LABEL}>{t("stageSelect")}</span>
-            <select value={stage} onChange={(e) => setStage(e.target.value as ShipmentStage)} className={INPUT} data-stage-select>
+            <Select value={stage} onChange={(e) => setStage(e.target.value as ShipmentStage)} className={INPUT} data-stage-select>
               {options.map((st) => (
                 <option key={st} value={st}>
                   {stageLabel(t, s.method, st)}
                   {st === s.stage ? ` (${t("current")})` : ""}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             <span className={LABEL}>{t("location")}</span>

@@ -53,6 +53,7 @@ import { LANGUAGE_OPTIONS } from "@/lib/languageNames";
 import { useSwitchLocale } from "@/lib/hooks/useSwitchLocale";
 import { useThemeChoice } from "@/lib/hooks/useThemeChoice";
 import type { ThemeChoice } from "@/lib/theme";
+import Select from "./ui/Select";
 
 /**
  * Desktop settings — /profile/settings and /notifications.
@@ -514,24 +515,22 @@ export default function AccountSettingsPage({ profile, security: initialSecurity
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-slate-600 dark:text-ink-muted">{t("languageRow")}</dt>
-                    <dd className="relative m-0">
-                      <select
+                    <dd className="m-0">
+                      <Select
+                        wrapperClassName="inline-block"
                         data-language-select
                         aria-label={t("languageRow")}
                         value={activeLocale}
                         disabled={isPending}
                         onChange={(e) => switchLocale(e.target.value)}
-                        className="h-8 appearance-none rounded-full border border-slate-900/[.1] bg-slate-50 pl-3 pr-7 text-[12.5px] font-semibold text-slate-800 outline-none focus:border-blue-600/50 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-100"
+                        className="h-9 rounded-full border border-slate-900/[.1] bg-slate-50 pl-3.5 text-[12.5px] font-semibold text-slate-800 outline-none focus:border-blue-600/50 dark:border-white/[.12] dark:bg-white/[.05] dark:text-slate-100"
                       >
                         {LANGUAGE_OPTIONS.map(({ locale, name }) => (
                           <option key={locale} value={locale}>
                             {name} · {locale.toUpperCase()}
                           </option>
                         ))}
-                      </select>
-                      <span aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400">
-                        ▼
-                      </span>
+                      </Select>
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3" data-currency>

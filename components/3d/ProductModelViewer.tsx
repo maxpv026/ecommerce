@@ -298,6 +298,7 @@ interface ModelStageProps {
   preload?: readonly string[];
   poster: ReactNode;
   badgeLabel?: string;
+  badgeShort?: string;
   badgeClassName: string;
   className: string;
   onFail: () => void;
@@ -310,7 +311,7 @@ interface ModelStageProps {
  * the shadow and re-frames the camera. Load / failure state is tracked per
  * src, so a failed size doesn't poison its siblings.
  */
-function ModelStage({ src, preload, poster, badgeLabel, badgeClassName, className, onFail }: ModelStageProps) {
+function ModelStage({ src, preload, poster, badgeLabel, badgeShort, badgeClassName, className, onFail }: ModelStageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   // The model actually on stage (the last one that finished loading) and where it sits.
   const [shown, setShown] = useState<{ src: string; frame: ModelFrame } | null>(null);
@@ -480,7 +481,8 @@ function ModelStage({ src, preload, poster, badgeLabel, badgeClassName, classNam
               className={`pointer-events-none absolute z-20 inline-flex items-center gap-[7px] rounded-full border border-slate-200/80 bg-white/90 py-1.5 pl-[9px] pr-3 text-[10.5px] font-semibold text-slate-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-slate-900/85 dark:text-slate-100 ${badgeClassName}`}
             >
               <span className="h-[5px] w-[5px] rounded-full bg-cyan-500 shadow-[0_0_8px_1px_#22d3ee] dark:bg-cyan-300 dark:shadow-[0_0_8px_1px_#67e8f9]" />
-              {badgeLabel}
+              <span className={badgeShort ? "max-md:sr-only" : undefined}>{badgeLabel}</span>
+              {badgeShort && <span className="md:hidden" aria-hidden>{badgeShort}</span>}
             </span>
           )}
         </>
@@ -514,6 +516,8 @@ export interface ProductModelViewerProps {
   posterAlt?: string;
   /** "3D · drag to orbit". Passed in so the caller owns the translation. */
   badgeLabel?: string;
+  /** Shown instead below md ("3D"); the full label stays for screen readers. */
+  badgeShort?: string;
   /** Where the badge sits inside the stage (Tailwind position classes). */
   badgeClassName?: string;
   className?: string;
@@ -534,6 +538,7 @@ function ProductModelViewer({
   posterSrc,
   posterAlt,
   badgeLabel,
+  badgeShort,
   badgeClassName = "bottom-[18px] left-5",
   className = "absolute inset-0",
   onFallback,
@@ -584,6 +589,7 @@ function ProductModelViewer({
       preload={preloadPaths}
       poster={fallback}
       badgeLabel={badgeLabel}
+      badgeShort={badgeShort}
       badgeClassName={badgeClassName}
       className={className}
       onFail={handleFail}

@@ -17,6 +17,7 @@ import {
   type LiquidLineSize,
 } from "@/lib/chargeCalc";
 import type { ChargeCalculation, Provenance } from "@/lib/actions/chargeCalculator";
+import Select from "./ui/Select";
 
 /**
  * The calculator's answer, as a live engineering worksheet.
@@ -357,7 +358,7 @@ export default function CalculatedChargeCard({
             />
             <label className="block min-w-0">
               <span className={LABEL}>{t("fLine")}</span>
-              <select
+              <Select
                 value={lineSize}
                 onChange={(e) => {
                   setLineSize(e.target.value as LiquidLineSize);
@@ -372,7 +373,7 @@ export default function CalculatedChargeCard({
                     {s}″
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <Field
               label={t("fRate")}

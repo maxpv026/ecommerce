@@ -10,6 +10,7 @@ import { ASSIGNABLE_ROLES, type AppRole } from "@/lib/rbac";
 import type { AdminCountryFilter, AdminUserFilter, AdminUserRow, AdminUsersPage } from "@/lib/adminUsers";
 import { flagEmoji } from "@/lib/country";
 import CountryBadge from "@/components/admin/CountryBadge";
+import Select from "../ui/Select";
 
 /**
  * Admin → Users. URL-driven (?filter, ?country, ?q, ?page) so a filtered view can be
@@ -130,7 +131,8 @@ function RoleControl({ user, canManage }: { user: AdminUsersPage["rows"][number]
   return (
     <div className="mt-1.5 flex items-center gap-1.5 pl-[22px]">
       {badge}
-      <select
+      <Select
+        wrapperClassName="inline-block"
         value={user.role}
         disabled={pending}
         aria-label={t("changeRole")}
@@ -145,14 +147,14 @@ function RoleControl({ user, canManage }: { user: AdminUsersPage["rows"][number]
             router.refresh();
           } else toast.error(t("roleChangeFailed"));
         }}
-        className="h-7 rounded-lg border border-slate-900/[.12] bg-white px-2 text-[11.5px] font-medium text-slate-700 outline-none disabled:opacity-50 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-200"
+        className="h-8 rounded-lg border border-slate-900/[.12] bg-white pl-2.5 text-[11.5px] font-medium text-slate-700 outline-none disabled:opacity-50 dark:border-white/[.14] dark:bg-white/[.04] dark:text-slate-200"
       >
         {ASSIGNABLE_ROLES.map((r) => (
           <option key={r} value={r}>
             {t(`role_${r}`)}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }
@@ -170,27 +172,28 @@ function CountryFilter({ data, country, names, onChange }: { data: AdminUsersPag
   const listed = on && country !== "unknown" && !data.countries.some((c) => c.code === country) ? [...data.countries, { code: country, count: 0 }] : data.countries;
   return (
     <label
-      className={`relative inline-flex h-9 items-center gap-2 rounded-full border pl-3.5 pr-2 text-[12.5px] font-semibold transition-colors ${
+      className={`relative inline-flex min-h-9 items-center gap-2 rounded-full border pl-3.5 text-[12.5px] font-semibold transition-colors ${
         on
           ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-slate-900"
           : "border-slate-900/[.12] text-slate-600 hover:bg-slate-900/[.04] dark:border-white/[.12] dark:text-slate-300 dark:hover:bg-white/[.06]"
       }`}
     >
       <Globe2 size={14} aria-hidden />
-      <select
+      <Select
+        wrapperClassName="inline-block"
+        chevronClassName="opacity-70"
         value={country}
         onChange={(e) => onChange(e.target.value as AdminCountryFilter)}
         data-country-filter
         aria-label={t("filterLabel")}
-        className="cursor-pointer appearance-none bg-transparent pr-5 text-[12.5px] font-semibold outline-none [&>option]:bg-white [&>option]:text-slate-900"
+        className="bg-transparent text-[12.5px] font-semibold outline-none [&>option]:bg-white [&>option]:text-slate-900"
       >
         <option value="all">{`${t("allCountries")} · ${all}`}</option>
         {listed.map((c) => (
           <option key={c.code} value={c.code}>{`${flagEmoji(c.code)} ${names[c.code] ?? c.code} · ${c.count}`}</option>
         ))}
         {(data.unknownCountry > 0 || country === "unknown") && <option value="unknown">{`🌐 ${t("unknown")} · ${data.unknownCountry}`}</option>}
-      </select>
-      <ChevronDown size={13} aria-hidden className="pointer-events-none absolute right-2.5 opacity-70" />
+      </Select>
     </label>
   );
 }

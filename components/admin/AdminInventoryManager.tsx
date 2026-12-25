@@ -11,6 +11,7 @@ import { CONTAINER_TYPES, isContainerType, type ContainerType } from "@/lib/prod
 import { PRODUCT_CATEGORIES, SAFETY_CLASSES } from "@/lib/productEditor";
 import { cylinderGasPrice, perKgFromCylinderPrice } from "@/lib/pricing";
 import { QUOTE_LEAD_TIME_DAYS } from "@/lib/waitlist";
+import Select from "../ui/Select";
 
 /**
  * /admin/inventory — every product in one table, and a full editor.
@@ -421,14 +422,14 @@ export default function AdminInventoryManager({ products, canEditCatalog = true 
                 </button>
               ))}
             </div>
-            <select value={gas} onChange={(e) => setGas(e.target.value)} aria-label={t("gasLabel")} data-gas-filter className={`${INPUT} h-10 w-auto min-w-[140px]`}>
+            <Select value={gas} onChange={(e) => setGas(e.target.value)} aria-label={t("gasLabel")} data-gas-filter wrapperClassName="inline-block" className={`${INPUT} h-10 min-w-[140px]`}>
               <option value="all">{t("gasAll")}</option>
               {marks.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -811,23 +812,23 @@ function ProductEditor({
               </label>
               <label>
                 <span className={LABEL}>{t("fieldCategory")}</span>
-                <select className={INPUT} value={form.category} disabled={lockCatalog} onChange={(e) => set("category", e.target.value)} data-editor-field="category">
+                <Select className={INPUT} value={form.category} disabled={lockCatalog} onChange={(e) => set("category", e.target.value)} data-editor-field="category">
                   {PRODUCT_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {tProducts(`cat${c[0].toUpperCase()}${c.slice(1)}`)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 <span className={LABEL}>{t("fieldContainer")}</span>
-                <select className={INPUT} value={form.containerType} disabled={lockCatalog || !perKg} onChange={(e) => set("containerType", e.target.value as ContainerType)} data-editor-field="containerType">
+                <Select className={INPUT} value={form.containerType} disabled={lockCatalog || !perKg} onChange={(e) => set("containerType", e.target.value as ContainerType)} data-editor-field="containerType">
                   {CONTAINER_TYPES.map((c) => (
                     <option key={c} value={c}>
                       {tPack(`container_${c}`)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 <span className={LABEL}>{t("fieldNetKg")}</span>
@@ -918,13 +919,13 @@ function ProductEditor({
             <div className="grid grid-cols-3 gap-3">
               <label>
                 <span className={LABEL}>{t("fieldSafety")}</span>
-                <select className={INPUT} value={form.gwpClass} disabled={lockCatalog} onChange={(e) => set("gwpClass", e.target.value)} data-editor-field="gwpClass">
+                <Select className={INPUT} value={form.gwpClass} disabled={lockCatalog} onChange={(e) => set("gwpClass", e.target.value)} data-editor-field="gwpClass">
                   {SAFETY_CLASSES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 <span className={LABEL}>{t("fieldGwp")}</span>

@@ -10,6 +10,7 @@ import { cancelCylinderReturn, requestCylinderReturn } from "@/lib/actions/cylin
 import type { UserAddress } from "@/lib/data";
 import type { CylinderFleet } from "@/lib/profileHub";
 import { EmptyRow, GroupTitle, SurfaceHead } from "./parts";
+import Select from "../../ui/Select";
 
 const STATUS_TONE: Record<string, BadgeTone> = { REQUESTED: "warn", SCHEDULED: "info", COLLECTED: "ok", CANCELLED: "muted" };
 
@@ -133,11 +134,11 @@ export default function CylindersView({
             addresses.length ? (
               <label className="mt-3 block">
                 <div className="mb-1 text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400">{t("returnAddress")}</div>
-                <select value={addressId} onChange={(e) => setAddressId(e.target.value)} data-return-address className="h-10 w-full rounded-[10px] border border-slate-900/[.12] bg-white px-2.5 text-[13px] dark:border-white/[.14] dark:bg-white/[.04] [&>option]:text-slate-900">
+                <Select value={addressId} onChange={(e) => setAddressId(e.target.value)} data-return-address className="h-10 w-full rounded-[10px] border border-slate-900/[.12] bg-white px-2.5 text-[13px] dark:border-white/[.14] dark:bg-white/[.04] [&>option]:text-slate-900">
                   {addresses.map((a) => (
                     <option key={a.id} value={a.id}>{`${a.title} — ${a.fullAddress}`}</option>
                   ))}
-                </select>
+                </Select>
               </label>
             ) : (
               <p className="m-0 mt-3 text-[12.5px] text-amber-700 dark:text-amber-300">{t("returnNeedsAddress")}</p>
